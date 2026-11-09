@@ -26,6 +26,7 @@
 
 namespace auth_oidc\loginflow;
 
+use auth_oidc\idtokenverifier;
 use auth_oidc\jwt;
 use auth_oidc\oidcclient;
 use auth_oidc\utils;
@@ -633,6 +634,48 @@ class base {
     }
 
     /**
+     * Get the verifier used to check id_token signatures.
+     *
+     * @return idtokenverifier
+     */
+    protected function get_idtoken_verifier(): idtokenverifier {
+        return new idtokenverifier($this->config);
+    }
+
+    /**
+     * Validate the time and audience claims of an id_token, as required by OpenID Connect Core section 3.1.3.7.
+     *
+     * @param jwt $idtoken The id_token to validate.
+     * @throws moodle_exception If the token is expired, not yet valid, or was not issued for this client.
+     */
+    protected function validate_idtoken_claims(jwt $idtoken): void {
+        $leeway = 300;
+        $now = time();
+
+        $exp = $idtoken->claim('exp');
+        if (!is_numeric($exp) || $now > (int) $exp + $leeway) {
+            utils::debug('Expired or missing exp claim', __METHOD__, $idtoken);
+            throw new moodle_exception('errorauthinvalididtoken', 'auth_oidc');
+        }
+
+        $nbf = $idtoken->claim('nbf');
+        if (!empty($nbf) && (!is_numeric($nbf) || $now + $leeway < (int) $nbf)) {
+            utils::debug('Token not yet valid', __METHOD__, $idtoken);
+            throw new moodle_exception('errorauthinvalididtoken', 'auth_oidc');
+        }
+
+        $clientid = $this->config->clientid ?? '';
+        if ($clientid !== '') {
+            $aud = $idtoken->claim('aud');
+            $audiences = is_array($aud) ? $aud : [$aud];
+            if (!in_array($clientid, $audiences, true)) {
+                utils::debug('Invalid aud claim', __METHOD__, $idtoken);
+                throw new moodle_exception('errorauthinvalididtoken', 'auth_oidc');
+            }
+        }
+    }
+
+    /**
      * Process an idtoken, extract uniqid and construct jwt object.
      *
      * @param string $idtoken Encoded id token.
@@ -640,7 +683,8 @@ class base {
      * @return array List of oidcuniqid and constructed idtoken jwt.
      */
     protected function process_idtoken($idtoken, $orignonce = '') {
-        // Decode and verify idtoken.
+        // Verify the signature and issuer, then decode idtoken.
+        $this->get_idtoken_verifier()->verify((string) $idtoken);
         $idtoken = jwt::instance_from_encoded($idtoken);
         $sub = $idtoken->claim('sub');
         if (empty($sub)) {
@@ -652,6 +696,8 @@ class base {
             utils::debug('Invalid nonce', __METHOD__, $idtoken);
             throw new moodle_exception('errorauthinvalididtoken', 'auth_oidc');
         }
+
+        $this->validate_idtoken_claims($idtoken);
 
         // Use 'oid' if available (Microsoft-specific), or fall back to standard "sub" claim.
         $oidcuniqid = $idtoken->claim('oid');
