@@ -86,6 +86,12 @@ final class jwt_test extends \advanced_testcase {
                 $header . '.p.s', '', ['Exception', 'JWS Alg or JWE not supported'],
         ];
 
+        $header = base64_encode(json_encode(['alg' => 'none']));
+        $payload = base64_encode(json_encode(['sub' => 'admin']));
+        $tests['algnone'] = [
+                $header . '.' . $payload . '.', '', ['Exception', 'JWS Alg or JWE not supported'],
+        ];
+
         $header = base64_encode(json_encode(['alg' => 'RS256']));
         $payload = 'p';
         $tests['badpayload1'] = [
