@@ -204,7 +204,7 @@ class oidcclient {
             'client_id' => $this->clientid,
             'scope' => $this->scope,
             'nonce' => $nonce,
-            'response_mode' => 'form_post',
+            'response_mode' => utils::is_secure_request() ? 'form_post' : 'query',
             'state' => $this->getnewstate($nonce, $stateparams, $codeverifier),
             'redirect_uri' => $this->redirecturi,
         ];
