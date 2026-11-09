@@ -421,24 +421,35 @@ class authcode extends base {
     }
 
     /**
-     * Set a dedicated CSRF cookie (SameSite=None; Secure) before redirecting to the IdP.
+     * Get the attributes of the CSRF cookie.
      *
-     * The main session cookie carries SameSite=Lax (MDL-83526), which browsers drop on
-     * cross-site form_post callbacks, so a separate cookie is required to carry the sesskey.
+     * Over HTTPS the cookie is SameSite=None; Secure so that it is sent on the cross-site form_post callback. Browsers refuse
+     * to store Secure cookies over plain HTTP, so there the cookie is SameSite=Lax and not Secure, and the authorization
+     * response is requested with response_mode=query (a top-level GET navigation, on which Lax cookies are sent).
+     *
+     * @param int $expires The cookie expiry timestamp.
+     * @return array The options for setcookie().
+     */
+    protected function get_csrf_cookie_options(int $expires): array {
+        global $CFG;
+        $secure = utils::is_secure_request();
+        return [
+            'expires' => $expires,
+            'path' => parse_url($CFG->wwwroot, PHP_URL_PATH) ?: '/',
+            'secure' => $secure,
+            'httponly' => true,
+            'samesite' => $secure ? 'None' : 'Lax',
+        ];
+    }
+
+    /**
+     * Set a dedicated CSRF cookie before redirecting to the IdP.
+     *
+     * The main session cookie carries SameSite=Lax (MDL-83526), which browsers drop on cross-site form_post callbacks, so a
+     * separate cookie is required to carry the sesskey.
      */
     protected function set_csrf_cookie(): void {
-        global $CFG;
-        // Always attempt to set the cookie with the Secure flag: browsers on plain HTTP will
-        // simply refuse to store it (safe no-op), while HTTPS terminated by a reverse proxy that
-        // Moodle isn't aware of (missing $CFG->sslproxy) will still honour it correctly.
-        $cookiepath = parse_url($CFG->wwwroot, PHP_URL_PATH) ?: '/';
-        setcookie('auth_oidc_csrf', sesskey(), [
-            'expires' => time() + 5 * MINSECS,
-            'path' => $cookiepath,
-            'secure' => true,
-            'httponly' => true,
-            'samesite' => 'None',
-        ]);
+        setcookie('auth_oidc_csrf', sesskey(), $this->get_csrf_cookie_options(time() + 5 * MINSECS));
     }
 
     /**
@@ -448,14 +459,10 @@ class authcode extends base {
      * when a user logs out while an OIDC request is still pending.
      */
     public function clear_csrf_cookie(): void {
-        global $CFG;
-        setcookie('auth_oidc_csrf', '', [
-            'expires' => time() - HOURSECS,
-            'path' => parse_url($CFG->wwwroot, PHP_URL_PATH) ?: '/',
-            'secure' => true,
-            'httponly' => true,
-            'samesite' => 'None',
-        ]);
+        if (headers_sent()) {
+            return;
+        }
+        setcookie('auth_oidc_csrf', '', $this->get_csrf_cookie_options(time() - HOURSECS));
     }
 
     /**
@@ -512,10 +519,7 @@ class authcode extends base {
             $this->handlemissingstaterecord();
         }
 
-        $csrfverified = is_https() || !empty($CFG->sslproxy) || !empty($_COOKIE['auth_oidc_csrf']);
-        if ($csrfverified) {
-            $this->verify_csrf_cookie($staterec);
-        }
+        $this->verify_csrf_cookie($staterec);
 
         $orignonce = $staterec->nonce;
         $additionaldata = [];
@@ -531,7 +535,7 @@ class authcode extends base {
         // Re-associate the browser session with the admin who initiated the consent request before doing
         // anything that might fail below, so a failure in the auto-detection step (see below) does not leave
         // the admin looking logged out on the resulting page.
-        if ($csrfverified && !empty($additionaldata['initiatinguserid'])) {
+        if (!empty($additionaldata['initiatinguserid'])) {
             $initiatinguser = core_user::get_user((int) $additionaldata['initiatinguserid']);
             if (
                 $initiatinguser && empty($initiatinguser->deleted) &&
@@ -609,10 +613,7 @@ class authcode extends base {
             $this->handlemissingstaterecord();
         }
 
-        $csrfverified = is_https() || !empty($CFG->sslproxy) || !empty($_COOKIE['auth_oidc_csrf']);
-        if ($csrfverified) {
-            $this->verify_csrf_cookie($staterec);
-        }
+        $this->verify_csrf_cookie($staterec);
 
         $orignonce = $staterec->nonce;
         $codeverifier = $staterec->codeverifier ?? '';
@@ -656,7 +657,7 @@ class authcode extends base {
             $event = user_authed::create($eventdata);
             $event->trigger();
 
-            if ($csrfverified && !empty($additionaldata['initiatinguserid'])) {
+            if (!empty($additionaldata['initiatinguserid'])) {
                 $initiatinguser = core_user::get_user((int) $additionaldata['initiatinguserid']);
                 if (
                     $initiatinguser && empty($initiatinguser->deleted) &&
