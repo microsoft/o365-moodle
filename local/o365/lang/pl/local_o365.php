@@ -883,6 +883,7 @@ $string['errornocachedjwks'] = 'Nie znaleziono zapisanego w pamięci podręcznej
 $string['errorfetchjwks'] = 'Nie udało się pobrać zestawu JWKS z Microsoft';
 $string['errorinvalidjwks'] = 'Otrzymano z Microsoft zestaw JWKS w nieprawidłowym formacie';
 $string['errorjwtvalidation'] = 'Weryfikacja tokenu JWT nie powiodła się';
+$string['errorjwtinvalidaudience'] = 'Weryfikacja odbiorcy tokenu JWT nie powiodła się';
 $string['errorjwtinvalidissuer'] = 'Weryfikacja wystawcy tokenu JWT nie powiodła się';
 $string['errorcannotgettoken'] = 'Nie udało się uzyskać tokenu aplikacji lub systemu.';
 $string['errornotokenforsysmemuser'] = 'Brak dostępnego tokenu dla użytkownika systemowego. Uruchom sprawdzenie kondycji local_o365.';
