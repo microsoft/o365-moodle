@@ -883,6 +883,7 @@ $string['errornocachedjwks'] = 'No cached JWKS found';
 $string['errorfetchjwks'] = 'Failed to fetch JWKS from Microsoft';
 $string['errorinvalidjwks'] = 'Invalid JWKS format received from Microsoft';
 $string['errorjwtvalidation'] = 'JWT validation failed';
+$string['errorjwtinvalidaudience'] = 'JWT audience validation failed';
 $string['errorjwtinvalidissuer'] = 'JWT issuer validation failed';
 $string['errorcannotgettoken'] = 'Could not get app or system token.';
 $string['errornotokenforsysmemuser'] = 'No token available for system user. Please run local_o365 health check.';

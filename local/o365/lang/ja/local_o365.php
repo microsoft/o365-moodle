@@ -883,6 +883,7 @@ $string['errornocachedjwks'] = 'キャッシュされたJWKSが見つかりま�
 $string['errorfetchjwks'] = 'MicrosoftからのJWKSの取得に失敗しました';
 $string['errorinvalidjwks'] = 'Microsoftから無効な形式のJWKSを受信しました';
 $string['errorjwtvalidation'] = 'JWTの検証に失敗しました';
+$string['errorjwtinvalidaudience'] = 'JWTの対象ユーザーの検証に失敗しました';
 $string['errorjwtinvalidissuer'] = 'JWTの発行者の検証に失敗しました';
 $string['errorcannotgettoken'] = 'アプリまたはシステムのトークンを取得できませんでした。';
 $string['errornotokenforsysmemuser'] = 'システムユーザのトークンがありません。local_o365の状態チェックを実行してください。';
