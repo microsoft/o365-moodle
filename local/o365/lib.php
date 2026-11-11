@@ -410,11 +410,31 @@ function local_o365_validate_teams_jwt($jwt) {
         );
     }
 
-    // Validate audience (must match configured client ID).
-    // NOTE: For Teams SSO, the audience may be different from the Moodle OIDC client ID.
-    // Since signature verification already confirms the token is from Microsoft,
-    // we allow audience mismatches for Teams SSO tokens.
-    // Audience validation is intentionally skipped to support Teams SSO integration.
+    // Validate audience: the token must have been issued for this application. Teams SSO tokens carry either the
+    // application (client) ID (v2.0 tokens) or the application ID URI from the Teams app manifest (v1.0 tokens).
+    if (empty($clientid)) {
+        throw new moodle_exception(
+            'errorjwtinvalidaudience',
+            'local_o365',
+            '',
+            null,
+            'No client ID configured to validate the audience against'
+        );
+    }
+    $validaudiences = [
+        $clientid,
+        'api://' . preg_replace("(^https?://)", "", $CFG->wwwroot) . '/' . $clientid,
+    ];
+    $tokenaudiences = isset($payload->aud) ? (array) $payload->aud : [];
+    if (empty($tokenaudiences) || count(array_intersect($tokenaudiences, $validaudiences)) === 0) {
+        throw new moodle_exception(
+            'errorjwtinvalidaudience',
+            'local_o365',
+            '',
+            null,
+            'Invalid audience: ' . (empty($tokenaudiences) ? 'missing' : implode(',', $tokenaudiences))
+        );
+    }
 
     return $payload;
 }
