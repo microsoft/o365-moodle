@@ -306,7 +306,7 @@ final class authcode_test extends advanced_testcase {
 
         // An ID token without a subject makes the login stop right after the token request, which is all that is checked here.
         $encode = static fn(array $data): string => rtrim(strtr(base64_encode(json_encode($data)), '+/', '-_'), '=');
-        $idtoken = $encode(['alg' => 'none']) . '.' . $encode(['aud' => 'clientid']) . '.';
+        $idtoken = $encode(['alg' => 'RS256']) . '.' . $encode(['aud' => 'clientid']) . '.';
         $httpclient = new \auth_oidc\tests\mockhttpclient();
         $httpclient->set_response(json_encode(['id_token' => $idtoken, 'access_token' => 'accesstoken']));
 
