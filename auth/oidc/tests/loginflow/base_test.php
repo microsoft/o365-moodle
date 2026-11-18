@@ -17,6 +17,7 @@
 namespace auth_oidc\loginflow;
 
 use advanced_testcase;
+use auth_oidc\idtokenverifier;
 use auth_oidc\jwt;
 use core\plugininfo\auth as auth_plugininfo;
 use phpunit_util;
@@ -273,5 +274,72 @@ final class base_test extends advanced_testcase {
 
         $this->assertIsArray($userinfo);
         $this->assertSame('Jane', $userinfo['firstname']);
+    }
+
+    /**
+     * Dataprovider for test_process_idtoken_claims.
+     *
+     * @return array
+     */
+    public static function dataprovider_process_idtoken_claims(): array {
+        return [
+            'valid' => [[], true],
+            'valid array aud' => [['aud' => ['other', 'clientid']], true],
+            'expired' => [['exp' => time() - 3600], false],
+            'missing exp' => [['exp' => null], false],
+            'not yet valid' => [['nbf' => time() + 3600], false],
+            'wrong audience' => [['aud' => 'otherclient'], false],
+            'missing audience' => [['aud' => null], false],
+        ];
+    }
+
+    /**
+     * Test process_idtoken validates the exp, nbf and aud claims.
+     *
+     * @dataProvider dataprovider_process_idtoken_claims
+     * @covers \auth_oidc\loginflow\base::process_idtoken
+     *
+     * @param array $overrides Claims to override in the token.
+     * @param bool $valid Whether the token should be accepted.
+     */
+    public function test_process_idtoken_claims(array $overrides, bool $valid): void {
+        $this->resetAfterTest(true);
+        set_config('clientid', 'clientid', 'auth_oidc');
+
+        $claims = array_filter(array_merge([
+            'sub' => 'subject',
+            'oid' => 'objectid',
+            'nonce' => 'nonce',
+            'aud' => 'clientid',
+            'exp' => time() + 3600,
+        ], $overrides), static fn($value) => $value !== null);
+        $encode = static fn(array $data): string => rtrim(strtr(base64_encode(json_encode($data)), '+/', '-_'), '=');
+        $encoded = $encode(['alg' => 'RS256']) . '.' . $encode($claims) . '.signature';
+
+        // The signature check is covered by idtokenverifier_test.
+        $loginflow = new class extends base {
+            /**
+             * Skip signature verification.
+             *
+             * @return idtokenverifier
+             */
+            protected function get_idtoken_verifier(): idtokenverifier {
+                return new class (new \stdClass()) extends idtokenverifier {
+                    /**
+                     * Accept any token.
+                     *
+                     * @param string $encoded Token.
+                     */
+                    public function verify(string $encoded): void {
+                    }
+                };
+            }
+        };
+        if (!$valid) {
+            $this->expectException(\moodle_exception::class);
+            $this->expectExceptionMessage(get_string('errorauthinvalididtoken', 'auth_oidc'));
+        }
+        [$uniqid] = phpunit_util::call_internal_method($loginflow, 'process_idtoken', [$encoded, 'nonce'], base::class);
+        $this->assertSame('objectid', $uniqid);
     }
 }
