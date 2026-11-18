@@ -274,6 +274,28 @@ function local_o365_show_teams_moodle_app_id_tab() {
 }
 
 /**
+ * Determine if the School Data Sync (SDS) settings tab needs to appear.
+ *
+ * The tab is only shown when the site is connected to Microsoft 365 and the tenant has an Education license, as
+ * recorded by the cached license status. When that status has not been determined yet, the tab is only shown if SDS
+ * has already been configured, so existing SDS setups are not affected.
+ *
+ * @return bool
+ */
+function local_o365_show_sds_tab(): bool {
+    if (!\local_o365\utils::is_configured()) {
+        return false;
+    }
+
+    $cachedlicense = get_config('local_o365', 'education_license_cached');
+    if ($cachedlicense !== false) {
+        return (bool)$cachedlicense;
+    }
+
+    return !empty(get_config('local_o365', 'sdsschools')) || !empty(get_config('local_o365', 'sdsprofilesync'));
+}
+
+/**
  * Attempt to get authorization token from request header.
  *
  * @return false|string|null
@@ -480,8 +502,13 @@ function local_o365_get_settings_nav_html(string $currentpage, ?string $subtitle
     if (!auth_oidc_is_idp_type_configured()) {
         // Only the Setup page is useful until an IdP type is chosen.
         $pages = array_slice($pages, 0, 1, true);
-    } else if (local_o365_show_teams_moodle_app_id_tab()) {
-        $pages['local_o365_moodle_app'] = get_string('settings_header_moodle_app', 'local_o365');
+    } else {
+        if (!local_o365_show_sds_tab()) {
+            unset($pages['local_o365_sds']);
+        }
+        if (local_o365_show_teams_moodle_app_id_tab()) {
+            $pages['local_o365_moodle_app'] = get_string('settings_header_moodle_app', 'local_o365');
+        }
     }
 
     // Hide the breadcrumb, Moodle's own page heading, and (on admin_settingpage forms) the settings form's own
