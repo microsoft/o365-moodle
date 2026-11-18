@@ -123,7 +123,7 @@ if ($hassiteconfig) {
         AUTH_OIDC_IDP_TYPE_NOT_CONNECTED,
         $idptypeoptions
     );
-    $idptypesetting->set_updatedcallback('auth_oidc_auth_settings_updated');
+    $idptypesetting->set_updatedcallback('auth_oidc_validate_auth_settings');
     $applicationsettings->add($idptypesetting);
 
     // Microsoft cloud.
@@ -138,7 +138,6 @@ if ($hassiteconfig) {
         AUTH_OIDC_MICROSOFT_CLOUD_GLOBAL,
         $microsoftcloudoptions
     );
-    $microsoftcloudsetting->set_updatedcallback('auth_oidc_reset_app_tokens');
     $applicationsettings->add($microsoftcloudsetting);
 
     // Settings that only apply to the Microsoft cloud based IdP types are hidden when no IdP is configured yet, for another
@@ -155,7 +154,6 @@ if ($hassiteconfig) {
         '',
         PARAM_TEXT
     );
-    $clientidsetting->set_updatedcallback('auth_oidc_reset_app_tokens');
     $applicationsettings->add($clientidsetting);
 
     // Authentication heading.
@@ -177,7 +175,7 @@ if ($hassiteconfig) {
         AUTH_OIDC_AUTH_METHOD_SECRET,
         $clientauthmethoptions
     );
-    $clientauthmethodsetting->set_updatedcallback('auth_oidc_auth_settings_updated');
+    $clientauthmethodsetting->set_updatedcallback('auth_oidc_validate_auth_settings');
     $applicationsettings->add($clientauthmethodsetting);
 
     // Client secret.
@@ -187,7 +185,7 @@ if ($hassiteconfig) {
         get_string('clientsecret_help', 'auth_oidc'),
         ''
     );
-    $clientsecretsetting->set_updatedcallback('auth_oidc_auth_settings_updated');
+    $clientsecretsetting->set_updatedcallback('auth_oidc_validate_auth_settings');
     $applicationsettings->add($clientsecretsetting);
 
     // Certificate source.
@@ -202,7 +200,7 @@ if ($hassiteconfig) {
         AUTH_OIDC_AUTH_CERT_SOURCE_TEXT,
         $certsourceoptions
     );
-    $clientcertsourcesetting->set_updatedcallback('auth_oidc_auth_settings_updated');
+    $clientcertsourcesetting->set_updatedcallback('auth_oidc_validate_auth_settings');
     $applicationsettings->add($clientcertsourcesetting);
 
     // Client certificate private key (plain text).
@@ -213,7 +211,7 @@ if ($hassiteconfig) {
         '',
         PARAM_TEXT
     );
-    $clientprivatekeysetting->set_updatedcallback('auth_oidc_auth_settings_updated');
+    $clientprivatekeysetting->set_updatedcallback('auth_oidc_validate_auth_settings');
     $applicationsettings->add($clientprivatekeysetting);
 
     // Client certificate public key (plain text).
@@ -224,7 +222,7 @@ if ($hassiteconfig) {
         '',
         PARAM_TEXT
     );
-    $clientcertsetting->set_updatedcallback('auth_oidc_auth_settings_updated');
+    $clientcertsetting->set_updatedcallback('auth_oidc_validate_auth_settings');
     $applicationsettings->add($clientcertsetting);
 
     // Client certificate private key file name.
@@ -235,7 +233,7 @@ if ($hassiteconfig) {
         '',
         PARAM_FILE
     );
-    $clientprivatekeyfilesetting->set_updatedcallback('auth_oidc_auth_settings_updated');
+    $clientprivatekeyfilesetting->set_updatedcallback('auth_oidc_validate_auth_settings');
     $applicationsettings->add($clientprivatekeyfilesetting);
 
     // Client certificate public key file name.
@@ -246,7 +244,7 @@ if ($hassiteconfig) {
         '',
         PARAM_FILE
     );
-    $clientcertfilesetting->set_updatedcallback('auth_oidc_auth_settings_updated');
+    $clientcertfilesetting->set_updatedcallback('auth_oidc_validate_auth_settings');
     $applicationsettings->add($clientcertfilesetting);
 
     // Client certificate passphrase.
@@ -256,7 +254,7 @@ if ($hassiteconfig) {
         get_string('clientcertpassphrase_help', 'auth_oidc'),
         ''
     );
-    $clientcertpassphrasesetting->set_updatedcallback('auth_oidc_auth_settings_updated');
+    $clientcertpassphrasesetting->set_updatedcallback('auth_oidc_validate_auth_settings');
     $applicationsettings->add($clientcertpassphrasesetting);
 
     // Endpoints heading.
@@ -274,7 +272,6 @@ if ($hassiteconfig) {
         auth_oidc_get_login_baseurl() . '/organizations/oauth2/authorize',
         'auth'
     );
-    $authendpointsetting->set_updatedcallback('auth_oidc_reset_app_tokens');
     $applicationsettings->add($authendpointsetting);
 
     // Token endpoint.
@@ -285,7 +282,6 @@ if ($hassiteconfig) {
         auth_oidc_get_login_baseurl() . '/organizations/oauth2/token',
         'token'
     );
-    $tokenendpointsetting->set_updatedcallback('auth_oidc_reset_app_tokens');
     $applicationsettings->add($tokenendpointsetting);
 
     // Other parameters heading.
@@ -303,7 +299,6 @@ if ($hassiteconfig) {
         auth_oidc_get_graph_resource(),
         PARAM_TEXT
     );
-    $oidcresourcesetting->set_updatedcallback('auth_oidc_reset_app_tokens');
     $applicationsettings->add($oidcresourcesetting);
 
     // Conditional display: OIDC resource is only sent for Microsoft Entra ID (v1.0).
@@ -322,7 +317,6 @@ if ($hassiteconfig) {
         auth_oidc_get_default_scope(get_config('auth_oidc', 'idptype')),
         PARAM_TEXT
     );
-    $oidcscopesetting->set_updatedcallback('auth_oidc_reset_app_tokens');
     $applicationsettings->add($oidcscopesetting);
 
     // Custom claims.
