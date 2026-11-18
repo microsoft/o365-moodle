@@ -885,6 +885,7 @@ $string['errornocachedjwks'] = 'Välimuistissa olevaa JWKS:ää ei löytynyt';
 $string['errorfetchjwks'] = 'JWKS:n hakeminen Microsoftilta epäonnistui';
 $string['errorinvalidjwks'] = 'Microsoftilta saatiin virheellisen muotoinen JWKS';
 $string['errorjwtvalidation'] = 'JWT:n tarkistus epäonnistui';
+$string['errorjwtinvalidaudience'] = 'JWT:n kohdeyleisön tarkistus epäonnistui';
 $string['errorjwtinvalidissuer'] = 'JWT:n myöntäjän tarkistus epäonnistui';
 $string['errorcannotgettoken'] = 'Sovelluksen tai järjestelmän käyttöoikeustunnusta ei voitu hakea.';
 $string['errornotokenforsysmemuser'] = 'Järjestelmäkäyttäjälle ei ole saatavilla tunnusta. Suorita local_o365:n kuntotarkistus.';

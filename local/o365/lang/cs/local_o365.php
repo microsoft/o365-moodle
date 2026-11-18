@@ -885,6 +885,7 @@ $string['errornocachedjwks'] = 'Nebyly nalezeny žádné JWKS v mezipaměti';
 $string['errorfetchjwks'] = 'Nepodařilo se načíst JWKS od Microsoftu';
 $string['errorinvalidjwks'] = 'Od Microsoftu byl přijat neplatný formát JWKS';
 $string['errorjwtvalidation'] = 'Ověření JWT selhalo';
+$string['errorjwtinvalidaudience'] = 'Ověření příjemce JWT selhalo';
 $string['errorjwtinvalidissuer'] = 'Ověření vystavitele JWT selhalo';
 $string['errorcannotgettoken'] = 'Nepodařilo se získat token aplikace ani systémový token.';
 $string['errornotokenforsysmemuser'] = 'Pro systémového uživatele není k dispozici žádný token. Spusťte prosím kontrolu stavu local_o365.';

@@ -885,6 +885,7 @@ $string['errornocachedjwks'] = 'Aucun JWKS en cache trouvé';
 $string['errorfetchjwks'] = 'Impossible de récupérer le JWKS auprès de Microsoft';
 $string['errorinvalidjwks'] = 'Format JWKS non valide reçu de Microsoft';
 $string['errorjwtvalidation'] = 'Échec de la validation du JWT';
+$string['errorjwtinvalidaudience'] = 'Échec de la validation de l’audience du JWT';
 $string['errorjwtinvalidissuer'] = 'Échec de la validation de l’émetteur du JWT';
 $string['errorcannotgettoken'] = 'Impossible d’obtenir le jeton d’application ou système.';
 $string['errornotokenforsysmemuser'] = 'Aucun jeton disponible pour l’utilisateur système. Veuillez exécuter le contrôle de l’état de local_o365.';
