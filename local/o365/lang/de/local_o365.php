@@ -885,6 +885,7 @@ $string['errornocachedjwks'] = 'Kein zwischengespeichertes JWKS gefunden';
 $string['errorfetchjwks'] = 'JWKS konnte nicht von Microsoft abgerufen werden';
 $string['errorinvalidjwks'] = 'Von Microsoft wurde ein ungültiges JWKS-Format empfangen';
 $string['errorjwtvalidation'] = 'JWT-Validierung fehlgeschlagen';
+$string['errorjwtinvalidaudience'] = 'Validierung der JWT-Zielgruppe fehlgeschlagen';
 $string['errorjwtinvalidissuer'] = 'Validierung des JWT-Ausstellers fehlgeschlagen';
 $string['errorcannotgettoken'] = 'Das App- oder Systemtoken konnte nicht abgerufen werden.';
 $string['errornotokenforsysmemuser'] = 'Für den Systemnutzer ist kein Token verfügbar. Bitte führen Sie den Health Check von local_o365 aus.';

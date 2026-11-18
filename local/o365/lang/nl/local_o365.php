@@ -885,6 +885,7 @@ $string['errornocachedjwks'] = 'Geen gecachete JWKS gevonden';
 $string['errorfetchjwks'] = 'Ophalen van JWKS van Microsoft mislukt';
 $string['errorinvalidjwks'] = 'Ongeldige JWKS-indeling ontvangen van Microsoft';
 $string['errorjwtvalidation'] = 'JWT-validatie mislukt';
+$string['errorjwtinvalidaudience'] = 'Validatie van JWT-doelgroep mislukt';
 $string['errorjwtinvalidissuer'] = 'Validatie van JWT-uitgever mislukt';
 $string['errorcannotgettoken'] = 'Kon geen app- of systeemtoken ophalen.';
 $string['errornotokenforsysmemuser'] = 'Geen token beschikbaar voor de systeemgebruiker. Voer de statuscontrole van local_o365 uit.';

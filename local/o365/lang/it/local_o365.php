@@ -885,6 +885,7 @@ $string['errornocachedjwks'] = 'Nessun JWKS trovato nella cache';
 $string['errorfetchjwks'] = 'Impossibile recuperare il JWKS da Microsoft';
 $string['errorinvalidjwks'] = 'Formato JWKS non valido ricevuto da Microsoft';
 $string['errorjwtvalidation'] = 'Convalida JWT non riuscita';
+$string['errorjwtinvalidaudience'] = 'Convalida del destinatario JWT non riuscita';
 $string['errorjwtinvalidissuer'] = 'Convalida dell\'emittente JWT non riuscita';
 $string['errorcannotgettoken'] = 'Impossibile ottenere il token dell\'app o di sistema.';
 $string['errornotokenforsysmemuser'] = 'Nessun token disponibile per l\'utente di sistema. Eseguire il controllo stato di local_o365.';
