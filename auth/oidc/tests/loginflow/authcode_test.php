@@ -197,6 +197,77 @@ final class authcode_test extends advanced_testcase {
     }
 
     /**
+     * The callback must be rejected on HTTP when the CSRF cookie is missing or does not match the state record.
+     *
+     * @covers ::handleauthresponse
+     */
+    public function test_handleauthresponse_rejects_missing_csrf_cookie_over_http(): void {
+        global $CFG, $DB;
+
+        $CFG->wwwroot = 'http://www.example.com/moodle';
+        $CFG->sslproxy = false;
+        unset($_COOKIE['auth_oidc_csrf']);
+
+        $DB->insert_record('auth_oidc_state', (object) [
+            'sesskey' => 'attackersesskey',
+            'state' => 'attackerstate',
+            'nonce' => 'Ntestnonce',
+            'timecreated' => time(),
+            'additionaldata' => serialize([]),
+        ]);
+
+        $loginflow = new authcode();
+        foreach ([null, 'wrongsesskey'] as $cookie) {
+            if ($cookie !== null) {
+                $_COOKIE['auth_oidc_csrf'] = $cookie;
+            }
+            try {
+                phpunit_util::call_internal_method(
+                    $loginflow,
+                    'handleauthresponse',
+                    [['code' => 'thecode', 'state' => 'attackerstate']],
+                    authcode::class
+                );
+                $this->fail('Expected the callback to be rejected.');
+            } catch (\moodle_exception $e) {
+                $this->assertEquals('errorauthunknownstate', $e->errorcode);
+            }
+            // The state record is consumed on failure; recreate it for the next iteration.
+            $this->assertFalse($DB->record_exists('auth_oidc_state', ['state' => 'attackerstate']));
+            $DB->insert_record('auth_oidc_state', (object) [
+                'sesskey' => 'attackersesskey',
+                'state' => 'attackerstate',
+                'nonce' => 'Ntestnonce',
+                'timecreated' => time(),
+                'additionaldata' => serialize([]),
+            ]);
+        }
+        unset($_COOKIE['auth_oidc_csrf']);
+    }
+
+    /**
+     * Over HTTP the CSRF cookie must be storable by browsers (not Secure, SameSite=Lax); over HTTPS it is SameSite=None; Secure.
+     *
+     * @covers ::get_csrf_cookie_options
+     */
+    public function test_csrf_cookie_options(): void {
+        global $CFG;
+
+        $loginflow = new authcode();
+
+        $CFG->wwwroot = 'http://www.example.com/moodle';
+        $CFG->sslproxy = false;
+        $options = phpunit_util::call_internal_method($loginflow, 'get_csrf_cookie_options', [100], authcode::class);
+        $this->assertFalse($options['secure']);
+        $this->assertEquals('Lax', $options['samesite']);
+
+        $CFG->sslproxy = true;
+        $options = phpunit_util::call_internal_method($loginflow, 'get_csrf_cookie_options', [100], authcode::class);
+        $this->assertTrue($options['secure']);
+        $this->assertEquals('None', $options['samesite']);
+    }
+
+    /**
      * The code verifier stored with the state must be the one sent in the token request, and a state without one must
      * be exchanged without PKCE.
      *
@@ -212,11 +283,10 @@ final class authcode_test extends advanced_testcase {
     ): void {
         global $CFG, $DB;
 
-        // The CSRF cookie check, which sets a cookie and so cannot run after PHPUnit has started output, is only done over
-        // HTTPS. It is not what is tested here, so make sure it is skipped whatever the test environment's wwwroot is.
+        // The CSRF check is not what is tested here, so provide the matching CSRF cookie.
         $CFG->wwwroot = 'http://www.example.com/moodle';
         $CFG->sslproxy = false;
-        unset($_COOKIE['auth_oidc_csrf']);
+        $_COOKIE['auth_oidc_csrf'] = sesskey();
 
         set_config('clientid', 'clientid', 'auth_oidc');
         set_config('clientsecret', 'clientsecret', 'auth_oidc');

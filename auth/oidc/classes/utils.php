@@ -36,6 +36,16 @@ use core\url;
  */
 class utils {
     /**
+     * Whether the request is made over HTTPS, directly or through a reverse proxy that Moodle is configured for.
+     *
+     * @return bool
+     */
+    public static function is_secure_request(): bool {
+        global $CFG;
+        return is_https() || !empty($CFG->sslproxy);
+    }
+
+    /**
      * Re-emit the session cookie with "SameSite=None; Secure" so it is kept inside a cross-site iframe.
      *
      * Since MDL-83526 core sets SameSite=Lax on the session cookie, which browsers reject when the page is
