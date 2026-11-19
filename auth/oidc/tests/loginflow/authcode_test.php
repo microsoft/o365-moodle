@@ -305,7 +305,7 @@ final class authcode_test extends advanced_testcase {
         unset($_COOKIE['auth_oidc_csrf']);
 
         $DB->insert_record('auth_oidc_state', (object) [
-            'sesskey' => 'attackersesskey',
+            'sesskey' => 'attacker01',
             'state' => 'attackerstate',
             'nonce' => 'Ntestnonce',
             'timecreated' => time(),
@@ -331,7 +331,7 @@ final class authcode_test extends advanced_testcase {
             // The state record is consumed on failure; recreate it for the next iteration.
             $this->assertFalse($DB->record_exists('auth_oidc_state', ['state' => 'attackerstate']));
             $DB->insert_record('auth_oidc_state', (object) [
-                'sesskey' => 'attackersesskey',
+                'sesskey' => 'attacker01',
                 'state' => 'attackerstate',
                 'nonce' => 'Ntestnonce',
                 'timecreated' => time(),
