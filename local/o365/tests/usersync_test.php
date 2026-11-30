@@ -544,6 +544,10 @@ final class usersync_test extends advanced_testcase {
         $this->assertArrayHasKey('objectid', $columns);
         $this->assertArrayHasKey('accountenabled', $columns);
 
+        // Verify the table has an id primary key, so MySQL never adds an invisible primary key column to it.
+        $this->assertArrayHasKey('id', $columns);
+        $this->assertTrue($columns['id']->primary_key);
+
         // Drop table.
         $usersync->drop_entra_users_temp_table($temptablename);
         $this->assertFalse($dbman->table_exists($table));
