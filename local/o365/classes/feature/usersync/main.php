@@ -2454,12 +2454,16 @@ class main {
 
         // Create temp table with objectid, accountenabled status, the binding username claim value (used to match
         // Moodle accounts that have no local_o365_objects record - see suspend_unlinked_users_from_temp_table()) and
-        // the user sync group membership flag.
+        // the user sync group membership flag. The id primary key is required: without one, MySQL with
+        // sql_generate_invisible_primary_key enabled adds an invisible bigint unsigned column that Moodle cannot read back
+        // from a temporary table.
         $table = new \xmldb_table($tempname);
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
         $table->add_field('objectid', XMLDB_TYPE_CHAR, 255, null, XMLDB_NOTNULL, null, null);
         $table->add_field('accountenabled', XMLDB_TYPE_INTEGER, 1, null, XMLDB_NOTNULL, null, 0);
         $table->add_field('bindingvalue', XMLDB_TYPE_CHAR, 255, null, null, null, null);
         $table->add_field('ingroup', XMLDB_TYPE_INTEGER, 1, null, XMLDB_NOTNULL, null, 1);
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
         $table->add_index('objectid', XMLDB_INDEX_UNIQUE, ['objectid']);
         $table->add_index('bindingvalue', XMLDB_INDEX_NOTUNIQUE, ['bindingvalue']);
 
