@@ -158,7 +158,8 @@ class userenabledstatussync extends scheduled_task {
                 $this->mtrace('Deleted ' . $totaldeleted . ' user(s).');
             }
         } catch (moodle_exception $e) {
-            $this->mtrace('Error processing user status sync: ' . $e->getMessage());
+            $this->mtrace('Error processing user status sync: ' . $e->getMessage() .
+                (!empty($e->debuginfo) ? ' (' . $e->debuginfo . ')' : ''));
             utils::debug($e->getMessage(), __METHOD__, $e);
         } finally {
             if ($temptablename !== null) {
