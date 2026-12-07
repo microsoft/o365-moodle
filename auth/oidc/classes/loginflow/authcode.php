@@ -449,6 +449,10 @@ class authcode extends base {
      */
     public function clear_csrf_cookie(): void {
         global $CFG;
+
+        if (PHPUNIT_TEST || CLI_SCRIPT) {
+            return;
+        }
         setcookie('auth_oidc_csrf', '', [
             'expires' => time() - HOURSECS,
             'path' => parse_url($CFG->wwwroot, PHP_URL_PATH) ?: '/',
