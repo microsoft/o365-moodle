@@ -432,6 +432,135 @@ final class authcode_test extends advanced_testcase {
     }
 
     /**
+     * Prepares a step-up authentication callback for a user who is connected with a Microsoft account, and runs it.
+     *
+     * The ID token is not verified here, the callback receives the given identifier for the Microsoft account that
+     * authenticated. The browser session is not logged in, as if the session cookie did not survive the callback.
+     *
+     * @param string $returneduniqid The identifier of the Microsoft account that authenticated.
+     * @return stdClass The user who requested the step-up authentication.
+     */
+    private function run_stepup_callback(string $returneduniqid): \stdClass {
+        global $CFG, $DB;
+
+        $CFG->wwwroot = 'http://www.example.com/moodle';
+        $CFG->sslproxy = false;
+        $_COOKIE['auth_oidc_csrf'] = sesskey();
+
+        set_config('clientid', 'clientid', 'auth_oidc');
+        set_config('clientsecret', 'clientsecret', 'auth_oidc');
+        set_config('idptype', AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_ID, 'auth_oidc');
+        set_config('clientauthmethod', AUTH_OIDC_AUTH_METHOD_SECRET, 'auth_oidc');
+        set_config('authendpoint', 'http://example.com/auth', 'auth_oidc');
+        set_config('tokenendpoint', 'http://example.com/token', 'auth_oidc');
+
+        $user = $this->getDataGenerator()->create_user(['auth' => 'oidc']);
+        $DB->insert_record('auth_oidc_token', (object) [
+            'oidcuniqid' => 'stepupuniqid',
+            'username' => $user->username,
+            'userid' => $user->id,
+            'oidcusername' => $user->username,
+            'useridentifier' => '',
+            'scope' => '',
+            'tokenresource' => '',
+            'authcode' => 'oldcode',
+            'token' => 'oldtoken',
+            'expiry' => time() - 100,
+            'refreshtoken' => '',
+            'idtoken' => 'oldidtoken',
+        ]);
+        $DB->insert_record('auth_oidc_state', (object) [
+            'sesskey' => sesskey(),
+            'state' => 'stepupstate',
+            'nonce' => 'Ntestnonce',
+            'timecreated' => time(),
+            'additionaldata' => serialize(['stepup' => true, 'stepupuserid' => $user->id]),
+        ]);
+
+        $httpclient = new \auth_oidc\tests\mockhttpclient();
+        $httpclient->set_response(json_encode([
+            'id_token' => 'newidtoken',
+            'access_token' => 'newaccesstoken',
+            'expires_in' => 3600,
+        ]));
+
+        $idtoken = new jwt();
+        $idtoken->set_claims(['sub' => 'stepupsub', 'oid' => $returneduniqid]);
+        $loginflow = new class extends authcode {
+            /** @var array The result of process_idtoken(). */
+            public array $idtokenresult = [];
+
+            /**
+             * Return the prepared result instead of verifying the ID token.
+             *
+             * @param string $idtoken Encoded id token.
+             * @param string $orignonce Original nonce.
+             * @return array List of oidcuniqid and the ID token.
+             */
+            protected function process_idtoken($idtoken, $orignonce = '') {
+                return $this->idtokenresult;
+            }
+        };
+        $loginflow->idtokenresult = [$returneduniqid, $idtoken];
+        $loginflow->set_httpclient($httpclient);
+
+        try {
+            phpunit_util::call_internal_method(
+                $loginflow,
+                'handleauthresponse',
+                [['code' => 'newcode', 'state' => 'stepupstate']],
+                authcode::class
+            );
+            $this->fail('Expected the step-up callback to end with a redirect.');
+        } catch (moodle_exception $e) {
+            // The redirect at the end of the callback is not supported in tests.
+            $this->assertEquals('redirecterrordetected', $e->errorcode);
+        } finally {
+            unset($_COOKIE['auth_oidc_csrf']);
+        }
+
+        return $user;
+    }
+
+    /**
+     * The callback of a step-up authentication renews the tokens of the user who requested it, and logs that user in
+     * again when the session did not survive the callback.
+     *
+     * @covers ::handleauthresponse
+     * @covers ::handlestepupresponse
+     */
+    public function test_handleauthresponse_completes_stepup(): void {
+        global $DB, $USER;
+
+        $user = $this->run_stepup_callback('stepupuniqid');
+
+        $tokenrec = $DB->get_record('auth_oidc_token', ['userid' => $user->id], '*', MUST_EXIST);
+        $this->assertEquals('newcode', $tokenrec->authcode);
+        $this->assertEquals('newaccesstoken', $tokenrec->token);
+        $this->assertEquals('newidtoken', $tokenrec->idtoken);
+        $this->assertGreaterThan(time(), $tokenrec->expiry);
+        $this->assertEquals($user->id, $USER->id);
+        $this->assertFalse($DB->record_exists('auth_oidc_state', ['state' => 'stepupstate']));
+    }
+
+    /**
+     * The callback of a step-up authentication does not renew the tokens when a different Microsoft account authenticated.
+     *
+     * @covers ::handleauthresponse
+     * @covers ::handlestepupresponse
+     */
+    public function test_handleauthresponse_rejects_stepup_with_different_account(): void {
+        global $DB, $USER;
+
+        $user = $this->run_stepup_callback('otheruniqid');
+
+        $tokenrec = $DB->get_record('auth_oidc_token', ['userid' => $user->id], '*', MUST_EXIST);
+        $this->assertEquals('oldcode', $tokenrec->authcode);
+        $this->assertEquals('oldtoken', $tokenrec->token);
+        $this->assertNotEquals($user->id, $USER->id);
+    }
+
+    /**
      * Creates a Moodle user manually matched to the given (as-stored) Entra UPN, drives handlelogin() with
      * an ID token carrying the given (as-received) UPN claim, and asserts the login completed and bound
      * the auth_oidc_token to the matched user.
