@@ -25,8 +25,8 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2026100500;
+$plugin->version = 2026100501;
 $plugin->requires = 2026100500;
-$plugin->release = '5.3.0';
+$plugin->release = '5.3.1';
 $plugin->component = 'tiny_teamsmeeting';
 $plugin->maturity = MATURITY_STABLE;
