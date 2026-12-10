@@ -2558,7 +2558,7 @@ var local_o365_coursesync_all_set_feature = function(state) {
         }
 
         $apptokens = get_config('local_o365', 'apptokens');
-        $apptokens = $apptokens ? unserialize($apptokens, ['allowed_classes' => false]) : [];
+        $apptokens = $apptokens ? unserialize_array($apptokens) : [];
         $tokencount = is_array($apptokens) ? count($apptokens) : 0;
 
         $this->print_settings_page_header('local_o365_advanced', $this->title);

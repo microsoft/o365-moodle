@@ -236,7 +236,7 @@ class apptoken extends token {
             return false;
         }
 
-        $tokens = unserialize($tokens);
+        $tokens = unserialize_array($tokens);
         if (isset($tokens[$tokenresource])) {
             // App tokens do not have a user.
             $tokens[$tokenresource]['user_id'] = null;
@@ -258,7 +258,7 @@ class apptoken extends token {
     protected function update_stored_token($existingtoken, $newtoken) {
         $tokens = get_config('local_o365', 'apptokens');
         if ($tokens) {
-            $tokens = unserialize($tokens);
+            $tokens = unserialize_array($tokens);
         } else {
             $tokens = [];
         }
@@ -290,7 +290,7 @@ class apptoken extends token {
             return true;
         }
 
-        $tokens = unserialize($tokens);
+        $tokens = unserialize_array($tokens);
         if (isset($tokens[$existingtoken['tokenresource']])) {
             unset($tokens[$existingtoken['tokenresource']]);
         }
@@ -321,7 +321,7 @@ class apptoken extends token {
         if (empty($tokens)) {
             $tokens = [];
         } else {
-            $tokens = unserialize($tokens);
+            $tokens = unserialize_array($tokens);
         }
 
         $newtoken = [

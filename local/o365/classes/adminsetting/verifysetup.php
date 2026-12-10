@@ -109,7 +109,8 @@ class verifysetup extends \admin_setting {
 
         $lastresults = get_config('local_o365', 'verifysetupresult');
         if (!empty($lastresults)) {
-            $lastresults = @unserialize($lastresults);
+            // The stored result is a serialized stdClass; anything else is treated as no result.
+            $lastresults = preg_match('/^O:8:"stdClass":/', $lastresults) ? unserialize_object($lastresults) : false;
             $lastresults = (!empty($lastresults) && is_object($lastresults)) ? $lastresults : false;
             $lastresults = json_encode(['success' => true, 'data' => $lastresults]);
         } else {

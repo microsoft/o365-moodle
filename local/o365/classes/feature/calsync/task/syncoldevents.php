@@ -439,7 +439,7 @@ class syncoldevents extends \core\task\adhoc_task {
         // Using a direct query here so we don't run into static cache issues.
         $lastcoursesync = $DB->get_record('config_plugins', ['plugin' => 'local_o365', 'name' => 'cal_course_lastsync']);
         if (!empty($lastcoursesync)) {
-            $lastcoursesync = unserialize($lastcoursesync->value);
+            $lastcoursesync = unserialize_array($lastcoursesync->value);
             if (isset($lastcoursesync[$courseid]) && (int)$lastcoursesync[$courseid] > $timecreated) {
                 // Course events for this course have been synced since this event was created, so we don't have to do it again.
                 return true;
@@ -721,7 +721,7 @@ class syncoldevents extends \core\task\adhoc_task {
         // Using a direct query here so we don't run into static cache issues.
         $lastusersync = $DB->get_record('config_plugins', ['plugin' => 'local_o365', 'name' => 'cal_user_lastsync']);
         if (!empty($lastusersync)) {
-            $lastusersync = unserialize($lastusersync->value);
+            $lastusersync = unserialize_array($lastusersync->value);
             if (is_array($lastusersync) && isset($lastusersync[$userid]) && (int)$lastusersync[$userid] > $timecreated) {
                 // User events for this user have been synced since this event was created, so we don't have to do it again.
                 return true;
