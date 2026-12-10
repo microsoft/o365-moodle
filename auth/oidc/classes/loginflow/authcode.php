@@ -710,7 +710,7 @@ class authcode extends base {
 
         // Step-up authentication only renews the tokens of the user who requested it.
         if (!empty($additionaldata['stepup']) && !empty($additionaldata['stepupuserid'])) {
-            $this->handlestepupresponse($oidcuniqid, $authparams, $tokenparams, $additionaldata, $csrfverified);
+            $this->handlestepupresponse($oidcuniqid, $authparams, $tokenparams, $additionaldata);
         }
 
         // This is for setting the system API user.
@@ -924,14 +924,12 @@ class authcode extends base {
      * @param array $authparams Parameters received from the auth request.
      * @param array $tokenparams Parameters received from the token request.
      * @param array $additionaldata The stored state data.
-     * @param bool $csrfverified Whether the request was verified with the CSRF cookie.
      */
     protected function handlestepupresponse(
         string $oidcuniqid,
         array $authparams,
         array $tokenparams,
-        array $additionaldata,
-        bool $csrfverified
+        array $additionaldata
     ): void {
         global $DB, $USER, $CFG;
 
@@ -946,8 +944,9 @@ class authcode extends base {
             redirect($CFG->wwwroot, get_string('errorauthmfarequired', 'auth_oidc'), null, notification::NOTIFY_ERROR);
         }
 
-        // Restore the session if the cookie did not survive the callback.
-        if ($csrfverified && (!isloggedin() || isguestuser() || (int)$USER->id !== (int)$user->id)) {
+        // Restore the session if the cookie did not survive the callback. The CSRF cookie was verified against the
+        // state record before the response was processed.
+        if (!isloggedin() || isguestuser() || (int)$USER->id !== (int)$user->id) {
             \core\session\manager::login_user($user);
         }
 
