@@ -1102,11 +1102,10 @@ class repository_office365 extends repository {
         // This allows existing file references in the database to continue working.
         if ($data === null && json_last_error() !== JSON_ERROR_NONE) {
             // Attempt to unserialize for backward compatibility with existing references.
-            // SECURITY: Use unserialize with allowed_classes to prevent arbitrary object instantiation.
-            // The @ suppresses warnings from malformed serialized data.
+            // SECURITY: unserialize_array() only accepts arrays and never instantiates objects.
             // We catch Throwable (not Exception) to handle PHP 8+ TypeError and other engine errors.
             try {
-                $data = @unserialize($decoded, ['allowed_classes' => false]);
+                $data = unserialize_array($decoded);
             } catch (Throwable $e) {
                 throw new moodle_exception('invalidfilereference', 'repository_office365');
             }

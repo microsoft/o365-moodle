@@ -471,7 +471,7 @@ class authcode extends base {
             return null;
         }
 
-        $additionaldata = @unserialize($staterec->additionaldata);
+        $additionaldata = unserialize_array($staterec->additionaldata);
         if (!is_array($additionaldata) || empty($additionaldata['wantsurl'])) {
             return null;
         }
@@ -587,7 +587,7 @@ class authcode extends base {
         $orignonce = $staterec->nonce;
         $additionaldata = [];
         if (!empty($staterec->additionaldata)) {
-            $additionaldata = @unserialize($staterec->additionaldata);
+            $additionaldata = unserialize_array($staterec->additionaldata);
             if (!is_array($additionaldata)) {
                 $additionaldata = [];
             }
@@ -682,7 +682,7 @@ class authcode extends base {
         $codeverifier = $staterec->codeverifier ?? '';
         $additionaldata = [];
         if (!empty($staterec->additionaldata)) {
-            $additionaldata = @unserialize($staterec->additionaldata);
+            $additionaldata = unserialize_array($staterec->additionaldata);
             if (!is_array($additionaldata)) {
                 $additionaldata = [];
             }
@@ -894,7 +894,7 @@ class authcode extends base {
 
         $additionaldata = [];
         if (!empty($staterec->additionaldata)) {
-            $additionaldata = @unserialize($staterec->additionaldata);
+            $additionaldata = unserialize_array($staterec->additionaldata);
             if (!is_array($additionaldata)) {
                 $additionaldata = [];
             }
