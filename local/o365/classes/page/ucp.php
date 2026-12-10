@@ -634,7 +634,7 @@ class ucp extends base {
         $candisconnect = auth_oidc_connectioncapability($USER->id, 'disconnect');
         $canlink = local_o365_connectioncapability($USER->id, 'link');
         $canunlink = local_o365_connectioncapability($USER->id, 'unlink');
-        if ($canconnect || $candisconnect || $canlink || $canunlink) { // TBD?
+        if ($canconnect || $candisconnect || $canlink || $canunlink) {
             echo $this->print_index_feature('connection', true);
         }
 

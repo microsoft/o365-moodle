@@ -23,8 +23,6 @@
  * @copyright (C) 2014 onwards Microsoft, Inc. (http://microsoft.com/)
  */
 
-
-
 namespace auth_oidc;
 
 defined('MOODLE_INTERNAL') || die();

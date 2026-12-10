@@ -59,7 +59,8 @@ final class teams_jwt_test extends advanced_testcase {
         set_config('clientid', self::CLIENTID, 'auth_oidc');
 
         $resource = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
-        openssl_pkey_export($resource, $this->privatekey);
+        openssl_pkey_export($resource, $privatekey);
+        $this->privatekey = $privatekey;
         $details = openssl_pkey_get_details($resource);
 
         $keyset = ['keys' => [[

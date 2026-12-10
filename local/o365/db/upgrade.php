@@ -705,7 +705,7 @@ function xmldb_local_o365_upgrade($oldversion) {
             $fieldmapsettings = get_config('local_o365', 'fieldmap');
             $originalfieldmapsettings = $fieldmapsettings;
             if ($fieldmapsettings !== false) {
-                $fieldmapsettings = unserialize($fieldmapsettings);
+                $fieldmapsettings = unserialize_array($fieldmapsettings);
                 foreach ($fieldmapsettings as $key => $setting) {
                     $fieldmapsettings[$key] = str_replace('facsimileTelephoneNumber', 'faxNumber', $setting);
                 }
@@ -782,7 +782,7 @@ function xmldb_local_o365_upgrade($oldversion) {
         $apptokensconfig = get_config('local_o365', 'apptokens');
         $originalapptokensconfig = $apptokensconfig;
         if ($apptokensconfig !== false) {
-            $apptokensconfig = unserialize($apptokensconfig);
+            $apptokensconfig = unserialize_array($apptokensconfig);
             foreach ($apptokensconfig as $resource => $tokenconfig) {
                 if (array_key_exists('resource', $tokenconfig)) {
                     $apptokensconfig[$resource]['tokenresource'] = $tokenconfig['resource'];
@@ -802,7 +802,7 @@ function xmldb_local_o365_upgrade($oldversion) {
         $systemtokensconfig = get_config('local_o365', 'systemtokens');
         $originalfieldmapsettings = $systemtokensconfig;
         if ($systemtokensconfig !== false) {
-            $systemtokensconfig = unserialize($systemtokensconfig);
+            $systemtokensconfig = unserialize_array($systemtokensconfig);
             foreach ($systemtokensconfig as $resource => $tokenconfig) {
                 // Make sure this is an array.
                 if (!is_array($tokenconfig)) {
