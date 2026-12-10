@@ -100,7 +100,7 @@ class usersynccreationrestriction extends admin_setting {
             $setting = '';
         }
 
-        return unserialize($setting);
+        return unserialize_array($setting);
     }
 
     /**

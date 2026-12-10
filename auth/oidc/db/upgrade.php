@@ -303,7 +303,7 @@ function xmldb_auth_oidc_upgrade($oldversion) {
         if ($existingfieldmappingsettings !== false) {
             $userfields = auth_oidc_get_all_user_fields();
 
-            $existingfieldmappingsettings = @unserialize($existingfieldmappingsettings);
+            $existingfieldmappingsettings = unserialize_array($existingfieldmappingsettings);
             if (is_array($existingfieldmappingsettings)) {
                 foreach ($existingfieldmappingsettings as $existingfieldmappingsetting) {
                     $fieldmap = explode('/', $existingfieldmappingsetting);

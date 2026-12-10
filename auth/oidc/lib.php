@@ -181,7 +181,7 @@ function auth_oidc_is_graph_api_connected(): bool {
     }
 
     $apptokens = get_config('local_o365', 'apptokens');
-    $apptokens = $apptokens ? @unserialize($apptokens, ['allowed_classes' => false]) : [];
+    $apptokens = $apptokens ? unserialize_array($apptokens) : [];
     if (!empty($apptokens) && is_array($apptokens)) {
         return true;
     }

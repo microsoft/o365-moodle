@@ -37,6 +37,7 @@ use local_o365\rest\unified;
 use local_o365\utils;
 use moodle_exception;
 use stdClass;
+
 use function get_file_storage;
 
 defined('MOODLE_INTERNAL') || die();
@@ -1179,7 +1180,7 @@ class main {
             return true;
         }
 
-        $restriction = @unserialize($restriction);
+        $restriction = unserialize_array($restriction);
         if (empty($restriction) || !is_array($restriction)) {
             return true;
         }
