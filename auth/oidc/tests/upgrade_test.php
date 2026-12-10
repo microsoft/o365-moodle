@@ -170,7 +170,9 @@ final class upgrade_test extends advanced_testcase {
     }
 
     /**
-     * The upgrade step sets the plugin version it is introduced in.
+     * The upgrade steps save the version of the last step, which is not newer than the plugin version.
+     *
+     * Moodle saves the version of version.php after the upgrade steps, so the plugin version can be newer than the last step.
      *
      * @return void
      */
@@ -183,6 +185,9 @@ final class upgrade_test extends advanced_testcase {
 
         $this->run_upgrade(self::VERSION_BEFORE_RENAME);
 
-        $this->assertEquals($plugin->version, get_config('auth_oidc', 'version'));
+        $savedversion = (float) get_config('auth_oidc', 'version');
+
+        $this->assertGreaterThanOrEqual(self::VERSION_BEFORE_RENAME + 0.03 - 0.001, $savedversion);
+        $this->assertLessThanOrEqual((float) $plugin->version, $savedversion);
     }
 }
