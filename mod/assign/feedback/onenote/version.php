@@ -25,11 +25,11 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2024100740;
+$plugin->version = 2024100750;
 $plugin->requires = 2024100700;
-$plugin->release = '4.5.8';
+$plugin->release = '4.5.10';
 $plugin->component = 'assignfeedback_onenote';
 $plugin->maturity = MATURITY_STABLE;
 $plugin->dependencies = [
-    'local_onenote' => 2024100735,
+    'local_onenote' => 2024100750,
 ];
