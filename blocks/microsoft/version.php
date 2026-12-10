@@ -25,11 +25,11 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2026042002;
+$plugin->version = 2026042003;
 $plugin->requires = 2026042000;
-$plugin->release = '5.2.2';
+$plugin->release = '5.2.3';
 $plugin->component = 'block_microsoft';
 $plugin->maturity = MATURITY_STABLE;
 $plugin->dependencies = [
-    'local_o365' => 2026042002,
+    'local_o365' => 2026042003,
 ];
