@@ -25,15 +25,15 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2025100605;
+$plugin->version = 2025100606;
 $plugin->requires = 2025100600;
-$plugin->release = '5.1.5';
+$plugin->release = '5.1.6';
 $plugin->component = 'local_office365';
 $plugin->maturity = MATURITY_STABLE;
 $plugin->dependencies = [
-    'auth_oidc' => 2025100605,
+    'auth_oidc' => 2025100606,
     'block_microsoft' => 2025100605,
-    'local_o365' => 2025100605,
+    'local_o365' => 2025100606,
     'repository_office365' => 2025100605,
     'theme_boost_o365teams' => 2025100605,
 ];
