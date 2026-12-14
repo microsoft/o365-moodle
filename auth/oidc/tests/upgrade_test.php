@@ -17,6 +17,8 @@
 namespace auth_oidc;
 
 use advanced_testcase;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\Group;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -32,10 +34,10 @@ require_once($CFG->dirroot . '/auth/oidc/db/upgrade.php');
  * @author    Lai Wei <lai.wei@enovation.ie>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @copyright (C) 2026 onwards Microsoft, Inc. (http://microsoft.com/)
- * @group auth_oidc
- * @group office365
- * @coversNothing
  */
+#[Group('auth_oidc')]
+#[Group('office365')]
+#[CoversNothing]
 final class upgrade_test extends advanced_testcase {
     /** @var float The plugin version before the single sign out setting was renamed to single logout. */
     private const VERSION_BEFORE_RENAME = 2026100500;

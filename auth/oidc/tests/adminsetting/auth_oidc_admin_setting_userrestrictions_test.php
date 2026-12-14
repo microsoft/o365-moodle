@@ -17,6 +17,8 @@
 namespace auth_oidc\adminsetting;
 
 use advanced_testcase;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\Group;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -31,10 +33,10 @@ require_once($CFG->dirroot . '/auth/oidc/lib.php');
  * @author    Lai Wei <lai.wei@enovation.ie>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @copyright (C) 2026 onwards Microsoft, Inc. (http://microsoft.com/)
- * @group auth_oidc
- * @group office365
- * @coversDefaultClass \auth_oidc\adminsetting\external_id_disabled
  */
+#[Group('auth_oidc')]
+#[Group('office365')]
+#[CoversTrait(\auth_oidc\adminsetting\external_id_disabled::class)]
 final class auth_oidc_admin_setting_userrestrictions_test extends advanced_testcase {
     /**
      * Set up the test environment.
@@ -73,7 +75,6 @@ final class auth_oidc_admin_setting_userrestrictions_test extends advanced_testc
      * The controls are disabled by a fieldset around the setting for External ID, whatever they are.
      *
      * @return void
-     * @covers ::output_html
      */
     public function test_output_html_is_wrapped_in_disabled_fieldset_for_external_id(): void {
         set_config('idptype', AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_EXTERNAL_ID, 'auth_oidc');
@@ -90,7 +91,6 @@ final class auth_oidc_admin_setting_userrestrictions_test extends advanced_testc
      * The settings are not changed for the other IdP types.
      *
      * @return void
-     * @covers ::output_html
      */
     public function test_output_html_is_not_changed_for_other_idp_types(): void {
         set_config('idptype', AUTH_OIDC_IDP_TYPE_MICROSOFT_IDENTITY_PLATFORM, 'auth_oidc');
@@ -104,7 +104,6 @@ final class auth_oidc_admin_setting_userrestrictions_test extends advanced_testc
      * The submitted values are ignored for External ID, and the saved ones are kept.
      *
      * @return void
-     * @covers ::write_setting
      */
     public function test_write_setting_is_ignored_for_external_id(): void {
         set_config('userrestrictions', '^saved@', 'auth_oidc');
@@ -120,7 +119,6 @@ final class auth_oidc_admin_setting_userrestrictions_test extends advanced_testc
      * The submitted values are saved for the other IdP types.
      *
      * @return void
-     * @covers ::write_setting
      */
     public function test_write_setting_saves_for_other_idp_types(): void {
         set_config('idptype', AUTH_OIDC_IDP_TYPE_MICROSOFT_IDENTITY_PLATFORM, 'auth_oidc');

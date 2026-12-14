@@ -29,15 +29,17 @@ use auth_oidc\privacy\provider;
 use core\context\system;
 use core\context\user;
 use core_privacy\local\request\userlist;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Privacy test for auth_oidc
- *
- * @group auth_oidc
- * @group auth_oidc_privacy
- * @group office365
- * @group office365_privacy
  */
+#[Group('auth_oidc')]
+#[Group('auth_oidc_privacy')]
+#[Group('office365')]
+#[Group('office365_privacy')]
+#[CoversClass(provider::class)]
 final class privacy_provider_test extends \core_privacy\tests\provider_testcase {
     /**
      * Tests set up.
@@ -50,8 +52,6 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
 
     /**
      * Check that a user context is returned if there is any user data for this user.
-     *
-     * @covers \auth_oidc\privacy\provider::get_contexts_for_userid
      */
     public function test_get_contexts_for_userid(): void {
         $user = $this->getDataGenerator()->create_user();
@@ -72,8 +72,6 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
 
     /**
      * Test that only users with a user context are fetched.
-     *
-     * @covers \auth_oidc\privacy\provider::get_users_in_context
      */
     public function test_get_users_in_context(): void {
         $this->resetAfterTest();
@@ -107,8 +105,6 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
 
     /**
      * Test that user data is exported correctly.
-     *
-     * @covers \auth_oidc\privacy\provider::export_user_data
      */
     public function test_export_user_data(): void {
         // Create a user record.
@@ -141,8 +137,6 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
 
     /**
      * Test deleting all user data for a specific context.
-     *
-     * @covers \auth_oidc\privacy\provider::delete_data_for_all_users_in_context
      */
     public function test_delete_data_for_all_users_in_context(): void {
         global $DB;
@@ -174,8 +168,6 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
 
     /**
      * This should work identical to the above test.
-     *
-     * @covers \auth_oidc\privacy\provider::delete_data_for_user
      */
     public function test_delete_data_for_user(): void {
         global $DB;
@@ -208,8 +200,6 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
 
     /**
      * Test that data for users in approved userlist is deleted.
-     *
-     * @covers \auth_oidc\privacy\provider::delete_data_for_users
      */
     public function test_delete_data_for_users(): void {
         $this->resetAfterTest();
