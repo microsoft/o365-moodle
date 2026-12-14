@@ -18,6 +18,9 @@ namespace auth_oidc;
 
 use advanced_testcase;
 use auth_plugin_oidc;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use ReflectionMethod;
 
 defined('MOODLE_INTERNAL') || die();
@@ -32,10 +35,10 @@ require_once($CFG->dirroot . '/auth/oidc/auth.php');
  * @author     Lai Wei <lai.wei@enovation.ie>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @copyright  (C) 2026 onwards Microsoft, Inc. (http://microsoft.com/)
- * @group      auth_oidc
- * @group      office365
- * @coversDefaultClass \auth_plugin_oidc
  */
+#[CoversClass(auth_plugin_oidc::class)]
+#[Group('auth_oidc')]
+#[Group('office365')]
 final class auth_test extends advanced_testcase {
     /** @var string Authorization endpoint of an External ID tenant. */
     private const EXTERNAL_ID_AUTH_ENDPOINT = 'https://contoso.ciamlogin.com/tenant-id/oauth2/v2.0/authorize';
@@ -123,7 +126,6 @@ final class auth_test extends advanced_testcase {
      * An External ID logout endpoint that is configured is used, with the post logout redirect.
      *
      * @return void
-     * @covers ::build_logout_url
      */
     public function test_build_logout_url_external_id_keeps_configured_endpoint(): void {
         global $CFG;
@@ -162,11 +164,10 @@ final class auth_test extends advanced_testcase {
     /**
      * Without an External ID logout endpoint, it is derived from the authorization endpoint.
      *
-     * @dataProvider external_id_derived_logout_endpoint_provider
      * @param string $logouturl
      * @return void
-     * @covers ::build_logout_url
      */
+    #[DataProvider('external_id_derived_logout_endpoint_provider')]
     public function test_build_logout_url_external_id_derives_endpoint(string $logouturl): void {
         global $CFG;
 
@@ -184,7 +185,6 @@ final class auth_test extends advanced_testcase {
      * The logout endpoint cannot be derived when the authorization endpoint is not an External ID endpoint.
      *
      * @return void
-     * @covers ::build_logout_url
      */
     public function test_build_logout_url_external_id_returns_null_with_invalid_authorization_endpoint(): void {
         set_config('authendpoint', 'https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize', 'auth_oidc');
@@ -202,7 +202,6 @@ final class auth_test extends advanced_testcase {
      * The login_hint claim of the stored ID token is sent as the logout hint.
      *
      * @return void
-     * @covers ::build_logout_url
      */
     public function test_build_logout_url_external_id_adds_logout_hint_from_login_hint_claim(): void {
         set_config('authendpoint', self::EXTERNAL_ID_AUTH_ENDPOINT, 'auth_oidc');
@@ -218,7 +217,6 @@ final class auth_test extends advanced_testcase {
      * No logout hint is sent when the ID token has no login_hint claim, or the user has no token.
      *
      * @return void
-     * @covers ::build_logout_url
      */
     public function test_build_logout_url_external_id_has_no_logout_hint_without_claim(): void {
         set_config('authendpoint', self::EXTERNAL_ID_AUTH_ENDPOINT, 'auth_oidc');
@@ -256,7 +254,6 @@ final class auth_test extends advanced_testcase {
      * With the forced redirect and a site that requires login, logging out goes to the login page without a redirect to the IdP.
      *
      * @return void
-     * @covers ::logoutpage_hook
      */
     public function test_logoutpage_hook_redirects_front_page_to_login_page(): void {
         global $CFG, $redirect;
@@ -277,7 +274,6 @@ final class auth_test extends advanced_testcase {
      * When logging out already goes to the login page, it gets the parameters that prevent the redirect to the IdP.
      *
      * @return void
-     * @covers ::logoutpage_hook
      */
     public function test_logoutpage_hook_adds_parameters_to_login_page_redirect(): void {
         global $CFG, $redirect;
@@ -310,13 +306,12 @@ final class auth_test extends advanced_testcase {
     /**
      * The logout redirect is not changed when there is no forced redirect to the IdP to prevent.
      *
-     * @dataProvider unchanged_logout_redirect_provider
      * @param bool $forceredirect
      * @param int $forcelogin
      * @param string $path The path of the redirect, relative to the site.
      * @return void
-     * @covers ::logoutpage_hook
      */
+    #[DataProvider('unchanged_logout_redirect_provider')]
     public function test_logoutpage_hook_leaves_other_redirects_unchanged(
         bool $forceredirect,
         int $forcelogin,
@@ -337,7 +332,6 @@ final class auth_test extends advanced_testcase {
      * The noredirect parameter stops the redirect to the IdP, and is remembered for the rest of the session.
      *
      * @return void
-     * @covers ::should_login_redirect
      */
     public function test_should_login_redirect_remembers_noredirect(): void {
         global $SESSION;
@@ -359,7 +353,6 @@ final class auth_test extends advanced_testcase {
      * Right after logging out, the redirect to the IdP is skipped without being remembered for the rest of the session.
      *
      * @return void
-     * @covers ::should_login_redirect
      */
     public function test_should_login_redirect_does_not_remember_noredirect_after_logout(): void {
         global $SESSION;
@@ -450,7 +443,6 @@ final class auth_test extends advanced_testcase {
      * The IdP returns the user to the site URL registered in the app, which cannot carry any parameter.
      *
      * @return void
-     * @covers ::postlogout_hook
      */
     public function test_postlogout_hook_remembers_logout_across_idp_round_trip(): void {
         global $CFG;
@@ -470,7 +462,6 @@ final class auth_test extends advanced_testcase {
      * not sent back to the IdP then.
      *
      * @return void
-     * @covers ::postlogout_hook
      */
     public function test_postlogout_hook_does_not_remember_logout_without_forced_redirect_and_login(): void {
         global $CFG;
@@ -491,8 +482,6 @@ final class auth_test extends advanced_testcase {
      * requires login.
      *
      * @return void
-     * @covers ::pre_loginpage_hook
-     * @covers ::clear_logout_suppression_cookie
      */
     public function test_return_from_idp_logout_does_not_start_a_new_login(): void {
         $auth = $this->create_auth_plugin_recording_cookies(true);

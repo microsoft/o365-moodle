@@ -18,6 +18,9 @@ namespace auth_oidc;
 
 use advanced_testcase;
 use core\context\system;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Unit tests for auth_oidc\utils.
@@ -26,9 +29,10 @@ use core\context\system;
  * @author    Lai Wei <lai.wei@enovation.ie>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @copyright (C) 2026 onwards Microsoft, Inc. (http://microsoft.com/)
- * @group auth_oidc
- * @group office365
  */
+#[Group('auth_oidc')]
+#[Group('office365')]
+#[CoversClass(utils::class)]
 final class utils_test extends advanced_testcase {
     /**
      * Data provider for {@see self::test_migrate_removed_icon_choices()}.
@@ -50,12 +54,11 @@ final class utils_test extends advanced_testcase {
     /**
      * Test utils::migrate_removed_icon_choices().
      *
-     * @dataProvider migrate_removed_icon_choices_provider
      * @param string|null $icon Value stored in auth_oidc/icon before migration.
      * @param string|null $expected Expected value of auth_oidc/icon after migration.
      * @return void
-     * @covers \auth_oidc\utils::migrate_removed_icon_choices
      */
+    #[DataProvider('migrate_removed_icon_choices_provider')]
     public function test_migrate_removed_icon_choices(?string $icon, ?string $expected): void {
         $this->resetAfterTest(true);
 
@@ -75,7 +78,6 @@ final class utils_test extends advanced_testcase {
      * not touch either setting.
      *
      * @return void
-     * @covers \auth_oidc\utils::migrate_removed_icon_choices
      */
     public function test_migrate_removed_icon_choices_skips_when_customicon_set(): void {
         $this->resetAfterTest(true);
@@ -94,7 +96,6 @@ final class utils_test extends advanced_testcase {
      * so the repair clears it and restores the default stock icon.
      *
      * @return void
-     * @covers \auth_oidc\utils::repair_failed_icon_migration
      */
     public function test_repair_failed_icon_migration_clears_unpublishable_icon(): void {
         global $CFG;
@@ -123,7 +124,6 @@ final class utils_test extends advanced_testcase {
      * A migrated custom icon in a publishable format renders correctly and must be left alone.
      *
      * @return void
-     * @covers \auth_oidc\utils::repair_failed_icon_migration
      */
     public function test_repair_failed_icon_migration_keeps_publishable_icon(): void {
         $this->resetAfterTest(true);
@@ -142,7 +142,6 @@ final class utils_test extends advanced_testcase {
      * alone regardless of its extension.
      *
      * @return void
-     * @covers \auth_oidc\utils::repair_failed_icon_migration
      */
     public function test_repair_failed_icon_migration_ignores_admin_uploads(): void {
         $this->resetAfterTest(true);

@@ -17,6 +17,9 @@
 namespace auth_oidc\adminsetting;
 
 use advanced_testcase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -31,10 +34,10 @@ require_once($CFG->dirroot . '/auth/oidc/lib.php');
  * @author     Lai Wei <lai.wei@enovation.ie>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @copyright  (C) 2026 onwards Microsoft, Inc. (http://microsoft.com/)
- * @group      auth_oidc
- * @group      office365
- * @coversDefaultClass \auth_oidc\adminsetting\auth_oidc_admin_setting_endpoint
  */
+#[Group('auth_oidc')]
+#[Group('office365')]
+#[CoversClass(\auth_oidc\adminsetting\auth_oidc_admin_setting_endpoint::class)]
 final class auth_oidc_admin_setting_endpoint_test extends advanced_testcase {
     /**
      * Set up the test environment.
@@ -122,13 +125,12 @@ final class auth_oidc_admin_setting_endpoint_test extends advanced_testcase {
     /**
      * Test the validation of the endpoints with the Microsoft Entra External ID IdP type.
      *
-     * @dataProvider external_id_endpoint_provider
      * @param string $type
      * @param string $endpoint
      * @param string|null $errorstring The identifier of the expected error string, null when the endpoint is valid.
      * @return void
-     * @covers ::validate
      */
+    #[DataProvider('external_id_endpoint_provider')]
     public function test_validate_external_id(string $type, string $endpoint, ?string $errorstring): void {
         $this->submit(AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_EXTERNAL_ID);
 
@@ -145,7 +147,6 @@ final class auth_oidc_admin_setting_endpoint_test extends advanced_testcase {
      * An External ID endpoint of the wrong kind is rejected.
      *
      * @return void
-     * @covers ::validate
      */
     public function test_validate_external_id_wrong_kind(): void {
         $this->submit(AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_EXTERNAL_ID);
@@ -164,7 +165,6 @@ final class auth_oidc_admin_setting_endpoint_test extends advanced_testcase {
      * The token endpoint has to belong to the same External ID tenant as the authorization endpoint.
      *
      * @return void
-     * @covers ::validate
      */
     public function test_validate_external_id_token_endpoint_tenant_must_match_authorization_endpoint(): void {
         $this->submit(AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_EXTERNAL_ID);
@@ -186,7 +186,6 @@ final class auth_oidc_admin_setting_endpoint_test extends advanced_testcase {
      * The tenants are only compared when the authorization endpoint is a valid External ID endpoint.
      *
      * @return void
-     * @covers ::validate
      */
     public function test_validate_external_id_token_endpoint_not_compared_with_invalid_authorization_endpoint(): void {
         $this->submit(AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_EXTERNAL_ID);
@@ -201,7 +200,6 @@ final class auth_oidc_admin_setting_endpoint_test extends advanced_testcase {
      * The saved IdP type is used when it is not submitted.
      *
      * @return void
-     * @covers ::validate
      */
     public function test_validate_uses_saved_idp_type_when_not_submitted(): void {
         set_config('idptype', AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_EXTERNAL_ID, 'auth_oidc');
@@ -249,13 +247,12 @@ final class auth_oidc_admin_setting_endpoint_test extends advanced_testcase {
     /**
      * Test the validation of the authorization endpoint with the other IdP types.
      *
-     * @dataProvider other_idp_type_endpoint_provider
      * @param int $idptype
      * @param string $endpoint
      * @param string|null $errorstring The identifier of the expected error string, null when the endpoint is valid.
      * @return void
-     * @covers ::validate
      */
+    #[DataProvider('other_idp_type_endpoint_provider')]
     public function test_validate_other_idp_types(int $idptype, string $endpoint, ?string $errorstring): void {
         $this->submit($idptype);
 
@@ -272,7 +269,6 @@ final class auth_oidc_admin_setting_endpoint_test extends advanced_testcase {
      * Test that the Microsoft identity platform requires tenant specific endpoints with certificate authentication.
      *
      * @return void
-     * @covers ::validate
      */
     public function test_validate_identity_platform_certificate_requires_tenant_specific_endpoint(): void {
         $this->submit(AUTH_OIDC_IDP_TYPE_MICROSOFT_IDENTITY_PLATFORM, AUTH_OIDC_AUTH_METHOD_CERTIFICATE);

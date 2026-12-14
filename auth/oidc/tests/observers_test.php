@@ -20,6 +20,8 @@ use advanced_testcase;
 use core\context\system;
 use core\event\config_log_created;
 use core\event\user_deleted;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Unit tests for the class \auth_oidc\observers
@@ -28,10 +30,10 @@ use core\event\user_deleted;
  * @copyright 2025 eDaktik GmbH {@link https://www.edaktik.at/}
  * @author    Christian Abila <christian.abila@edaktik.at>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @group     auth_oidc
- * @group     office365
- * @coversDefaultClass \auth_oidc\observers
  */
+#[Group('auth_oidc')]
+#[Group('office365')]
+#[CoversClass(observers::class)]
 final class observers_test extends advanced_testcase {
     /**
      * Set up test environment.
@@ -47,7 +49,6 @@ final class observers_test extends advanced_testcase {
      * OIDC user token is deleted when the Moodle user is deleted.
      *
      * @return void
-     * @covers ::handle_user_deleted
      */
     public function test_token_is_deleted_when_user_is_deleted(): void {
         global $DB;
@@ -102,7 +103,6 @@ final class observers_test extends advanced_testcase {
      * Observer returns true when user has no tokens (no error on empty deletion).
      *
      * @return void
-     * @covers ::handle_user_deleted
      */
     public function test_deletion_succeeds_when_user_has_no_tokens(): void {
         global $DB;
@@ -184,7 +184,6 @@ final class observers_test extends advanced_testcase {
      * All stored OIDC tokens are cleared when the client ID setting changes.
      *
      * @return void
-     * @covers ::handle_config_log_created
      */
     public function test_tokens_are_cleared_when_clientid_changes(): void {
         global $DB;
@@ -204,7 +203,6 @@ final class observers_test extends advanced_testcase {
      * Stored OIDC tokens are left untouched when a setting other than auth_oidc's client ID changes.
      *
      * @return void
-     * @covers ::handle_config_log_created
      */
     public function test_tokens_are_kept_when_other_settings_change(): void {
         global $DB;

@@ -17,6 +17,9 @@
 namespace auth_oidc;
 
 use advanced_testcase;
+use PHPUnit\Framework\Attributes\CoversFunction;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -30,9 +33,39 @@ require_once($CFG->dirroot . '/auth/oidc/lib.php');
  * @author    Lai Wei <lai.wei@enovation.ie>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @copyright (C) 2026 onwards Microsoft, Inc. (http://microsoft.com/)
- * @group auth_oidc
- * @group office365
  */
+#[Group('auth_oidc')]
+#[Group('office365')]
+#[CoversFunction('auth_oidc_validate_secret_expiry_recipients')]
+#[CoversFunction('auth_oidc_trim_user_field_value')]
+#[CoversFunction('auth_oidc_clear_user_tokens')]
+#[CoversFunction('auth_oidc_count_users_with_tokens')]
+#[CoversFunction('auth_oidc_determine_endpoint_version')]
+#[CoversFunction('auth_oidc_is_external_id_endpoint')]
+#[CoversFunction('auth_oidc_use_chinese_api')]
+#[CoversFunction('auth_oidc_get_login_baseurl')]
+#[CoversFunction('auth_oidc_get_graph_resource')]
+#[CoversFunction('auth_oidc_validate_custom_claims')]
+#[CoversFunction('auth_oidc_get_reserved_custom_claim_names')]
+#[CoversFunction('auth_oidc_get_validated_custom_claim_names')]
+#[CoversFunction('auth_oidc_upn_as_email')]
+#[CoversFunction('auth_oidc_generate_dummy_email')]
+#[CoversFunction('auth_oidc_fieldmap_applies_to_event')]
+#[CoversFunction('auth_oidc_custom_claim_value_to_string')]
+#[CoversFunction('auth_oidc_process_custom_claims')]
+#[CoversFunction('auth_oidc_validate_external_id_endpoint')]
+#[CoversFunction('auth_oidc_get_external_id_endpoint_error')]
+#[CoversFunction('auth_oidc_is_same_external_id_tenant')]
+#[CoversFunction('auth_oidc_get_default_endpoints')]
+#[CoversFunction('auth_oidc_get_default_logout_endpoint')]
+#[CoversFunction('auth_oidc_convert_logout_endpoint')]
+#[CoversFunction('auth_oidc_is_entra_external_id')]
+#[CoversFunction('auth_oidc_uses_v2_endpoints')]
+#[CoversFunction('auth_oidc_get_idp_type_name')]
+#[CoversFunction('auth_oidc_get_remote_fields')]
+#[CoversFunction('auth_oidc_validate_auth_settings')]
+#[CoversFunction('auth_oidc_get_submitted_or_saved_config')]
+#[CoversFunction('auth_oidc_get_default_scope')]
 final class lib_test extends advanced_testcase {
     /**
      * Data provider for {@see self::test_validate_secret_expiry_recipients()}.
@@ -64,12 +97,11 @@ final class lib_test extends advanced_testcase {
     /**
      * Test auth_oidc_validate_secret_expiry_recipients().
      *
-     * @dataProvider validate_secret_expiry_recipients_provider
      * @param string $value
      * @param array $expected
      * @return void
-     * @covers ::auth_oidc_validate_secret_expiry_recipients
      */
+    #[DataProvider('validate_secret_expiry_recipients_provider')]
     public function test_validate_secret_expiry_recipients(string $value, array $expected): void {
         $this->resetAfterTest(true);
 
@@ -104,13 +136,12 @@ final class lib_test extends advanced_testcase {
     /**
      * Test auth_oidc_trim_user_field_value().
      *
-     * @dataProvider trim_user_field_value_provider
      * @param string $localfield
      * @param mixed $value
      * @param mixed $expected
      * @return void
-     * @covers ::auth_oidc_trim_user_field_value
      */
+    #[DataProvider('trim_user_field_value_provider')]
     public function test_trim_user_field_value(string $localfield, $value, $expected): void {
         $this->resetAfterTest(true);
 
@@ -146,8 +177,6 @@ final class lib_test extends advanced_testcase {
     /**
      * Test auth_oidc_clear_user_tokens() and auth_oidc_count_users_with_tokens().
      *
-     * @covers ::auth_oidc_clear_user_tokens
-     * @covers ::auth_oidc_count_users_with_tokens
      * @return void
      */
     public function test_clear_user_tokens(): void {
@@ -233,12 +262,11 @@ final class lib_test extends advanced_testcase {
     /**
      * Test auth_oidc_determine_endpoint_version().
      *
-     * @dataProvider determine_endpoint_version_provider
      * @param string $endpoint
      * @param int $expected
      * @return void
-     * @covers ::auth_oidc_determine_endpoint_version
      */
+    #[DataProvider('determine_endpoint_version_provider')]
     public function test_determine_endpoint_version(string $endpoint, int $expected): void {
         $this->assertSame($expected, auth_oidc_determine_endpoint_version($endpoint));
     }
@@ -263,12 +291,11 @@ final class lib_test extends advanced_testcase {
     /**
      * Test auth_oidc_is_external_id_endpoint().
      *
-     * @dataProvider is_external_id_endpoint_provider
      * @param string $endpoint
      * @param bool $expected
      * @return void
-     * @covers ::auth_oidc_is_external_id_endpoint
      */
+    #[DataProvider('is_external_id_endpoint_provider')]
     public function test_is_external_id_endpoint(string $endpoint, bool $expected): void {
         $this->assertSame($expected, auth_oidc_is_external_id_endpoint($endpoint));
     }
@@ -277,9 +304,6 @@ final class lib_test extends advanced_testcase {
      * The Microsoft cloud endpoints follow the Microsoft cloud setting.
      *
      * @return void
-     * @covers ::auth_oidc_use_chinese_api
-     * @covers ::auth_oidc_get_login_baseurl
-     * @covers ::auth_oidc_get_graph_resource
      */
     public function test_microsoft_cloud_endpoints(): void {
         $this->resetAfterTest(true);
@@ -342,13 +366,11 @@ final class lib_test extends advanced_testcase {
     /**
      * Test auth_oidc_validate_custom_claims().
      *
-     * @dataProvider validate_custom_claims_provider
      * @param string $value
      * @param array $expected
      * @return void
-     * @covers ::auth_oidc_validate_custom_claims
-     * @covers ::auth_oidc_get_reserved_custom_claim_names
      */
+    #[DataProvider('validate_custom_claims_provider')]
     public function test_validate_custom_claims(string $value, array $expected): void {
         $this->resetAfterTest(true);
 
@@ -406,15 +428,13 @@ final class lib_test extends advanced_testcase {
     /**
      * Test auth_oidc_get_validated_custom_claim_names().
      *
-     * @dataProvider get_validated_custom_claim_names_provider
      * @param string|null $configvalue
      * @param array $expected
      * @param array $expecteddebugging Expected debugging() messages, in call order; empty when
      *                                  every configured claim is valid and none should be skipped.
      * @return void
-     * @covers ::auth_oidc_get_validated_custom_claim_names
-     * @covers ::auth_oidc_get_reserved_custom_claim_names
      */
+    #[DataProvider('get_validated_custom_claim_names_provider')]
     public function test_get_validated_custom_claim_names(
         ?string $configvalue,
         array $expected,
@@ -444,7 +464,6 @@ final class lib_test extends advanced_testcase {
      * A user principal name that is itself a valid email address should be returned as-is.
      *
      * @return void
-     * @covers ::auth_oidc_upn_as_email
      */
     public function test_auth_oidc_upn_as_email_returns_valid_email_upn(): void {
         require_once(__DIR__ . '/../lib.php');
@@ -457,7 +476,6 @@ final class lib_test extends advanced_testcase {
      * or one using a non-routable domain suffix) must not be treated as an email address.
      *
      * @return void
-     * @covers ::auth_oidc_upn_as_email
      */
     public function test_auth_oidc_upn_as_email_returns_null_for_non_email_upn(): void {
         require_once(__DIR__ . '/../lib.php');
@@ -474,7 +492,6 @@ final class lib_test extends advanced_testcase {
      * Regression test for https://github.com/microsoft/o365-moodle/issues/2839.
      *
      * @return void
-     * @covers ::auth_oidc_generate_dummy_email
      */
     public function test_auth_oidc_generate_dummy_email_returns_null_when_disabled(): void {
         $this->resetAfterTest(true);
@@ -488,7 +505,6 @@ final class lib_test extends advanced_testcase {
      * be generated, since there is nothing to build one from.
      *
      * @return void
-     * @covers ::auth_oidc_generate_dummy_email
      */
     public function test_auth_oidc_generate_dummy_email_returns_null_when_domain_not_configured(): void {
         $this->resetAfterTest(true);
@@ -506,7 +522,6 @@ final class lib_test extends advanced_testcase {
      * Regression test for https://github.com/microsoft/o365-moodle/issues/2839.
      *
      * @return void
-     * @covers ::auth_oidc_generate_dummy_email
      */
     public function test_auth_oidc_generate_dummy_email_generates_address_from_upn(): void {
         $this->resetAfterTest(true);
@@ -523,7 +538,6 @@ final class lib_test extends advanced_testcase {
      * ID, so a user can still be provisioned even without any UPN.
      *
      * @return void
-     * @covers ::auth_oidc_generate_dummy_email
      */
     public function test_auth_oidc_generate_dummy_email_falls_back_to_objectid(): void {
         $this->resetAfterTest(true);
@@ -542,7 +556,6 @@ final class lib_test extends advanced_testcase {
      * If neither a UPN nor an object ID is available, no placeholder address can be generated.
      *
      * @return void
-     * @covers ::auth_oidc_generate_dummy_email
      */
     public function test_auth_oidc_generate_dummy_email_returns_null_without_any_identifier(): void {
         $this->resetAfterTest(true);
@@ -581,13 +594,12 @@ final class lib_test extends advanced_testcase {
     /**
      * Test auth_oidc_fieldmap_applies_to_event().
      *
-     * @dataProvider fieldmap_applies_to_event_provider
      * @param string $behavior
      * @param string $eventtype
      * @param bool $expected
      * @return void
-     * @covers ::auth_oidc_fieldmap_applies_to_event
      */
+    #[DataProvider('fieldmap_applies_to_event_provider')]
     public function test_fieldmap_applies_to_event(string $behavior, string $eventtype, bool $expected): void {
         require_once(__DIR__ . '/../lib.php');
 
@@ -615,12 +627,11 @@ final class lib_test extends advanced_testcase {
     /**
      * Test auth_oidc_custom_claim_value_to_string().
      *
-     * @dataProvider custom_claim_value_to_string_provider
      * @param mixed $value
      * @param string|null $expected
      * @return void
-     * @covers ::auth_oidc_custom_claim_value_to_string
      */
+    #[DataProvider('custom_claim_value_to_string_provider')]
     public function test_custom_claim_value_to_string($value, ?string $expected): void {
         $this->resetAfterTest(true);
 
@@ -633,8 +644,6 @@ final class lib_test extends advanced_testcase {
      * Test the "roles" and "groups" custom claims are valid and exposed under a prefixed key, next to the built-in fields.
      *
      * @return void
-     * @covers ::auth_oidc_process_custom_claims
-     * @covers ::auth_oidc_validate_custom_claims
      */
     public function test_roles_and_groups_custom_claims_exposed_with_prefixed_key(): void {
         $this->resetAfterTest(true);
@@ -748,13 +757,12 @@ final class lib_test extends advanced_testcase {
     /**
      * Test auth_oidc_validate_external_id_endpoint().
      *
-     * @dataProvider validate_external_id_endpoint_provider
      * @param string $endpoint
      * @param string $kind
      * @param string|null $expectederrorstring The identifier of the expected error string, or null when the endpoint is valid.
      * @return void
-     * @covers ::auth_oidc_validate_external_id_endpoint
      */
+    #[DataProvider('validate_external_id_endpoint_provider')]
     public function test_validate_external_id_endpoint(string $endpoint, string $kind, ?string $expectederrorstring): void {
         $result = auth_oidc_validate_external_id_endpoint($endpoint, $kind);
 
@@ -770,13 +778,12 @@ final class lib_test extends advanced_testcase {
     /**
      * Test auth_oidc_get_external_id_endpoint_error(), which returns the identifier of the error string and not the message.
      *
-     * @dataProvider validate_external_id_endpoint_provider
      * @param string $endpoint
      * @param string $kind
      * @param string|null $expectederrorstring The identifier of the expected error string, or null when the endpoint is valid.
      * @return void
-     * @covers ::auth_oidc_get_external_id_endpoint_error
      */
+    #[DataProvider('validate_external_id_endpoint_provider')]
     public function test_get_external_id_endpoint_error(string $endpoint, string $kind, ?string $expectederrorstring): void {
         $this->assertSame($expectederrorstring, auth_oidc_get_external_id_endpoint_error($endpoint, $kind));
     }
@@ -824,13 +831,12 @@ final class lib_test extends advanced_testcase {
     /**
      * Test auth_oidc_is_same_external_id_tenant().
      *
-     * @dataProvider is_same_external_id_tenant_provider
      * @param string $endpoint1
      * @param string $endpoint2
      * @param bool $expected
      * @return void
-     * @covers ::auth_oidc_is_same_external_id_tenant
      */
+    #[DataProvider('is_same_external_id_tenant_provider')]
     public function test_is_same_external_id_tenant(string $endpoint1, string $endpoint2, bool $expected): void {
         $this->assertSame($expected, auth_oidc_is_same_external_id_tenant($endpoint1, $endpoint2));
     }
@@ -871,12 +877,11 @@ final class lib_test extends advanced_testcase {
     /**
      * Test auth_oidc_get_default_endpoints().
      *
-     * @dataProvider get_default_endpoints_provider
      * @param int $idptype
      * @param array $expected
      * @return void
-     * @covers ::auth_oidc_get_default_endpoints
      */
+    #[DataProvider('get_default_endpoints_provider')]
     public function test_get_default_endpoints(int $idptype, array $expected): void {
         $this->assertSame($expected, auth_oidc_get_default_endpoints($idptype));
     }
@@ -885,8 +890,6 @@ final class lib_test extends advanced_testcase {
      * The default endpoints of the External ID type are templates that fail the validation until the tenant is filled in.
      *
      * @return void
-     * @covers ::auth_oidc_get_default_endpoints
-     * @covers ::auth_oidc_validate_external_id_endpoint
      */
     public function test_external_id_default_endpoints_are_templates(): void {
         $defaults = auth_oidc_get_default_endpoints(AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_EXTERNAL_ID);
@@ -905,7 +908,6 @@ final class lib_test extends advanced_testcase {
      * Test auth_oidc_get_default_logout_endpoint() for the Microsoft Entra ID and Microsoft identity platform types.
      *
      * @return void
-     * @covers ::auth_oidc_get_default_logout_endpoint
      */
     public function test_get_default_logout_endpoint_microsoft_types(): void {
         $this->resetAfterTest(true);
@@ -938,7 +940,6 @@ final class lib_test extends advanced_testcase {
      * Test auth_oidc_get_default_logout_endpoint() for the other IdP type.
      *
      * @return void
-     * @covers ::auth_oidc_get_default_logout_endpoint
      */
     public function test_get_default_logout_endpoint_other(): void {
         $this->resetAfterTest(true);
@@ -950,7 +951,6 @@ final class lib_test extends advanced_testcase {
      * The Microsoft cloud that is passed is used for the default logout endpoint, instead of the saved one.
      *
      * @return void
-     * @covers ::auth_oidc_get_default_logout_endpoint
      */
     public function test_get_default_logout_endpoint_uses_passed_microsoft_cloud(): void {
         $this->resetAfterTest(true);
@@ -972,7 +972,6 @@ final class lib_test extends advanced_testcase {
      * Test auth_oidc_get_default_logout_endpoint() for the Microsoft Entra External ID type.
      *
      * @return void
-     * @covers ::auth_oidc_get_default_logout_endpoint
      */
     public function test_get_default_logout_endpoint_external_id(): void {
         $this->resetAfterTest(true);
@@ -1131,15 +1130,14 @@ final class lib_test extends advanced_testcase {
     /**
      * Test auth_oidc_convert_logout_endpoint().
      *
-     * @dataProvider convert_logout_endpoint_provider
      * @param int $previous
      * @param int $next
      * @param string $saved The saved logout endpoint.
      * @param string|null $authendpoint The authorization endpoint passed to the function.
      * @param string $expected The logout endpoint expected after the conversion.
      * @return void
-     * @covers ::auth_oidc_convert_logout_endpoint
      */
+    #[DataProvider('convert_logout_endpoint_provider')]
     public function test_convert_logout_endpoint(
         int $previous,
         int $next,
@@ -1159,7 +1157,6 @@ final class lib_test extends advanced_testcase {
      * The conversion uses the Microsoft cloud for the default of the Microsoft types.
      *
      * @return void
-     * @covers ::auth_oidc_convert_logout_endpoint
      */
     public function test_convert_logout_endpoint_uses_microsoft_cloud(): void {
         $this->resetAfterTest(true);
@@ -1181,7 +1178,6 @@ final class lib_test extends advanced_testcase {
      * The conversion derives the External ID logout endpoint from the saved authorization endpoint by default.
      *
      * @return void
-     * @covers ::auth_oidc_convert_logout_endpoint
      */
     public function test_convert_logout_endpoint_uses_saved_authorization_endpoint(): void {
         $this->resetAfterTest(true);
@@ -1203,7 +1199,6 @@ final class lib_test extends advanced_testcase {
      * A logout endpoint that was never saved is left unset, so that the default of the IdP type applies.
      *
      * @return void
-     * @covers ::auth_oidc_convert_logout_endpoint
      */
     public function test_convert_logout_endpoint_leaves_unset_endpoint_unset(): void {
         $this->resetAfterTest(true);
@@ -1218,7 +1213,6 @@ final class lib_test extends advanced_testcase {
      * A change of the logout endpoint is written to the config log, and nothing is logged when it is not changed.
      *
      * @return void
-     * @covers ::auth_oidc_convert_logout_endpoint
      */
     public function test_convert_logout_endpoint_writes_config_log(): void {
         global $DB;
@@ -1280,16 +1274,13 @@ final class lib_test extends advanced_testcase {
     /**
      * Test auth_oidc_is_entra_external_id(), auth_oidc_uses_v2_endpoints() and auth_oidc_get_idp_type_name().
      *
-     * @dataProvider idp_type_helpers_provider
      * @param int $idptype
      * @param bool $isexternalid
      * @param bool $usesv2
      * @param string $namestring The identifier of the string with the name of the IdP type.
      * @return void
-     * @covers ::auth_oidc_is_entra_external_id
-     * @covers ::auth_oidc_uses_v2_endpoints
-     * @covers ::auth_oidc_get_idp_type_name
      */
+    #[DataProvider('idp_type_helpers_provider')]
     public function test_idp_type_helpers(int $idptype, bool $isexternalid, bool $usesv2, string $namestring): void {
         $this->resetAfterTest(true);
 
@@ -1304,8 +1295,6 @@ final class lib_test extends advanced_testcase {
      * The IdP type helpers are false while no IdP type is saved.
      *
      * @return void
-     * @covers ::auth_oidc_is_entra_external_id
-     * @covers ::auth_oidc_uses_v2_endpoints
      */
     public function test_idp_type_helpers_without_saved_type(): void {
         $this->resetAfterTest(true);
@@ -1320,7 +1309,6 @@ final class lib_test extends advanced_testcase {
      * An unknown IdP type has no name.
      *
      * @return void
-     * @covers ::auth_oidc_get_idp_type_name
      */
     public function test_get_idp_type_name_unknown_type(): void {
         $this->resetAfterTest(true);
@@ -1334,7 +1322,6 @@ final class lib_test extends advanced_testcase {
      * Only the fields that come from the token claims are offered for Microsoft Entra External ID.
      *
      * @return void
-     * @covers ::auth_oidc_get_remote_fields
      */
     public function test_get_remote_fields_external_id(): void {
         $this->resetAfterTest(true);
@@ -1356,7 +1343,6 @@ final class lib_test extends advanced_testcase {
      * Custom claims are added to the fields of Microsoft Entra External ID.
      *
      * @return void
-     * @covers ::auth_oidc_get_remote_fields
      */
     public function test_get_remote_fields_external_id_includes_custom_claims(): void {
         $this->resetAfterTest(true);
@@ -1374,7 +1360,6 @@ final class lib_test extends advanced_testcase {
      * The Microsoft Graph fields are still offered for the Microsoft workforce types when local_o365 is installed.
      *
      * @return void
-     * @covers ::auth_oidc_get_remote_fields
      */
     public function test_get_remote_fields_workforce_types_include_graph_fields(): void {
         $this->resetAfterTest(true);
@@ -1408,7 +1393,6 @@ final class lib_test extends advanced_testcase {
      * A valid Microsoft Entra External ID configuration does not produce any validation message.
      *
      * @return void
-     * @covers ::auth_oidc_validate_auth_settings
      */
     public function test_validate_auth_settings_external_id_with_secret(): void {
         $this->resetAfterTest(true);
@@ -1427,7 +1411,6 @@ final class lib_test extends advanced_testcase {
      * A Microsoft Entra External ID configuration with the secret authentication method requires a client secret.
      *
      * @return void
-     * @covers ::auth_oidc_validate_auth_settings
      */
     public function test_validate_auth_settings_external_id_without_secret(): void {
         $this->resetAfterTest(true);
@@ -1449,7 +1432,6 @@ final class lib_test extends advanced_testcase {
      * Microsoft Entra External ID only supports the secret authentication method.
      *
      * @return void
-     * @covers ::auth_oidc_validate_auth_settings
      */
     public function test_validate_auth_settings_external_id_rejects_certificate(): void {
         $this->resetAfterTest(true);
@@ -1472,7 +1454,6 @@ final class lib_test extends advanced_testcase {
      * The submitted values are validated instead of the saved ones.
      *
      * @return void
-     * @covers ::auth_oidc_get_submitted_or_saved_config
      */
     public function test_get_submitted_or_saved_config(): void {
         $this->resetAfterTest(true);
@@ -1514,11 +1495,10 @@ final class lib_test extends advanced_testcase {
     /**
      * Test that offline_access is only part of the default scope of the Microsoft identity platform (v2.0).
      *
-     * @dataProvider default_scope_provider
-     * @covers ::auth_oidc_get_default_scope
      * @param mixed $idptype The IdP type.
      * @param string $expected The expected default scope.
      */
+    #[DataProvider('default_scope_provider')]
     public function test_auth_oidc_get_default_scope($idptype, string $expected): void {
         $this->assertSame($expected, auth_oidc_get_default_scope($idptype));
     }
