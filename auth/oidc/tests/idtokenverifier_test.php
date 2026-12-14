@@ -130,6 +130,30 @@ final class idtokenverifier_test extends \advanced_testcase {
             'https://login.microsoftonline.com/common/.well-known/openid-configuration',
             $verifier->get_discovery_url()
         );
+        foreach (['organizations', 'consumers'] as $tenant) {
+            $verifier = new idtokenverifier(
+                (object) ['authendpoint' => 'https://login.microsoftonline.com/' . $tenant . '/oauth2/authorize']
+            );
+            $this->assertSame(
+                'https://login.microsoftonline.com/common/.well-known/openid-configuration',
+                $verifier->get_discovery_url()
+            );
+            $verifier = new idtokenverifier(
+                (object) ['tokenendpoint' => 'https://login.microsoftonline.com/' . $tenant . '/oauth2/v2.0/token']
+            );
+            $this->assertSame(
+                'https://login.microsoftonline.com/' . $tenant . '/v2.0/.well-known/openid-configuration',
+                $verifier->get_discovery_url()
+            );
+        }
+        $verifier = new idtokenverifier((object) [
+            'idptype' => AUTH_OIDC_IDP_TYPE_OTHER,
+            'authendpoint' => 'https://idp.example.com/organizations/oauth2/authorize',
+        ]);
+        $this->assertSame(
+            'https://idp.example.com/organizations/.well-known/openid-configuration',
+            $verifier->get_discovery_url()
+        );
         $verifier = new idtokenverifier((object) ['authendpoint' => 'http://idp.example.com/authorize']);
         $this->assertNull($verifier->get_discovery_url());
     }
