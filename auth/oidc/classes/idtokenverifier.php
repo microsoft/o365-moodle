@@ -80,7 +80,13 @@ class idtokenverifier {
             return $base . $matches[1] . '/v2.0/.well-known/openid-configuration';
         }
         if (preg_match('#^(.*)/oauth2/(authorize|token)$#', $path, $matches)) {
-            return $base . $matches[1] . '/.well-known/openid-configuration';
+            $tenantpath = $matches[1];
+            if ($this->is_verification_mandatory()) {
+                // The version 1.0 discovery document does not exist for the Microsoft organizations and consumers tenants,
+                // but the common one is served and lists the same signing keys and the {tenantid} issuer template.
+                $tenantpath = preg_replace('#/(organizations|consumers)$#i', '/common', $tenantpath);
+            }
+            return $base . $tenantpath . '/.well-known/openid-configuration';
         }
         if (preg_match('#^(.*)/(authorize|token)$#', $path, $matches)) {
             return $base . $matches[1] . '/.well-known/openid-configuration';
