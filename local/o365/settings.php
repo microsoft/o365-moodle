@@ -90,6 +90,20 @@ foreach ($courseroles as $courserole) {
     $courseroleoptions[$courserole] = role_get_name($role);
 }
 
+// Default roles are chosen by archetype, because the role ids differ between sites.
+$defaultteacherrole = null;
+$defaultstudentrole = null;
+foreach ($courseroles as $courserole) {
+    $archetype = $allroles[$courserole]->archetype;
+    if ($archetype === 'editingteacher' && $defaultteacherrole === null) {
+        $defaultteacherrole = $courserole;
+    } else if ($archetype === 'student' && $defaultstudentrole === null) {
+        $defaultstudentrole = $courserole;
+    }
+}
+$defaultteacherrole = $defaultteacherrole ?? 3;
+$defaultstudentrole = $defaultstudentrole ?? 5;
+
 if ($hassiteconfig) {
     // Create the top-level folder for all Microsoft 365 integration settings pages.
     // While no IdP type is chosen ("Not connected"), only the Setup page is shown. The other pages stay registered, so
@@ -440,7 +454,7 @@ if ($hassiteconfig) {
             'local_o365/coursesyncownerrole',
             $label,
             $desc,
-            3,
+            $defaultteacherrole,
             $courseroleoptions
         ));
 
@@ -451,7 +465,7 @@ if ($hassiteconfig) {
             'local_o365/coursesyncmemberrole',
             $label,
             $desc,
-            5,
+            $defaultstudentrole,
             $courseroleoptions
         ));
 
@@ -583,7 +597,7 @@ if ($hassiteconfig) {
             'local_o365/courserequestownerrole',
             $label,
             $desc,
-            3,
+            $defaultteacherrole,
             $courseroleoptions
         ));
 
@@ -594,7 +608,7 @@ if ($hassiteconfig) {
             'local_o365/courserequestmemberrole',
             $label,
             $desc,
-            5,
+            $defaultstudentrole,
             $courseroleoptions
         ));
 
@@ -998,7 +1012,7 @@ if ($hassiteconfig) {
                 'local_o365/sdsenrolmentteacherrole',
                 $label,
                 $desc,
-                3,
+                $defaultteacherrole,
                 $courseroleoptions
             ));
 
@@ -1008,7 +1022,7 @@ if ($hassiteconfig) {
                 'local_o365/sdsenrolmentstudentrole',
                 $label,
                 $desc,
-                5,
+                $defaultstudentrole,
                 $courseroleoptions
             ));
 
