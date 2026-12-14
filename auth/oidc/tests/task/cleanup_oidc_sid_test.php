@@ -18,6 +18,8 @@ namespace auth_oidc\task;
 
 use advanced_testcase;
 use dml_exception;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Unit tests for the class cleanup_oidc_sid
@@ -26,10 +28,10 @@ use dml_exception;
  * @copyright 2025 eDaktik GmbH {@link https://www.edaktik.at/}
  * @author    Christian Abila <christian.abila@edaktik.at>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @group auth_oidc
- * @group office365
- * @coversDefaultClass \auth_oidc\task\cleanup_oidc_sid
  */
+#[Group('auth_oidc')]
+#[Group('office365')]
+#[CoversClass(cleanup_oidc_sid::class)]
 final class cleanup_oidc_sid_test extends advanced_testcase {
     /**
      * Insert a row into the core {sessions} table so that
@@ -59,7 +61,6 @@ final class cleanup_oidc_sid_test extends advanced_testcase {
      *
      * @return void
      * @throws dml_exception
-     * @covers ::execute
      */
     public function test_sid_records_are_cleaned_up_based_on_session_existence(): void {
         global $DB;

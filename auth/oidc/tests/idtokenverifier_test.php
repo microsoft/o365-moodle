@@ -25,14 +25,16 @@
 namespace auth_oidc;
 
 use Firebase\JWT\JWT;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests idtokenverifier.
- *
- * @group auth_oidc
- * @group office365
- * @covers \auth_oidc\idtokenverifier
  */
+#[Group('auth_oidc')]
+#[Group('office365')]
+#[CoversClass(idtokenverifier::class)]
 final class idtokenverifier_test extends \advanced_testcase {
     /** @var string Discovery document URL for the test configuration. */
     const DISCOVERY = 'https://login.example.com/tenant/v2.0/.well-known/openid-configuration';
@@ -170,9 +172,9 @@ final class idtokenverifier_test extends \advanced_testcase {
     /**
      * Test that tokens with bad claims are rejected.
      *
-     * @dataProvider dataprovider_rejected
      * @param array $overrides Claim overrides.
      */
+    #[DataProvider('dataprovider_rejected')]
     public function test_verify_rejected(array $overrides): void {
         $this->resetAfterTest(true);
         [$private, $jwk] = $this->generate_key('kid1');

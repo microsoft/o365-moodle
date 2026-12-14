@@ -25,16 +25,20 @@
 
 namespace auth_oidc;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+
 defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
 
 /**
  * Tests jwt.
- *
- * @group auth_oidc
- * @group office365
  */
+#[Group('auth_oidc')]
+#[Group('office365')]
+#[CoversClass(jwt::class)]
 final class jwt_test extends \advanced_testcase {
     /**
      * Perform setup before every test. This tells Moodle's phpunit to reset the database after every test.
@@ -119,14 +123,12 @@ final class jwt_test extends \advanced_testcase {
     /**
      * Test decode.
      *
-     * @dataProvider dataprovider_decode
-     * @covers \auth_oidc\jwt::decode
-     *
      * @param string $encodedjwt The JWT token to be decoded.
      * @param mixed $expectedresult The expected result after decoding.
      * @param array $expectedexception The expected exception class and message if an error occurs.
      * @return void
      */
+    #[DataProvider('dataprovider_decode')]
     public function test_decode($encodedjwt, $expectedresult, $expectedexception): void {
         if (!empty($expectedexception)) {
             $this->expectException($expectedexception[0]);

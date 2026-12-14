@@ -20,6 +20,9 @@ use advanced_testcase;
 use auth_oidc\jwt;
 use core\plugininfo\auth as auth_plugininfo;
 use moodle_exception;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use phpunit_util;
 
 /**
@@ -28,10 +31,10 @@ use phpunit_util;
  * @package    auth_oidc
  * @copyright  2026 Enovation Solutions
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @group      auth_oidc
- * @group      office365
- * @coversDefaultClass \auth_oidc\loginflow\authcode
  */
+#[CoversClass(authcode::class)]
+#[Group('auth_oidc')]
+#[Group('office365')]
 final class authcode_test extends advanced_testcase {
     /**
      * Set up test environment.
@@ -54,8 +57,6 @@ final class authcode_test extends advanced_testcase {
      * Regression test for https://github.com/microsoft/o365-moodle/issues/2875.
      *
      * @return void
-     * @covers ::handlelogin
-     * @covers ::check_for_matched
      */
     public function test_handlelogin_completes_manually_matched_user_with_differing_username(): void {
         if (!auth_oidc_is_local_365_installed()) {
@@ -71,7 +72,6 @@ final class authcode_test extends advanced_testcase {
      * UPN claim from the ID token, including on case-sensitive database collations such as PostgreSQL.
      *
      * @return void
-     * @covers ::check_for_matched
      */
     public function test_handlelogin_completes_manually_matched_user_with_legacy_mixed_case_upn(): void {
         if (!auth_oidc_is_local_365_installed()) {
@@ -88,7 +88,6 @@ final class authcode_test extends advanced_testcase {
      * Regression test for https://github.com/microsoft/o365-moodle/issues/1824.
      *
      * @return void
-     * @covers ::loginpage_idp_list
      */
     public function test_loginpage_idp_list_is_empty_when_showbutton_disabled(): void {
         set_config('clientid', 'clientid', 'auth_oidc');
@@ -154,15 +153,14 @@ final class authcode_test extends advanced_testcase {
      * The username of a connected user is only considered changed when the identity changes, and not when the selected
      * binding claim of a Microsoft Entra External ID user is added to, or removed from, the ID token between two logins.
      *
-     * @dataProvider has_username_changed_provider
      * @param int $idptype The IdP type.
      * @param string $storedidentifier The identifier saved in the token record.
      * @param string $currentidentifier The identifier of the current login, based on the binding claim.
      * @param array $claims The claims of the ID token.
      * @param bool $expected Whether the username is considered changed.
      * @return void
-     * @covers ::has_username_changed
      */
+    #[DataProvider('has_username_changed_provider')]
     public function test_has_username_changed(
         int $idptype,
         string $storedidentifier,
@@ -187,7 +185,6 @@ final class authcode_test extends advanced_testcase {
      * Without a token record, there is no change of username.
      *
      * @return void
-     * @covers ::has_username_changed
      */
     public function test_has_username_changed_without_token_record(): void {
         set_config('idptype', AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_EXTERNAL_ID, 'auth_oidc');
@@ -221,12 +218,11 @@ final class authcode_test extends advanced_testcase {
      *
      * Regression test for https://github.com/microsoft/o365-moodle/issues/1836.
      *
-     * @dataProvider duplicate_email_provider
      * @param string $existingemail The email of the existing Moodle user.
      * @param string $incomingemail The email received for the user who is logging in.
      * @return void
-     * @covers ::handlelogin
      */
+    #[DataProvider('duplicate_email_provider')]
     public function test_handlelogin_rejects_new_user_with_duplicate_email(
         string $existingemail,
         string $incomingemail
@@ -294,8 +290,6 @@ final class authcode_test extends advanced_testcase {
 
     /**
      * The callback must be rejected on HTTP when the CSRF cookie is missing or does not match the state record.
-     *
-     * @covers ::handleauthresponse
      */
     public function test_handleauthresponse_rejects_missing_csrf_cookie_over_http(): void {
         global $CFG, $DB;
@@ -343,8 +337,6 @@ final class authcode_test extends advanced_testcase {
 
     /**
      * Over HTTP the CSRF cookie must be storable by browsers (not Secure, SameSite=Lax); over HTTPS it is SameSite=None; Secure.
-     *
-     * @covers ::get_csrf_cookie_options
      */
     public function test_csrf_cookie_options(): void {
         global $CFG;
@@ -370,9 +362,8 @@ final class authcode_test extends advanced_testcase {
      * @param string|null $storedverifier The value of auth_oidc_state.codeverifier.
      * @param string|null $expectedverifier The code_verifier expected in the token request, or null if it must be absent.
      * @return void
-     * @dataProvider codeverifier_provider
-     * @covers ::handleauthresponse
      */
+    #[DataProvider('codeverifier_provider')]
     public function test_handleauthresponse_forwards_stored_code_verifier(
         ?string $storedverifier,
         ?string $expectedverifier
@@ -502,9 +493,8 @@ final class authcode_test extends advanced_testcase {
      * @param string $errordescription The error description returned by the identity provider.
      * @param bool $expected The expected result.
      * @return void
-     * @covers ::is_mfa_required_error
-     * @dataProvider is_mfa_required_error_provider
      */
+    #[DataProvider('is_mfa_required_error_provider')]
     public function test_is_mfa_required_error(string $error, string $errordescription, bool $expected): void {
         $this->assertSame($expected, authcode::is_mfa_required_error($error, $errordescription));
     }
@@ -531,7 +521,6 @@ final class authcode_test extends advanced_testcase {
     /**
      * Test preparing a step-up authentication.
      *
-     * @covers ::prepare_stepup
      * @return void
      */
     public function test_prepare_stepup(): void {
@@ -554,10 +543,9 @@ final class authcode_test extends advanced_testcase {
      * Test that a step-up without a valid claims challenge is prepared as a plain re-authentication.
      *
      * @param string $claims The claims challenge.
-     * @covers ::prepare_stepup
-     * @dataProvider prepare_stepup_without_claims_provider
      * @return void
      */
+    #[DataProvider('prepare_stepup_without_claims_provider')]
     public function test_prepare_stepup_without_claims(string $claims): void {
         global $SESSION;
         $this->resetAfterTest();
@@ -588,7 +576,6 @@ final class authcode_test extends advanced_testcase {
     /**
      * Test that empty nested objects in a claims challenge are not turned into arrays.
      *
-     * @covers ::prepare_stepup
      * @return void
      */
     public function test_prepare_stepup_keeps_empty_objects(): void {

@@ -29,12 +29,12 @@ use advanced_testcase;
 use auth_oidc\adminsetting\auth_oidc_admin_setting_rolesyncmapping;
 use context_system;
 use core\event\user_updated;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the system role sync from an ID token claim.
- *
- * @covers \auth_oidc\rolesync
  */
+#[CoversClass(rolesync::class)]
 final class rolesync_test extends advanced_testcase {
     /**
      * Test parsing of mapping text.
@@ -460,7 +460,7 @@ final class rolesync_test extends advanced_testcase {
         $this->assertTrue($DB->record_exists('role_assignments', ['userid' => $user->id, 'component' => rolesync::COMPONENT]));
 
         // Switching to another authentication method removes them.
-        user_update_user((object) ['id' => $user->id, 'auth' => 'manual'], false, false);
+        \core\user::update_user((object) ['id' => $user->id, 'auth' => 'manual'], false, false);
         observers::handle_user_updated($event);
         $this->assertFalse($DB->record_exists('role_assignments', ['userid' => $user->id, 'component' => rolesync::COMPONENT]));
     }
