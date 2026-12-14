@@ -26,11 +26,11 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2024100750;
+$plugin->version = 2024100755;
 $plugin->requires = 2024100700;
-$plugin->release = '4.5.10';
+$plugin->release = '4.5.11';
 $plugin->component = 'local_o365';
 $plugin->maturity = MATURITY_STABLE;
 $plugin->dependencies = [
-    'auth_oidc' => 2024100750,
+    'auth_oidc' => 2024100755,
 ];
