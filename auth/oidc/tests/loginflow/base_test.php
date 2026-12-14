@@ -20,6 +20,9 @@ use advanced_testcase;
 use auth_oidc\idtokenverifier;
 use auth_oidc\jwt;
 use core\plugininfo\auth as auth_plugininfo;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use phpunit_util;
 
 /**
@@ -28,10 +31,10 @@ use phpunit_util;
  * @package    auth_oidc
  * @copyright  2026 Enovation Solutions
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @group      auth_oidc
- * @group      office365
- * @coversDefaultClass \auth_oidc\loginflow\base
  */
+#[CoversClass(base::class)]
+#[Group('auth_oidc')]
+#[Group('office365')]
 final class base_test extends advanced_testcase {
     /**
      * Set up test environment.
@@ -58,7 +61,6 @@ final class base_test extends advanced_testcase {
      * silently synthesizing an address.
      *
      * @return void
-     * @covers ::get_userinfo
      */
     public function test_get_userinfo_leaves_email_unset_when_no_valid_email_and_generation_disabled(): void {
         $userinfo = $this->get_userinfo_for_token('jdoe', [
@@ -78,7 +80,6 @@ final class base_test extends advanced_testcase {
      * Regression test for https://github.com/microsoft/o365-moodle/issues/2839.
      *
      * @return void
-     * @covers ::get_userinfo
      */
     public function test_get_userinfo_generates_placeholder_email_end_to_end(): void {
         set_config('generatedummyemail', 1, 'auth_oidc');
@@ -99,7 +100,6 @@ final class base_test extends advanced_testcase {
      * placeholder address, even when placeholder generation is enabled.
      *
      * @return void
-     * @covers ::get_userinfo
      */
     public function test_get_userinfo_prefers_email_claim_over_placeholder(): void {
         set_config('generatedummyemail', 1, 'auth_oidc');
@@ -197,9 +197,8 @@ final class base_test extends advanced_testcase {
      * @param string|null $tokentenantid The tid claim of the token, null for no claim.
      * @param bool $expected The expected result.
      * @return void
-     * @dataProvider is_user_from_additional_tenant_provider
-     * @covers ::is_user_from_additional_tenant
      */
+    #[DataProvider('is_user_from_additional_tenant_provider')]
     public function test_is_user_from_additional_tenant(
         string $hostingtenantid,
         string $authendpoint,
@@ -227,7 +226,6 @@ final class base_test extends advanced_testcase {
      * for example because the admin consent flow has not completed and there is no application token.
      *
      * @return void
-     * @covers ::get_userinfo
      */
     public function test_get_userinfo_falls_back_to_token_when_graph_api_unavailable(): void {
         global $DB;
@@ -296,12 +294,10 @@ final class base_test extends advanced_testcase {
     /**
      * Test process_idtoken validates the exp, nbf and aud claims.
      *
-     * @dataProvider dataprovider_process_idtoken_claims
-     * @covers \auth_oidc\loginflow\base::process_idtoken
-     *
      * @param array $overrides Claims to override in the token.
      * @param bool $valid Whether the token should be accepted.
      */
+    #[DataProvider('dataprovider_process_idtoken_claims')]
     public function test_process_idtoken_claims(array $overrides, bool $valid): void {
         $this->resetAfterTest(true);
         set_config('clientid', 'clientid', 'auth_oidc');
@@ -394,13 +390,12 @@ final class base_test extends advanced_testcase {
     /**
      * The automatic binding username claim depends on the IdP type, and uses stable identifiers for External ID.
      *
-     * @dataProvider auto_binding_claim_provider
      * @param int $idptype
      * @param array $claims
      * @param string $expected
      * @return void
-     * @covers ::get_oidc_username_from_token_claim
      */
+    #[DataProvider('auto_binding_claim_provider')]
     public function test_get_oidc_username_from_token_claim_auto(int $idptype, array $claims, string $expected): void {
         set_config('idptype', $idptype, 'auth_oidc');
         $idtoken = jwt::instance_from_encoded($this->encode_jwt($claims));
@@ -415,7 +410,6 @@ final class base_test extends advanced_testcase {
      * An explicitly selected binding username claim is used for External ID, instead of the automatic choice.
      *
      * @return void
-     * @covers ::get_oidc_username_from_token_claim
      */
     public function test_get_oidc_username_from_token_claim_explicit_claim_with_external_id(): void {
         set_config('idptype', AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_EXTERNAL_ID, 'auth_oidc');
@@ -459,13 +453,12 @@ final class base_test extends advanced_testcase {
      * When the explicitly selected binding username claim is missing from the token, External ID uses the object ID,
      * or the subject, while the other IdP types are unchanged.
      *
-     * @dataProvider missing_explicit_claim_provider
      * @param int $idptype
      * @param array $claims The claims of the token, which has no email claim.
      * @param string $expected
      * @return void
-     * @covers ::get_oidc_username_from_token_claim
      */
+    #[DataProvider('missing_explicit_claim_provider')]
     public function test_get_oidc_username_from_token_claim_missing_explicit_claim(
         int $idptype,
         array $claims,
@@ -488,8 +481,6 @@ final class base_test extends advanced_testcase {
      * The login itself cannot be completed in a unit test, as there is no session to regenerate.
      *
      * @return void
-     * @covers ::createtoken
-     * @covers ::get_oidc_username_from_token_claim
      */
     public function test_createtoken_for_external_id_with_missing_explicit_claim_uses_object_id(): void {
         global $DB;
@@ -529,7 +520,6 @@ final class base_test extends advanced_testcase {
      * User restrictions are applied for the Microsoft IdP types, but not for External ID.
      *
      * @return void
-     * @covers ::checkrestrictions
      */
     public function test_checkrestrictions_is_skipped_for_external_id(): void {
         set_config('bindingusernameclaim', 'preferred_username', 'auth_oidc');
@@ -550,7 +540,6 @@ final class base_test extends advanced_testcase {
      * User restrictions that the user meets are still passed for the Microsoft IdP types.
      *
      * @return void
-     * @covers ::checkrestrictions
      */
     public function test_checkrestrictions_passes_matching_restriction(): void {
         set_config('idptype', AUTH_OIDC_IDP_TYPE_MICROSOFT_IDENTITY_PLATFORM, 'auth_oidc');
@@ -565,7 +554,6 @@ final class base_test extends advanced_testcase {
      * The field mapping of External ID users uses the information from the tokens.
      *
      * @return void
-     * @covers ::get_userinfo
      */
     public function test_get_userinfo_for_external_id_uses_token_claims(): void {
         set_config('idptype', AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_EXTERNAL_ID, 'auth_oidc');

@@ -17,6 +17,8 @@
 namespace auth_oidc\adminsetting;
 
 use advanced_testcase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -31,10 +33,10 @@ require_once($CFG->dirroot . '/auth/oidc/lib.php');
  * @author     Lai Wei <lai.wei@enovation.ie>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @copyright  (C) 2026 onwards Microsoft, Inc. (http://microsoft.com/)
- * @group      auth_oidc
- * @group      office365
- * @coversDefaultClass \auth_oidc\adminsetting\auth_oidc_admin_setting_idptype
  */
+#[Group('auth_oidc')]
+#[Group('office365')]
+#[CoversClass(\auth_oidc\adminsetting\auth_oidc_admin_setting_idptype::class)]
 final class auth_oidc_admin_setting_idptype_test extends advanced_testcase {
     /** @var string The standard logout endpoint of the Microsoft workforce IdP types. */
     private const WORKFORCE_LOGOUT_ENDPOINT = 'https://login.microsoftonline.com/organizations/oauth2/logout';
@@ -85,7 +87,6 @@ final class auth_oidc_admin_setting_idptype_test extends advanced_testcase {
      * Changing the IdP type saves it, and updates a standard logout endpoint using the submitted authorization endpoint.
      *
      * @return void
-     * @covers ::write_setting
      */
     public function test_write_setting_converts_logout_endpoint(): void {
         set_config('idptype', AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_ID, 'auth_oidc');
@@ -107,7 +108,6 @@ final class auth_oidc_admin_setting_idptype_test extends advanced_testcase {
      * the IdP type.
      *
      * @return void
-     * @covers ::write_setting
      */
     public function test_write_setting_uses_submitted_microsoft_cloud_for_logout_endpoint(): void {
         set_config('idptype', AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_EXTERNAL_ID, 'auth_oidc');
@@ -128,7 +128,6 @@ final class auth_oidc_admin_setting_idptype_test extends advanced_testcase {
      * A logout endpoint that was entered by the administrator is kept when the IdP type changes.
      *
      * @return void
-     * @covers ::write_setting
      */
     public function test_write_setting_keeps_custom_logout_endpoint(): void {
         set_config('idptype', AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_ID, 'auth_oidc');
@@ -145,7 +144,6 @@ final class auth_oidc_admin_setting_idptype_test extends advanced_testcase {
      * The logout endpoint is not touched when the IdP type is saved without being changed.
      *
      * @return void
-     * @covers ::write_setting
      */
     public function test_write_setting_without_change_keeps_logout_endpoint(): void {
         set_config('idptype', AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_ID, 'auth_oidc');
@@ -161,7 +159,6 @@ final class auth_oidc_admin_setting_idptype_test extends advanced_testcase {
      * A standard Microsoft logout endpoint is cleared when the IdP type is changed to another provider.
      *
      * @return void
-     * @covers ::write_setting
      */
     public function test_write_setting_clears_microsoft_logout_endpoint_for_other_idp(): void {
         set_config('idptype', AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_ID, 'auth_oidc');

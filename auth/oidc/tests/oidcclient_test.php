@@ -25,16 +25,30 @@
 
 namespace auth_oidc;
 
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+
 defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
 
 /**
  * Tests oidcclient.
- *
- * @group auth_oidc
- * @group office365
  */
+#[Group('auth_oidc')]
+#[Group('office365')]
+#[CoversMethod(\auth_oidc\tests\mockoidcclient::class, 'setcreds')]
+#[CoversMethod(\auth_oidc\tests\mockoidcclient::class, 'getauthrequestparams')]
+#[CoversMethod(\auth_oidc\tests\mockoidcclient::class, 'setendpoints')]
+#[CoversMethod(\auth_oidc\oidcclient::class, 'setcreds')]
+#[CoversMethod(\auth_oidc\oidcclient::class, 'getauthrequestparams')]
+#[CoversMethod(\auth_oidc\oidcclient::class, 'app_access_token_request')]
+#[CoversMethod(\auth_oidc\oidcclient::class, 'getadminconsentrequestparams')]
+#[CoversMethod(\auth_oidc\oidcclient::class, 'get_code_challenge')]
+#[CoversMethod(\auth_oidc\oidcclient::class, 'generate_code_verifier')]
+#[CoversMethod(\auth_oidc\oidcclient::class, 'getnewstate')]
+#[CoversMethod(\auth_oidc\oidcclient::class, 'tokenrequest')]
 final class oidcclient_test extends \advanced_testcase {
     /**
      * Perform setup before every test. This tells Moodle's phpunit to reset the database after every test.
@@ -46,8 +60,6 @@ final class oidcclient_test extends \advanced_testcase {
 
     /**
      * Test getting and setting credentials.
-     *
-     * @covers \auth_oidc\tests\mockoidcclient::setcreds
      */
     public function test_creds_getters_and_setters(): void {
         $httpclient = new \auth_oidc\tests\mockhttpclient();
@@ -72,8 +84,6 @@ final class oidcclient_test extends \advanced_testcase {
 
     /**
      * Test that the default scope is used when no scope is saved, and that it depends on the IdP type.
-     *
-     * @covers \auth_oidc\oidcclient::setcreds
      */
     public function test_setcreds_default_scope_by_idptype(): void {
         $httpclient = new \auth_oidc\tests\mockhttpclient();
@@ -115,11 +125,10 @@ final class oidcclient_test extends \advanced_testcase {
     /**
      * Test that the 'resource' auth request param is only sent for IdP types that support it.
      *
-     * @dataProvider dataprovider_authrequestparams_idptype
-     * @covers \auth_oidc\tests\mockoidcclient::getauthrequestparams
      * @param int $idptype
      * @param bool $expectresource
      */
+    #[DataProvider('dataprovider_authrequestparams_idptype')]
     public function test_getauthrequestparams_resource_by_idptype(int $idptype, bool $expectresource): void {
         set_config('idptype', $idptype, 'auth_oidc');
 
@@ -158,13 +167,12 @@ final class oidcclient_test extends \advanced_testcase {
     /**
      * Test the prompt parameter of authorization requests.
      *
-     * @dataProvider dataprovider_prompt
-     * @covers \auth_oidc\oidcclient::getauthrequestparams
      * @param array $config
      * @param bool $promptlogin
      * @param bool $selectaccount
      * @param string|null $expected
      */
+    #[DataProvider('dataprovider_prompt')]
     public function test_getauthrequestparams_prompt(
         array $config,
         bool $promptlogin,
@@ -225,11 +233,10 @@ final class oidcclient_test extends \advanced_testcase {
     /**
      * Test setting and getting endpoints.
      *
-     * @dataProvider dataprovider_endpoints
-     * @covers \auth_oidc\tests\mockoidcclient::setendpoints
      * @param array $endpoints
      * @param array $expectedexception
      */
+    #[DataProvider('dataprovider_endpoints')]
     public function test_endpoints_getters_and_setters(array $endpoints, array $expectedexception): void {
         if (!empty($expectedexception)) {
             $this->expectException($expectedexception[0]);
@@ -246,9 +253,6 @@ final class oidcclient_test extends \advanced_testcase {
 
     /**
      * The scope requested from Microsoft Graph in the Microsoft Identity Platform requests follows the Microsoft cloud setting.
-     *
-     * @covers \auth_oidc\oidcclient::app_access_token_request
-     * @covers \auth_oidc\oidcclient::getadminconsentrequestparams
      */
     public function test_identity_platform_requests_use_graph_of_the_cloud_in_use(): void {
         require_once(__DIR__ . '/../lib.php');
@@ -284,8 +288,6 @@ final class oidcclient_test extends \advanced_testcase {
 
     /**
      * Test that the PKCE S256 code challenge matches the example in RFC 7636 appendix B.
-     *
-     * @covers \auth_oidc\oidcclient::get_code_challenge
      */
     public function test_get_code_challenge(): void {
         $this->assertEquals(
@@ -296,8 +298,6 @@ final class oidcclient_test extends \advanced_testcase {
 
     /**
      * Test that generated PKCE code verifiers are valid and unique.
-     *
-     * @covers \auth_oidc\oidcclient::generate_code_verifier
      */
     public function test_generate_code_verifier(): void {
         $verifier = oidcclient::generate_code_verifier();
@@ -307,9 +307,6 @@ final class oidcclient_test extends \advanced_testcase {
 
     /**
      * Test that, with PKCE enabled, the authorization request carries the S256 challenge of the verifier stored with its state.
-     *
-     * @covers \auth_oidc\oidcclient::getauthrequestparams
-     * @covers \auth_oidc\oidcclient::getnewstate
      */
     public function test_authrequest_pkce_challenge_matches_stored_verifier(): void {
         global $DB;
@@ -329,8 +326,6 @@ final class oidcclient_test extends \advanced_testcase {
 
     /**
      * Test that, with PKCE disabled, the authorization request has no challenge and no verifier is stored.
-     *
-     * @covers \auth_oidc\oidcclient::getauthrequestparams
      */
     public function test_authrequest_without_pkce_omits_challenge(): void {
         global $DB;
@@ -349,8 +344,6 @@ final class oidcclient_test extends \advanced_testcase {
 
     /**
      * Test that the token request sends the code verifier when there is one, and omits it when there is not.
-     *
-     * @covers \auth_oidc\oidcclient::tokenrequest
      */
     public function test_tokenrequest_sends_code_verifier_only_when_present(): void {
         $httpclient = new \auth_oidc\tests\mockhttpclient();

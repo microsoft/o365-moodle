@@ -17,6 +17,9 @@
 namespace auth_oidc\adminsetting;
 
 use advanced_testcase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -31,10 +34,10 @@ require_once($CFG->dirroot . '/auth/oidc/lib.php');
  * @author     Lai Wei <lai.wei@enovation.ie>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @copyright  (C) 2026 onwards Microsoft, Inc. (http://microsoft.com/)
- * @group      auth_oidc
- * @group      office365
- * @coversDefaultClass \auth_oidc\adminsetting\auth_oidc_admin_setting_logoutendpoint
  */
+#[Group('auth_oidc')]
+#[Group('office365')]
+#[CoversClass(\auth_oidc\adminsetting\auth_oidc_admin_setting_logoutendpoint::class)]
 final class auth_oidc_admin_setting_logoutendpoint_test extends advanced_testcase {
     /** @var string The default logout endpoint of the setting. */
     private const DEFAULT_ENDPOINT = 'https://login.microsoftonline.com/organizations/oauth2/logout';
@@ -102,12 +105,11 @@ final class auth_oidc_admin_setting_logoutendpoint_test extends advanced_testcas
     /**
      * Test the validation of the logout endpoint when single logout is enabled with the External ID IdP type.
      *
-     * @dataProvider external_id_logout_endpoint_provider
      * @param string $endpoint
      * @param string|null $errorstring The identifier of the expected error string, null when the endpoint is valid.
      * @return void
-     * @covers ::validate
      */
+    #[DataProvider('external_id_logout_endpoint_provider')]
     public function test_validate_external_id_with_single_logout(string $endpoint, ?string $errorstring): void {
         $_POST['s_auth_oidc_idptype'] = (string) AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_EXTERNAL_ID;
         $_POST['s_auth_oidc_single_logout'] = '1';
@@ -125,7 +127,6 @@ final class auth_oidc_admin_setting_logoutendpoint_test extends advanced_testcas
      * An External ID logout endpoint of the wrong kind is rejected.
      *
      * @return void
-     * @covers ::validate
      */
     public function test_validate_external_id_wrong_kind(): void {
         $_POST['s_auth_oidc_idptype'] = (string) AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_EXTERNAL_ID;
@@ -141,7 +142,6 @@ final class auth_oidc_admin_setting_logoutendpoint_test extends advanced_testcas
      * The saved settings are used when they are not submitted.
      *
      * @return void
-     * @covers ::validate
      */
     public function test_validate_uses_saved_settings_when_not_submitted(): void {
         set_config('idptype', AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_EXTERNAL_ID, 'auth_oidc');
@@ -157,7 +157,6 @@ final class auth_oidc_admin_setting_logoutendpoint_test extends advanced_testcas
      * The logout endpoint is not checked when single logout is disabled, as the field is not in use then.
      *
      * @return void
-     * @covers ::validate
      */
     public function test_validate_external_id_without_single_logout(): void {
         set_config('idptype', AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_EXTERNAL_ID, 'auth_oidc');
@@ -170,7 +169,6 @@ final class auth_oidc_admin_setting_logoutendpoint_test extends advanced_testcas
      * The logout endpoint is not checked for the other IdP types.
      *
      * @return void
-     * @covers ::validate
      */
     public function test_validate_other_idp_types(): void {
         $_POST['s_auth_oidc_single_logout'] = '1';
@@ -209,12 +207,11 @@ final class auth_oidc_admin_setting_logoutendpoint_test extends advanced_testcas
     /**
      * The default shown next to the field follows the saved IdP type.
      *
-     * @dataProvider default_by_idp_type_provider
      * @param int $idptype
      * @param string $expecteddefault
      * @return void
-     * @covers ::output_html
      */
+    #[DataProvider('default_by_idp_type_provider')]
     public function test_output_html_shows_default_of_idp_type(int $idptype, string $expecteddefault): void {
         set_config('idptype', $idptype, 'auth_oidc');
         set_config('authendpoint', 'https://contoso.ciamlogin.com/tenant-id/oauth2/v2.0/authorize', 'auth_oidc');

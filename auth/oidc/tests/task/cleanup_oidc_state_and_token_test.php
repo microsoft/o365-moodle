@@ -18,6 +18,8 @@ namespace auth_oidc\task;
 
 use advanced_testcase;
 use dml_exception;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Unit tests for the class cleanup_oidc_state_and_token
@@ -26,10 +28,10 @@ use dml_exception;
  * @copyright 2026 Enovation Solutions
  * @author    Lai Wei <lai.wei@enovation.ie>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @group auth_oidc
- * @group office365
- * @coversDefaultClass \auth_oidc\task\cleanup_oidc_state_and_token
  */
+#[Group('auth_oidc')]
+#[Group('office365')]
+#[CoversClass(cleanup_oidc_state_and_token::class)]
 final class cleanup_oidc_state_and_token_test extends advanced_testcase {
     /**
      * Insert an auth_oidc_state record with the given state string and timecreated.
@@ -55,7 +57,6 @@ final class cleanup_oidc_state_and_token_test extends advanced_testcase {
      *
      * @return void
      * @throws dml_exception
-     * @covers ::execute
      */
     public function test_default_expiry_is_five_minutes(): void {
         global $DB;
@@ -82,7 +83,6 @@ final class cleanup_oidc_state_and_token_test extends advanced_testcase {
      *
      * @return void
      * @throws dml_exception
-     * @covers ::execute
      */
     public function test_configured_expiry_is_honored(): void {
         global $DB;
@@ -116,7 +116,6 @@ final class cleanup_oidc_state_and_token_test extends advanced_testcase {
      *
      * @return void
      * @throws dml_exception
-     * @covers ::execute
      */
     public function test_non_positive_expiry_falls_back_to_default(): void {
         global $DB;
