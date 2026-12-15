@@ -120,6 +120,162 @@ final class lib_test extends advanced_testcase {
     }
 
     /**
+     * Data provider for {@see self::test_convert_datetime_profile_field_value()}.
+     *
+     * @return array
+     */
+    public static function convert_datetime_profile_field_value_provider(): array {
+        $dublin = new \DateTimeZone('Europe/Dublin');
+
+        return [
+            'slash separated date' => [
+                'profile_field_oidcdatetime',
+                '2026/12/14',
+                (new \DateTime('2026-12-14 00:00:00', $dublin))->getTimestamp(),
+            ],
+            'dash separated date' => [
+                'profile_field_oidcdatetime',
+                '2027-01-08',
+                (new \DateTime('2027-01-08 00:00:00', $dublin))->getTimestamp(),
+            ],
+            'date with surrounding whitespace' => [
+                'profile_field_oidcdatetime',
+                ' 2026/12/14 ',
+                (new \DateTime('2026-12-14 00:00:00', $dublin))->getTimestamp(),
+            ],
+            'ISO 8601 date time with offset' => [
+                'profile_field_oidcdatetime',
+                '2026-12-14T10:30:00Z',
+                (new \DateTime('2026-12-14 10:30:00', new \DateTimeZone('UTC')))->getTimestamp(),
+            ],
+            'negative numeric timestamp string is unchanged' => ['profile_field_oidcdatetime', '-315619200', '-315619200'],
+            'date that does not exist is cleared' => ['profile_field_oidcdatetime', '2026/02/30', 0],
+            'relative date is cleared' => ['profile_field_oidcdatetime', 'tomorrow', 0],
+            'date with relative part is cleared' => ['profile_field_oidcdatetime', '2026-12-14 +1 day', 0],
+            'time only is cleared' => ['profile_field_oidcdatetime', '10:30', 0],
+            'numeric timestamp string is unchanged' => ['profile_field_oidcdatetime', '1797206400', '1797206400'],
+            'empty string is unchanged' => ['profile_field_oidcdatetime', '', ''],
+            'unparseable date is cleared' => ['profile_field_oidcdatetime', 'not a date', 0],
+            'non-string value is unchanged' => ['profile_field_oidcdatetime', 1797206400, 1797206400],
+            'non-datetime profile field is unchanged' => ['profile_field_oidctext', '2026/12/14', '2026/12/14'],
+            'unknown profile field is unchanged' => ['profile_field_oidcmissing', '2026/12/14', '2026/12/14'],
+            'standard user field is unchanged' => ['city', '2026/12/14', '2026/12/14'],
+        ];
+    }
+
+    /**
+     * Test auth_oidc_convert_datetime_profile_field_value().
+     *
+     * @dataProvider convert_datetime_profile_field_value_provider
+     * @param string $localfield
+     * @param mixed $value
+     * @param mixed $expected
+     * @return void
+     * @covers ::auth_oidc_convert_datetime_profile_field_value
+     */
+    public function test_convert_datetime_profile_field_value(string $localfield, $value, $expected): void {
+        global $CFG, $DB;
+
+        $this->resetAfterTest(true);
+
+        require_once(__DIR__ . '/../lib.php');
+        require_once($CFG->dirroot . '/user/profile/lib.php');
+
+        $CFG->forcetimezone = 'Europe/Dublin';
+
+        $categoryid = $DB->insert_record('user_info_category', (object)['name' => 'OIDC test', 'sortorder' => 1]);
+        $DB->insert_record('user_info_field', (object)[
+            'shortname' => 'oidcdatetime',
+            'name' => 'OIDC datetime',
+            'datatype' => 'datetime',
+            'description' => '',
+            'descriptionformat' => FORMAT_HTML,
+            'categoryid' => $categoryid,
+            'sortorder' => 1,
+            'required' => 0,
+            'locked' => 0,
+            'visible' => 2,
+            'forceunique' => 0,
+            'signup' => 0,
+            'defaultdata' => '',
+            'defaultdataformat' => 0,
+            'param1' => 2000,
+            'param2' => 2100,
+            'param3' => 0,
+        ]);
+        $DB->insert_record('user_info_field', (object)[
+            'shortname' => 'oidctext',
+            'name' => 'OIDC text',
+            'datatype' => 'text',
+            'description' => '',
+            'descriptionformat' => FORMAT_HTML,
+            'categoryid' => $categoryid,
+            'sortorder' => 2,
+            'required' => 0,
+            'locked' => 0,
+            'visible' => 2,
+            'forceunique' => 0,
+            'signup' => 0,
+            'defaultdata' => '',
+            'defaultdataformat' => 0,
+            'param1' => 30,
+            'param2' => 2048,
+            'param3' => 0,
+        ]);
+
+        $this->assertSame($expected, auth_oidc_convert_datetime_profile_field_value($localfield, $value));
+    }
+
+    /**
+     * Test that a converted value is saved correctly by a datetime profile field.
+     *
+     * @return void
+     * @covers ::auth_oidc_convert_datetime_profile_field_value
+     */
+    public function test_convert_datetime_profile_field_value_saved_by_profile_field(): void {
+        global $CFG, $DB;
+
+        $this->resetAfterTest(true);
+
+        require_once(__DIR__ . '/../lib.php');
+        require_once($CFG->dirroot . '/user/profile/lib.php');
+
+        $CFG->forcetimezone = 'Europe/Dublin';
+
+        $categoryid = $DB->insert_record('user_info_category', (object)['name' => 'OIDC test', 'sortorder' => 1]);
+        $DB->insert_record('user_info_field', (object)[
+            'shortname' => 'oidcdatetimesaved',
+            'name' => 'OIDC datetime saved',
+            'datatype' => 'datetime',
+            'description' => '',
+            'descriptionformat' => FORMAT_HTML,
+            'categoryid' => $categoryid,
+            'sortorder' => 1,
+            'required' => 0,
+            'locked' => 0,
+            'visible' => 2,
+            'forceunique' => 0,
+            'signup' => 0,
+            'defaultdata' => '',
+            'defaultdataformat' => 0,
+            'param1' => 2000,
+            'param2' => 2100,
+            'param3' => 0,
+        ]);
+
+        $user = $this->getDataGenerator()->create_user();
+        $user->profile_field_oidcdatetimesaved = auth_oidc_convert_datetime_profile_field_value(
+            'profile_field_oidcdatetimesaved',
+            '2026/12/14'
+        );
+        profile_save_data($user);
+
+        $expected = make_timestamp(2026, 12, 14, 0, 0, 0, 'Europe/Dublin');
+        $saved = $DB->get_field('user_info_data', 'data', ['userid' => $user->id]);
+        $this->assertEquals($expected, $saved);
+    }
+
+    /**
      * Create an auth_oidc_token record for a user.
      *
      * @param int $userid

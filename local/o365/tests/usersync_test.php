@@ -450,6 +450,64 @@ final class usersync_test extends advanced_testcase {
     }
 
     /**
+     * Test that apply_configured_fieldmap() converts a date string mapped to a datetime custom profile field to a
+     * timestamp, and that the converted value is saved correctly when the user is created by the user sync.
+     *
+     * @return void
+     * @covers \local_o365\feature\usersync\main::apply_configured_fieldmap
+     * @covers \local_o365\feature\usersync\main::create_user_from_entra_id_data
+     */
+    public function test_apply_configured_fieldmap_converts_date_for_datetime_profile_field(): void {
+        global $CFG, $DB;
+
+        $CFG->forcetimezone = 'Europe/Dublin';
+
+        $categoryid = $DB->insert_record('user_info_category', (object)['name' => 'OIDC test', 'sortorder' => 1]);
+        $DB->insert_record('user_info_field', (object)[
+            'shortname' => 'oidchiredate',
+            'name' => 'Hire date',
+            'datatype' => 'datetime',
+            'description' => '',
+            'descriptionformat' => FORMAT_HTML,
+            'categoryid' => $categoryid,
+            'sortorder' => 1,
+            'required' => 0,
+            'locked' => 0,
+            'visible' => 2,
+            'forceunique' => 0,
+            'signup' => 0,
+            'defaultdata' => '',
+            'defaultdataformat' => 0,
+            'param1' => 2000,
+            'param2' => 2100,
+            'param3' => 0,
+        ]);
+
+        $expected = (new \DateTime('2026-12-14 00:00:00', new \DateTimeZone('Europe/Dublin')))->getTimestamp();
+
+        $entraiddata = [
+            'id' => '00000000-0000-0000-0000-000000000008',
+            'givenName' => 'Test',
+            'surname' => 'User8',
+            'mail' => 'testuser8@example.onmicrosoft.com',
+            'userPrincipalName' => 'testuser8@example.onmicrosoft.com',
+            'useridentifier' => 'testuser8@example.onmicrosoft.com',
+            'employeeHireDate' => '2026/12/14',
+        ];
+
+        $user = main::apply_configured_fieldmap($entraiddata, new \stdClass(), 'usersync');
+        $this->assertSame($expected, $user->profile_field_oidchiredate);
+
+        $usersync = new main($this->get_mock_clientdata(), new mockhttpclient());
+        $usersync->create_user_from_entra_id_data($entraiddata, []);
+
+        $createduser = $DB->get_record('user', ['username' => 'testuser8@example.onmicrosoft.com'], '*', MUST_EXIST);
+        $fieldid = $DB->get_field('user_info_field', 'id', ['shortname' => 'oidchiredate'], MUST_EXIST);
+        $saved = $DB->get_field('user_info_data', 'data', ['userid' => $createduser->id, 'fieldid' => $fieldid]);
+        $this->assertEquals($expected, $saved);
+    }
+
+    /**
      * Test sync_users method when creating users.
      *
      * @covers \local_o365\feature\usersync\main::sync_users
