@@ -86,6 +86,16 @@ class unified extends o365api {
     public const RESOURCE_URL_CHINESE = 'https://microsoftgraph.chinacloudapi.cn';
 
     /**
+     * User creation restriction choices that have a different name in Microsoft Graph, mapped to the Graph user property.
+     *
+     * @var array
+     */
+    public const CREATION_RESTRICTION_FIELD_ALIASES = [
+        'telephoneNumber' => 'businessPhones',
+        'mobile' => 'mobilePhone',
+    ];
+
+    /**
      * Determine if the API client is configured.
      *
      * @return bool Whether the API client is configured.
@@ -1139,10 +1149,51 @@ class unified extends o365api {
             }
         }
 
+        // Add the field used by the user creation restriction, so it is available when the restriction is checked.
+        $restrictionfields = $this->get_creation_restriction_user_fields();
+
         // Merge and deduplicate.
-        $requiredfields = array_unique(array_merge($essentialfields, $mappedfields));
+        $requiredfields = array_unique(array_merge($essentialfields, $mappedfields, $restrictionfields));
 
         return $requiredfields;
+    }
+
+    /**
+     * Get the Graph user fields needed to evaluate the configured user creation restriction.
+     *
+     * Group based restrictions are checked with separate Graph calls, so they need no user field.
+     *
+     * @return array Array of user fields.
+     */
+    protected function get_creation_restriction_user_fields(): array {
+        $restriction = get_config('local_o365', 'usersynccreationrestriction');
+        if (empty($restriction)) {
+            return [];
+        }
+
+        $restriction = unserialize_array($restriction);
+        if (empty($restriction) || !is_array($restriction) || empty($restriction['remotefield']) || empty($restriction['value'])) {
+            return [];
+        }
+
+        $remotefield = $restriction['remotefield'];
+        if (in_array($remotefield, ['o365group', 'o365groupid'])) {
+            return [];
+        }
+
+        if (strpos($remotefield, 'extensionAttribute') === 0) {
+            return ['onPremisesExtensionAttributes'];
+        }
+
+        // Some choices have a different name in Microsoft Graph.
+        $remotefield = self::CREATION_RESTRICTION_FIELD_ALIASES[$remotefield] ?? $remotefield;
+
+        // Only request properties that are valid Graph user fields.
+        if (in_array($remotefield, $this->get_default_user_fields())) {
+            return [$remotefield];
+        }
+
+        return [];
     }
 
     /**
