@@ -617,6 +617,47 @@ final class unified_test extends advanced_testcase {
     }
 
     /**
+     * Test the user creation restriction field is added to the fields requested from Graph.
+     *
+     * @return void
+     */
+    public function test_get_required_user_fields_includes_creation_restriction_field(): void {
+        $this->resetAfterTest();
+        $unified = $this->get_unified_with_recorded_calls([]);
+        $method = new \ReflectionMethod($unified, 'get_required_user_fields');
+
+        $restrictions = [
+            'none' => [null, null],
+            'faxNumber' => [['remotefield' => 'faxNumber', 'value' => 'Moodle'], 'faxNumber'],
+            'extension attribute' => [
+                ['remotefield' => 'extensionAttribute3', 'value' => 'x'],
+                'onPremisesExtensionAttributes',
+            ],
+            'group' => [['remotefield' => 'o365groupid', 'value' => 'guid'], null],
+            'empty value' => [['remotefield' => 'faxNumber', 'value' => ''], null],
+            'telephone number' => [['remotefield' => 'telephoneNumber', 'value' => 'x'], 'businessPhones'],
+            'mobile' => [['remotefield' => 'mobile', 'value' => 'x'], 'mobilePhone'],
+            'not a graph property' => [['remotefield' => 'notAGraphField', 'value' => 'x'], null],
+        ];
+        foreach ($restrictions as $name => [$restriction, $expected]) {
+            unset_config('usersynccreationrestriction', 'local_o365');
+            if ($restriction !== null) {
+                set_config('usersynccreationrestriction', serialize($restriction), 'local_o365');
+            }
+            $fields = $method->invoke($unified);
+            if ($expected === null) {
+                $this->assertNotContains('faxNumber', $fields, $name);
+                $this->assertNotContains('onPremisesExtensionAttributes', $fields, $name);
+                $this->assertNotContains('businessPhones', $fields, $name);
+                $this->assertNotContains('mobilePhone', $fields, $name);
+                $this->assertNotContains('notAGraphField', $fields, $name);
+            } else {
+                $this->assertContains($expected, $fields, $name);
+            }
+        }
+    }
+
+    /**
      * Build a unified client that records every API call and answers from queued responses instead of calling Microsoft
      * Graph. A queue is picked by the first key that the requested API method contains.
      *
