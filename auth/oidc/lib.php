@@ -1190,6 +1190,69 @@ function auth_oidc_trim_user_field_value($localfield, $value) {
 }
 
 /**
+ * Convert a date string received from Microsoft Entra ID or a token claim to a timestamp for datetime profile fields.
+ *
+ * The datetime profile field only understands timestamps and "Y-m-d" style strings, so other formats (e.g. "2026/12/14")
+ * would be saved as a wrong value. Values for other fields, and values that already are timestamps, are returned unchanged.
+ *
+ * Dates without a timezone are interpreted in the timezone the datetime profile field itself uses when saving (the forced
+ * timezone, or else the timezone of the current user or the server), so the saved date is the one received.
+ *
+ * @param string $localfield The local field name, e.g. profile_field_startdate.
+ * @param mixed $value The value received from Microsoft.
+ * @return mixed The timestamp for datetime profile fields (0 if the date cannot be parsed), otherwise the unchanged value.
+ */
+function auth_oidc_convert_datetime_profile_field_value($localfield, $value) {
+    global $DB;
+
+    static $datetimefields = [];
+
+    if (strpos($localfield, 'profile_field_') !== 0 || !is_string($value)) {
+        return $value;
+    }
+
+    $shortname = substr($localfield, strlen('profile_field_'));
+    if (!array_key_exists($shortname, $datetimefields)) {
+        $datetimefields[$shortname] = $DB->record_exists(
+            'user_info_field',
+            ['shortname' => $shortname, 'datatype' => 'datetime']
+        );
+    }
+
+    if (!$datetimefields[$shortname]) {
+        return $value;
+    }
+
+    $value = trim($value);
+    if ($value === '' || preg_match('/^-?\d+$/', $value)) {
+        // Empty values and timestamps (including those before 1970) are left for the profile field to handle.
+        return $value;
+    }
+
+    // Only accept a complete, absolute date: reject relative formats such as "tomorrow" and dates that PHP would roll over
+    // to another day, such as 2026/02/30.
+    $parsed = date_parse($value);
+    if (
+        $parsed['error_count'] > 0 ||
+        $parsed['warning_count'] > 0 ||
+        $parsed['year'] === false ||
+        $parsed['month'] === false ||
+        $parsed['day'] === false ||
+        isset($parsed['relative'])
+    ) {
+        return 0;
+    }
+
+    try {
+        $date = new DateTime($value, core_date::get_user_timezone_object(99));
+    } catch (Exception $e) {
+        return 0;
+    }
+
+    return $date->getTimestamp();
+}
+
+/**
  * Apply default email mapping settings.
  *
  * @return array
