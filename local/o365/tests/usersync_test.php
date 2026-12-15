@@ -2015,6 +2015,59 @@ final class usersync_test extends advanced_testcase {
     }
 
     /**
+     * Test user creation restrictions on fields that have a different name in Microsoft Graph.
+     *
+     * @covers \local_o365\feature\usersync\main::check_usercreationrestriction
+     */
+    public function test_usercreationrestriction_graph_field_aliases(): void {
+        $this->resetAfterTest();
+        $usersync = new class extends main {
+            /**
+             * Constructor, which skips the parent constructor.
+             */
+            public function __construct() {
+            }
+
+            /**
+             * Expose the protected restriction check for this regression test.
+             *
+             * @param array $entraiduserdata Entra ID user data.
+             * @return bool
+             */
+            public function check_usercreationrestriction_for_test(array $entraiduserdata): bool {
+                return $this->check_usercreationrestriction($entraiduserdata);
+            }
+        };
+
+        // Mobile phone is a single value returned as mobilePhone.
+        $restriction = ['remotefield' => 'mobile', 'value' => '+353123456', 'useregex' => false];
+        set_config('usersynccreationrestriction', serialize($restriction), 'local_o365');
+        $this->assertTrue($usersync->check_usercreationrestriction_for_test(['mobilePhone' => '+353123456']));
+        $this->assertFalse($usersync->check_usercreationrestriction_for_test(['mobilePhone' => '+353999999']));
+        $this->assertFalse($usersync->check_usercreationrestriction_for_test(['mobilePhone' => null]));
+        $this->assertFalse($usersync->check_usercreationrestriction_for_test(['id' => 'test-user']));
+
+        // Telephone number is returned as the businessPhones array, and any entry can match.
+        $restriction = ['remotefield' => 'telephoneNumber', 'value' => '+353111111', 'useregex' => false];
+        set_config('usersynccreationrestriction', serialize($restriction), 'local_o365');
+        $this->assertTrue($usersync->check_usercreationrestriction_for_test(['businessPhones' => ['+353222222', '+353111111']]));
+        $this->assertFalse($usersync->check_usercreationrestriction_for_test(['businessPhones' => ['+353222222']]));
+        $this->assertFalse($usersync->check_usercreationrestriction_for_test(['businessPhones' => []]));
+
+        // Regular expressions are applied to each entry.
+        $restriction = ['remotefield' => 'telephoneNumber', 'value' => '^\+35311', 'useregex' => true];
+        set_config('usersynccreationrestriction', serialize($restriction), 'local_o365');
+        $this->assertTrue($usersync->check_usercreationrestriction_for_test(['businessPhones' => ['+353222222', '+353111111']]));
+        $this->assertFalse($usersync->check_usercreationrestriction_for_test(['businessPhones' => ['+353222222']]));
+
+        // Fields with the same name in Graph keep working.
+        $restriction = ['remotefield' => 'faxNumber', 'value' => 'Moodle', 'useregex' => false];
+        set_config('usersynccreationrestriction', serialize($restriction), 'local_o365');
+        $this->assertTrue($usersync->check_usercreationrestriction_for_test(['faxNumber' => 'Moodle']));
+        $this->assertFalse($usersync->check_usercreationrestriction_for_test(['faxNumber' => 'Other']));
+    }
+
+    /**
      * Test that is_enabled() correctly reflects whether the scheduled user sync task should run.
      *
      * @covers \local_o365\feature\usersync\main::is_enabled
