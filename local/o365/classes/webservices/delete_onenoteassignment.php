@@ -28,6 +28,7 @@ namespace local_o365\webservices;
 defined('MOODLE_INTERNAL') || die();
 
 use core\context\course;
+use core_courseformat\formatactions;
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
@@ -77,8 +78,8 @@ class delete_onenoteassignment extends external_api {
         $context = course::instance($params['course']);
         self::validate_context($context);
 
-        // Course_delete_module will throw exception if error, so we can return true b/c if we get there it was successful.
-        course_delete_module($module->id);
+        // Deleting the module will throw exception if error, so we can return true b/c if we get there it was successful.
+        formatactions::cm($params['course'])->delete($module->id);
 
         return ['result' => true];
     }
