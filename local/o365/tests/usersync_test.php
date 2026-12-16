@@ -30,13 +30,16 @@ use local_o365\feature\usersync\main;
 use local_o365\oauth2\token;
 use local_o365\rest\unified;
 use local_o365\tests\mockhttpclient;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests \local_o365\feature\usersync\main.
- *
- * @group local_o365
- * @group office365
  */
+#[Group('local_o365')]
+#[Group('office365')]
+#[CoversClass(main::class)]
 final class usersync_test extends advanced_testcase {
     /**
      * Perform setup before every test. This tells Moodle's phpunit to reset the database after every test.
@@ -265,11 +268,10 @@ final class usersync_test extends advanced_testcase {
     /**
      * Test create_user_from_entra_id_data method.
      *
-     * @dataProvider dataprovider_create_user_from_entra_id_data
      * @param array $entraiddata The Microsoft Entra ID user data to create the user from.
      * @param array $expecteduser The expected user data to be created.
-     * @covers \local_o365\feature\usersync\main::create_user_from_entra_id_data
      */
+    #[DataProvider('dataprovider_create_user_from_entra_id_data')]
     public function test_create_user_from_entra_id_data($entraiddata, $expecteduser): void {
         global $DB;
 
@@ -293,9 +295,6 @@ final class usersync_test extends advanced_testcase {
      * Entra ID returns the field explicitly as null, rather than leaving the previously-synced value
      * in place. Graph's $select response returns a selected-but-unset field as null instead of
      * omitting the key entirely, which apply_configured_fieldmap() must treat as "clear this field".
-     *
-     * @covers \local_o365\feature\usersync\main::update_user_from_entra_id_data
-     * @covers \local_o365\feature\usersync\main::apply_configured_fieldmap
      */
     public function test_update_user_from_entra_id_data_clears_field_on_null(): void {
         global $DB;
@@ -350,8 +349,6 @@ final class usersync_test extends advanced_testcase {
      * Regression test for https://github.com/microsoft/o365-moodle/issues/2839.
      *
      * @return void
-     * @covers \local_o365\feature\usersync\main::create_user_from_entra_id_data
-     * @covers \local_o365\feature\usersync\main::apply_configured_fieldmap
      */
     public function test_create_user_from_entra_id_data_leaves_email_unset_when_no_mail_and_generation_disabled(): void {
         global $DB;
@@ -385,8 +382,6 @@ final class usersync_test extends advanced_testcase {
      * Regression test for https://github.com/microsoft/o365-moodle/issues/2839.
      *
      * @return void
-     * @covers \local_o365\feature\usersync\main::create_user_from_entra_id_data
-     * @covers \local_o365\feature\usersync\main::apply_configured_fieldmap
      */
     public function test_create_user_from_entra_id_data_generates_placeholder_email_when_no_mail_received(): void {
         global $DB;
@@ -423,8 +418,6 @@ final class usersync_test extends advanced_testcase {
      * Regression test for https://github.com/microsoft/o365-moodle/issues/2839.
      *
      * @return void
-     * @covers \local_o365\feature\usersync\main::create_user_from_entra_id_data
-     * @covers \local_o365\feature\usersync\main::apply_configured_fieldmap
      */
     public function test_create_user_from_entra_id_data_generates_placeholder_email_using_graph_id_field(): void {
         global $DB;
@@ -451,8 +444,6 @@ final class usersync_test extends advanced_testcase {
 
     /**
      * Test sync_users method when creating users.
-     *
-     * @covers \local_o365\feature\usersync\main::sync_users
      */
     public function test_sync_users_create(): void {
         global $CFG, $DB;
@@ -523,9 +514,6 @@ final class usersync_test extends advanced_testcase {
 
     /**
      * Test create_entra_users_temp_table and drop_entra_users_temp_table.
-     *
-     * @covers \local_o365\feature\usersync\main::create_entra_users_temp_table
-     * @covers \local_o365\feature\usersync\main::drop_entra_users_temp_table
      */
     public function test_temp_table_lifecycle(): void {
         global $DB;
@@ -555,8 +543,6 @@ final class usersync_test extends advanced_testcase {
 
     /**
      * Test populate_entra_users_temp_table inserts records correctly.
-     *
-     * @covers \local_o365\feature\usersync\main::populate_entra_users_temp_table
      */
     public function test_populate_entra_users_temp_table(): void {
         global $DB;
@@ -592,8 +578,6 @@ final class usersync_test extends advanced_testcase {
 
     /**
      * Test re-enable path: suspended users in Entra are re-enabled.
-     *
-     * @covers \local_o365\feature\usersync\main::process_user_status_from_temp_table
      */
     public function test_process_user_status_reenable(): void {
         global $DB;
@@ -667,8 +651,6 @@ final class usersync_test extends advanced_testcase {
     /**
      * Test accountEnabled gating: suspended users with accountEnabled=0 are not re-enabled by 'reenable', even when
      * 'disabledsyncreenable' is off, while suspended users with accountEnabled=1 are.
-     *
-     * @covers \local_o365\feature\usersync\main::process_user_status_from_temp_table
      */
     public function test_process_user_status_reenable_with_disabled_account(): void {
         global $DB;
@@ -741,8 +723,6 @@ final class usersync_test extends advanced_testcase {
 
     /**
      * Test suspend path: users deleted in Entra are suspended.
-     *
-     * @covers \local_o365\feature\usersync\main::process_user_status_from_temp_table
      */
     public function test_process_user_status_suspend(): void {
         global $DB;
@@ -867,8 +847,6 @@ final class usersync_test extends advanced_testcase {
 
     /**
      * Test that suspending a user records the suspension time, and re-enabling the user clears it.
-     *
-     * @covers \local_o365\feature\usersync\main::process_user_status_from_temp_table
      */
     public function test_process_user_status_suspension_time_preference(): void {
         global $DB;
@@ -901,8 +879,6 @@ final class usersync_test extends advanced_testcase {
 
     /**
      * Test that suspended users are only deleted once the configured delay since suspension has passed.
-     *
-     * @covers \local_o365\feature\usersync\main::process_user_status_from_temp_table
      */
     public function test_process_user_status_delete_delay(): void {
         global $DB;
@@ -960,10 +936,6 @@ final class usersync_test extends advanced_testcase {
 
     /**
      * Test that users from additional tenants are neither suspended nor deleted, while hosting tenant users still are.
-     *
-     * @covers \local_o365\feature\usersync\main::process_user_status_from_temp_table
-     * @covers \local_o365\feature\usersync\main::get_additional_tenant_domains
-     * @covers \local_o365\feature\usersync\main::is_additional_tenant_user
      */
     public function test_process_user_status_skips_additional_tenant_users(): void {
         global $DB;
@@ -1042,8 +1014,6 @@ final class usersync_test extends advanced_testcase {
      * without needing 'suspend' or 'reenable' enabled, and leaves an enabled user alone. This behaviour lives
      * exclusively in userenabledstatussync (not in the regular usersync task), so a disabled Entra account is
      * suspended promptly regardless of when the daily-gated status sync task last ran... other than via this task.
-     *
-     * @covers \local_o365\feature\usersync\main::process_user_status_from_temp_table
      */
     public function test_process_user_status_disabledsyncsuspend(): void {
         global $DB;
@@ -1109,9 +1079,6 @@ final class usersync_test extends advanced_testcase {
     /**
      * Test that 'suspendnolink' suspends oidc accounts with no local_o365_objects record, matching by username, and
      * leaves alone accounts that are still present and enabled in Entra as well as non-oidc accounts.
-     *
-     * @covers \local_o365\feature\usersync\main::process_user_status_from_temp_table
-     * @covers \local_o365\feature\usersync\main::suspend_unlinked_users_from_temp_table
      */
     public function test_process_user_status_suspend_unlinked(): void {
         global $DB;
@@ -1180,9 +1147,6 @@ final class usersync_test extends advanced_testcase {
     /**
      * Test the guards on 'suspendnolink': it does nothing when the option is off, skips guest-style usernames, and
      * only suspends matched-but-disabled accounts when 'disabledsyncsuspend' is on.
-     *
-     * @covers \local_o365\feature\usersync\main::process_user_status_from_temp_table
-     * @covers \local_o365\feature\usersync\main::suspend_unlinked_users_from_temp_table
      */
     public function test_process_user_status_suspend_unlinked_guards(): void {
         global $DB;
@@ -1252,9 +1216,6 @@ final class usersync_test extends advanced_testcase {
 
     /**
      * Test that the "auto" binding username claim is matched as the user principal name.
-     *
-     * @covers \local_o365\feature\usersync\main::get_binding_graph_field
-     * @covers \local_o365\feature\usersync\main::is_auto_binding_claim
      */
     public function test_get_binding_graph_field_auto(): void {
         $this->resetAfterTest();
@@ -1275,8 +1236,6 @@ final class usersync_test extends advanced_testcase {
      * Test that 'suspendnolink' with the "auto" binding claim suspends unlinked accounts missing from Entra, and spares
      * accounts matched by user principal name, by Entra mail against the username or the email, or by object ID, as well as
      * accounts whose username cannot be resolved (such as an opaque subject).
-     *
-     * @covers \local_o365\feature\usersync\main::suspend_unlinked_users_from_temp_table
      */
     public function test_process_user_status_suspend_unlinked_auto_claim(): void {
         global $DB;
@@ -1339,8 +1298,6 @@ final class usersync_test extends advanced_testcase {
     /**
      * Test that the mail guard is not applied when the binding claim is a specific one, and that 'suspendnolink' does
      * nothing when the claim cannot be mapped to a Graph field.
-     *
-     * @covers \local_o365\feature\usersync\main::suspend_unlinked_users_from_temp_table
      */
     public function test_process_user_status_suspend_unlinked_specific_and_unmappable_claim(): void {
         global $DB;
@@ -1373,8 +1330,6 @@ final class usersync_test extends advanced_testcase {
     /**
      * Test that unlinked accounts from additional tenants are never treated as missing from the hosting tenant's Entra
      * user list, by the domain of the username or of the email address, with the "auto" claim and a specific claim.
-     *
-     * @covers \local_o365\feature\usersync\main::suspend_unlinked_users_from_temp_table
      */
     public function test_process_user_status_suspend_unlinked_skips_additional_tenant_users(): void {
         global $DB;
@@ -1422,8 +1377,6 @@ final class usersync_test extends advanced_testcase {
     /**
      * Test that 'groupsyncsuspend' suspends an enabled user present in Entra but not in the user sync group, leaves
      * in-group users alone, and does not re-enable a suspended user who is still not in the group.
-     *
-     * @covers \local_o365\feature\usersync\main::process_user_status_from_temp_table
      */
     public function test_process_user_status_groupsyncsuspend(): void {
         global $DB;
@@ -1483,8 +1436,6 @@ final class usersync_test extends advanced_testcase {
     /**
      * Test that mark_group_members_in_temp_table() flags only group members and owners as in the group, and returns false
      * without touching the temp table when no group filter is set, the API throws, or the group has no members.
-     *
-     * @covers \local_o365\feature\usersync\main::mark_group_members_in_temp_table
      */
     public function test_mark_group_members_in_temp_table(): void {
         global $DB;
@@ -1627,8 +1578,6 @@ final class usersync_test extends advanced_testcase {
     /**
      * Test that 'disabledsyncreenable' independently re-enables a suspended user present in Entra with
      * accountEnabled=true, without needing 'reenable' enabled, and leaves a still-disabled user suspended.
-     *
-     * @covers \local_o365\feature\usersync\main::process_user_status_from_temp_table
      */
     public function test_process_user_status_disabledsyncreenable(): void {
         global $DB;
@@ -1696,8 +1645,6 @@ final class usersync_test extends advanced_testcase {
      * Regression test for issue #3107: When a user is renamed in Azure AD (e.g., uppercase to lowercase),
      * and the "Update Moodle username" setting is disabled, both o365name and auth_oidc_token.useridentifier
      * should still be updated to prevent OIDC login failures and sync issues.
-     *
-     * @covers \local_o365\feature\usersync\main::sync_users
      */
     public function test_sync_users_renamed_with_username_update_disabled(): void {
         global $CFG, $DB;
@@ -1822,10 +1769,9 @@ final class usersync_test extends advanced_testcase {
      * A deleted Moodle account can still be referenced by a stale local_o365_objects record. The sync must not
      * update the deleted account's token or connection record, and must not create a replacement account.
      *
-     * @dataProvider sync_users_renamed_connected_user_deleted_provider
-     * @covers \local_o365\feature\usersync\main::sync_users
      * @param int $identifierchange Value of the support_user_identifier_change setting.
      */
+    #[DataProvider('sync_users_renamed_connected_user_deleted_provider')]
     public function test_sync_users_renamed_connected_user_deleted(int $identifierchange): void {
         global $CFG, $DB;
 
@@ -1922,8 +1868,6 @@ final class usersync_test extends advanced_testcase {
 
     /**
      * Test user creation restrictions with multiple Microsoft 365 group object IDs.
-     *
-     * @covers \local_o365\feature\usersync\main::check_usercreationrestriction
      */
     public function test_usercreationrestriction_multiple_group_ids(): void {
         $apiclient = new class {
@@ -2016,8 +1960,6 @@ final class usersync_test extends advanced_testcase {
 
     /**
      * Test that is_enabled() correctly reflects whether the scheduled user sync task should run.
-     *
-     * @covers \local_o365\feature\usersync\main::is_enabled
      */
     public function test_is_enabled(): void {
         // No usersync config at all.

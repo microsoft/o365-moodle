@@ -27,6 +27,8 @@ namespace local_o365\feature\coursesync;
 
 use advanced_testcase;
 use local_o365\rest\unified;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use stdClass;
 
 defined('MOODLE_INTERNAL') || die();
@@ -37,11 +39,10 @@ require_once($CFG->dirroot . '/group/lib.php');
 
 /**
  * Tests the channels created for Moodle groups.
- *
- * @group local_o365
- * @group office365
- * @covers \local_o365\feature\coursesync\groupchannels
  */
+#[Group('local_o365')]
+#[Group('office365')]
+#[CoversClass(groupchannels::class)]
 final class groupchannels_test extends advanced_testcase {
     /** @var string The object ID of the Team. */
     private const TEAMID = 'aaaaaaaa-0000-0000-0000-000000000001';

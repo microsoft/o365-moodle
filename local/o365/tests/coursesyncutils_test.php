@@ -28,6 +28,9 @@ namespace local_o365;
 
 use externallib_advanced_testcase;
 use local_o365\feature\coursesync\utils;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -37,9 +40,9 @@ require_once($CFG->dirroot . '/webservice/tests/helpers.php');
 
 /**
  * Tests \local_o365\feature\coursesync\utils.
- *
- * @group local_o365
  */
+#[Group('local_o365')]
+#[CoversClass(utils::class)]
 final class coursesyncutils_test extends externallib_advanced_testcase {
     /**
      * Perform setup before every test. This tells Moodle's phpunit to reset the database after every test.
@@ -51,8 +54,6 @@ final class coursesyncutils_test extends externallib_advanced_testcase {
 
     /**
      * Test is_enabled() method.
-     *
-     * @covers \local_o365\feature\coursesync\utils::is_enabled
      */
     public function test_is_enabled(): void {
         global $DB;
@@ -78,8 +79,6 @@ final class coursesyncutils_test extends externallib_advanced_testcase {
 
     /**
      * Test get_enabled_courses() method.
-     *
-     * @covers \local_o365\feature\coursesync\utils::get_enabled_courses
      */
     public function test_get_enabled_courses(): void {
         global $DB;
@@ -109,8 +108,6 @@ final class coursesyncutils_test extends externallib_advanced_testcase {
 
     /**
      * Test course_is_group_enabled() method.
-     *
-     * @covers \local_o365\feature\coursesync\utils::is_course_sync_enabled
      */
     public function test_course_is_group_enabled(): void {
         global $DB;
@@ -143,8 +140,6 @@ final class coursesyncutils_test extends externallib_advanced_testcase {
 
     /**
      * Test get_enabled_categories() method.
-     *
-     * @covers \local_o365\feature\coursesync\utils::get_enabled_categories
      */
     public function test_get_enabled_categories(): void {
         global $DB;
@@ -173,9 +168,6 @@ final class coursesyncutils_test extends externallib_advanced_testcase {
 
     /**
      * Test get_course_ids_in_categories() and category_is_in_enabled_categories() methods.
-     *
-     * @covers \local_o365\feature\coursesync\utils::get_course_ids_in_categories
-     * @covers \local_o365\feature\coursesync\utils::category_is_in_enabled_categories
      */
     public function test_category_courses(): void {
         $parentcategory = $this->getDataGenerator()->create_category();
@@ -199,9 +191,6 @@ final class coursesyncutils_test extends externallib_advanced_testcase {
 
     /**
      * Test that courses in an enabled category are picked up by get_enabled_courses() and is_course_sync_enabled().
-     *
-     * @covers \local_o365\feature\coursesync\utils::get_enabled_courses
-     * @covers \local_o365\feature\coursesync\utils::is_course_sync_enabled
      */
     public function test_category_based_course_sync(): void {
         $category = $this->getDataGenerator()->create_category();
@@ -230,8 +219,6 @@ final class coursesyncutils_test extends externallib_advanced_testcase {
 
     /**
      * Test get_course_sync_status() method.
-     *
-     * @covers \local_o365\feature\coursesync\utils::get_course_sync_status
      */
     public function test_get_course_sync_status(): void {
         $category = $this->getDataGenerator()->create_category();
@@ -286,8 +273,6 @@ final class coursesyncutils_test extends externallib_advanced_testcase {
 
     /**
      * Test seed_customize_list_from_existing_groups() method.
-     *
-     * @covers \local_o365\feature\coursesync\utils::seed_customize_list_from_existing_groups
      */
     public function test_seed_customize_list_from_existing_groups(): void {
         global $DB;
@@ -326,8 +311,6 @@ final class coursesyncutils_test extends externallib_advanced_testcase {
 
     /**
      * Test set_enabled_categories() method.
-     *
-     * @covers \local_o365\feature\coursesync\utils::set_enabled_categories
      */
     public function test_set_enabled_categories(): void {
         $category = $this->getDataGenerator()->create_category();
@@ -360,19 +343,16 @@ final class coursesyncutils_test extends externallib_advanced_testcase {
     /**
      * Test clean_up_group_mail_alias() method.
      *
-     * @dataProvider clean_up_group_mail_alias_provider
-     * @covers \local_o365\feature\coursesync\utils::clean_up_group_mail_alias
      * @param string $mailalias
      * @param string $expected
      */
+    #[DataProvider('clean_up_group_mail_alias_provider')]
     public function test_clean_up_group_mail_alias(string $mailalias, string $expected): void {
         $this->assertEquals($expected, utils::clean_up_group_mail_alias($mailalias));
     }
 
     /**
      * Test get_group_mail_alias() method with a course whose name contains only non-Latin characters.
-     *
-     * @covers \local_o365\feature\coursesync\utils::get_group_mail_alias
      */
     public function test_get_group_mail_alias_non_latin_course_name(): void {
         set_config('group_mail_alias_prefix', 'U', 'local_o365');

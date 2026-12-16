@@ -26,14 +26,15 @@
 namespace local_o365\rest;
 
 use advanced_testcase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the check of the application permissions of the Microsoft Graph API.
- *
- * @group local_o365
- * @group office365
- * @covers \local_o365\rest\unified::find_missing_apponly_permissions
  */
+#[Group('local_o365')]
+#[Group('office365')]
+#[CoversClass(unified::class)]
 final class unified_apponly_permissions_test extends advanced_testcase {
     /**
      * Create a Graph client that doesn't talk to Microsoft.

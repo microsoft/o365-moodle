@@ -30,13 +30,15 @@ use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use local_o365\feature\coursesync\utils as coursesyncutils;
 use local_o365\webservices\update_coursesync;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests \local_o365\webservices\update_coursesync.
- *
- * @group local_o365
- * @group office365
  */
+#[Group('local_o365')]
+#[Group('office365')]
+#[CoversClass(update_coursesync::class)]
 final class webservices_coursesync_test extends advanced_testcase {
     /**
      * Perform setup before every test. This tells Moodle's phpunit to reset the database after every test.
@@ -49,8 +51,6 @@ final class webservices_coursesync_test extends advanced_testcase {
 
     /**
      * Test coursesync_update_parameters method.
-     *
-     * @covers \local_o365\webservices\update_coursesync::coursesync_update_parameters
      */
     public function test_coursesync_update_parameters(): void {
         $schema = update_coursesync::coursesync_update_parameters();
@@ -60,8 +60,6 @@ final class webservices_coursesync_test extends advanced_testcase {
 
     /**
      * Test coursesync_update_returns method.
-     *
-     * @covers \local_o365\webservices\update_coursesync::coursesync_update_returns
      */
     public function test_coursesync_update_returns(): void {
         $schema = update_coursesync::coursesync_update_returns();
@@ -72,8 +70,6 @@ final class webservices_coursesync_test extends advanced_testcase {
 
     /**
      * Test coursesync_update() when course sync is disabled site-wide.
-     *
-     * @covers \local_o365\webservices\update_coursesync::coursesync_update
      */
     public function test_coursesync_update_site_disabled(): void {
         set_config('coursesync', 'off', 'local_o365');
@@ -95,8 +91,6 @@ final class webservices_coursesync_test extends advanced_testcase {
 
     /**
      * Test coursesync_update() with a course id that does not exist.
-     *
-     * @covers \local_o365\webservices\update_coursesync::coursesync_update
      */
     public function test_coursesync_update_course_not_found(): void {
         global $DB;
@@ -120,8 +114,6 @@ final class webservices_coursesync_test extends advanced_testcase {
 
     /**
      * Test coursesync_update() with the Moodle site course id, which cannot be synced.
-     *
-     * @covers \local_o365\webservices\update_coursesync::coursesync_update
      */
     public function test_coursesync_update_site_course(): void {
         set_config('coursesync', 'oncustom', 'local_o365');
@@ -141,8 +133,6 @@ final class webservices_coursesync_test extends advanced_testcase {
 
     /**
      * Test coursesync_update() when course sync is set to "All Features Enabled" for the whole site.
-     *
-     * @covers \local_o365\webservices\update_coursesync::coursesync_update
      */
     public function test_coursesync_update_onall_mode(): void {
         set_config('coursesync', 'onall', 'local_o365');
@@ -169,8 +159,6 @@ final class webservices_coursesync_test extends advanced_testcase {
 
     /**
      * Test coursesync_update() successfully enabling and disabling sync for courses.
-     *
-     * @covers \local_o365\webservices\update_coursesync::coursesync_update
      */
     public function test_coursesync_update_enable_disable(): void {
         set_config('coursesync', 'oncustom', 'local_o365');

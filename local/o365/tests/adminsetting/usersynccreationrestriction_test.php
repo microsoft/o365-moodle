@@ -27,14 +27,15 @@ namespace local_o365\adminsetting;
 use advanced_testcase;
 use core\component;
 use moodle_exception;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Unit tests for the class usersynccreationrestriction
- *
- * @group local_o365
- * @group office365
- * @coversDefaultClass \local_o365\adminsetting\usersynccreationrestriction
  */
+#[Group('local_o365')]
+#[Group('office365')]
+#[CoversClass(usersynccreationrestriction::class)]
 final class usersynccreationrestriction_test extends advanced_testcase {
     /**
      * Build a test instance of the setting with a stub group API client injected.
@@ -123,8 +124,6 @@ final class usersynccreationrestriction_test extends advanced_testcase {
 
     /**
      * Broken form data (missing remotefield/value) wipes the setting and reports no error.
-     *
-     * @covers ::write_setting
      */
     public function test_write_setting_broken_data(): void {
         $this->resetAfterTest();
@@ -138,9 +137,6 @@ final class usersynccreationrestriction_test extends advanced_testcase {
 
     /**
      * Multiple valid group object IDs are validated in a single batched API call and saved.
-     *
-     * @covers ::write_setting
-     * @covers ::get_group_api_client
      */
     public function test_write_setting_multiple_valid_group_ids(): void {
         $this->resetAfterTest();
@@ -166,8 +162,6 @@ final class usersynccreationrestriction_test extends advanced_testcase {
 
     /**
      * An unrecognised group object ID is rejected with an error naming that ID.
-     *
-     * @covers ::write_setting
      */
     public function test_write_setting_invalid_group_id(): void {
         $this->resetAfterTest();
@@ -188,8 +182,6 @@ final class usersynccreationrestriction_test extends advanced_testcase {
 
     /**
      * A Graph API failure during validation is reported as a generic validation error.
-     *
-     * @covers ::write_setting
      */
     public function test_write_setting_group_api_failure(): void {
         $this->resetAfterTest();
@@ -208,8 +200,6 @@ final class usersynccreationrestriction_test extends advanced_testcase {
 
     /**
      * Group object IDs that only differ by casing are deduplicated before validation.
-     *
-     * @covers ::write_setting
      */
     public function test_write_setting_dedup_case_insensitive(): void {
         $this->resetAfterTest();

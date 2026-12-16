@@ -26,14 +26,15 @@
 namespace local_o365\feature\calsync;
 
 use advanced_testcase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests automatic calendar subscription.
- *
- * @group local_o365
- * @group office365
- * @covers \local_o365\feature\calsync\autosubscribe
  */
+#[Group('local_o365')]
+#[Group('office365')]
+#[CoversClass(autosubscribe::class)]
 final class autosubscribe_test extends advanced_testcase {
     /**
      * Perform setup before every test.
