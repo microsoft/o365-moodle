@@ -1286,21 +1286,25 @@ class main {
                 return false;
             }
         } else {
-            if (!isset($entraiduserdata[$restriction['remotefield']])) {
+            // Some choices have a different name in Microsoft Graph.
+            $graphfield = unified::CREATION_RESTRICTION_FIELD_ALIASES[$restriction['remotefield']] ?? $restriction['remotefield'];
+            if (!isset($entraiduserdata[$graphfield])) {
                 return false;
             }
 
-            $fieldval = $entraiduserdata[$restriction['remotefield']];
             $restrictionval = $restriction['value'];
 
-            if ($useregex === true) {
-                $count = @preg_match('/' . $restrictionval . '/', $fieldval, $matches);
-                if (!empty($count)) {
-                    return true;
-                }
-            } else {
-                if ($fieldval === $restrictionval) {
-                    return true;
+            // Some fields, such as the business phones, hold several values. The user matches if any of them matches.
+            foreach ((array) $entraiduserdata[$graphfield] as $fieldval) {
+                if ($useregex === true) {
+                    $count = @preg_match('/' . $restrictionval . '/', $fieldval, $matches);
+                    if (!empty($count)) {
+                        return true;
+                    }
+                } else {
+                    if ($fieldval === $restrictionval) {
+                        return true;
+                    }
                 }
             }
         }
