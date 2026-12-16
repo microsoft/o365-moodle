@@ -460,7 +460,7 @@ final class rolesync_test extends advanced_testcase {
         $this->assertTrue($DB->record_exists('role_assignments', ['userid' => $user->id, 'component' => rolesync::COMPONENT]));
 
         // Switching to another authentication method removes them.
-        \core\user::update_user((object) ['id' => $user->id, 'auth' => 'manual'], false, false);
+        user_update_user((object) ['id' => $user->id, 'auth' => 'manual'], false, false);
         observers::handle_user_updated($event);
         $this->assertFalse($DB->record_exists('role_assignments', ['userid' => $user->id, 'component' => rolesync::COMPONENT]));
     }
