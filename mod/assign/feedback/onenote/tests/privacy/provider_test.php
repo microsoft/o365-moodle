@@ -29,6 +29,7 @@ use core_privacy\local\request\writer;
 use file_storage;
 use local_onenote\api\base;
 use mod_assign\privacy\assign_plugin_request_data;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -42,8 +43,8 @@ require_once($CFG->dirroot . '/mod/assign/tests/privacy/provider_test.php');
  *
  * @copyright  Microsoft, Inc.
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers \assignfeedback_onenote\privacy\provider
  */
+#[CoversClass(provider::class)]
 final class provider_test extends \mod_assign\tests\provider_testcase {
     /**
      * Convenience function for creating feedback data.
@@ -77,8 +78,6 @@ final class provider_test extends \mod_assign\tests\provider_testcase {
 
     /**
      * Quick test to make sure that get_metadata returns something.
-     *
-     * @covers \assignfeedback_onenote\privacy\provider::get_metadata
      */
     public function test_get_metadata(): void {
         $collection = new collection('assignfeedback_onenote');
@@ -88,8 +87,6 @@ final class provider_test extends \mod_assign\tests\provider_testcase {
 
     /**
      * Test that feedback comments are exported for a user.
-     *
-     * @covers \assignfeedback_onenote\privacy\provider::export_feedback_user_data
      */
     public function test_export_feedback_user_data(): void {
         $this->resetAfterTest();
@@ -137,8 +134,6 @@ final class provider_test extends \mod_assign\tests\provider_testcase {
 
     /**
      * Test that all feedback is deleted for a context.
-     *
-     * @covers \assignfeedback_onenote\privacy\provider::delete_feedback_for_context
      */
     public function test_delete_feedback_for_context(): void {
         $this->resetAfterTest();
@@ -187,8 +182,6 @@ final class provider_test extends \mod_assign\tests\provider_testcase {
 
     /**
      * Test that a grade item is deleted for a user.
-     *
-     * @covers \assignfeedback_onenote\privacy\provider::delete_feedback_for_grade
      */
     public function test_delete_feedback_for_grade(): void {
         $this->resetAfterTest();
@@ -246,8 +239,6 @@ final class provider_test extends \mod_assign\tests\provider_testcase {
 
     /**
      * Test that a grade item is deleted for a user.
-     *
-     * @covers \assignfeedback_onenote\privacy\provider::delete_feedback_for_grades
      */
     public function test_delete_feedback_for_grades(): void {
         $this->resetAfterTest();
