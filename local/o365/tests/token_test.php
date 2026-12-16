@@ -26,6 +26,9 @@
 namespace local_o365;
 
 use advanced_testcase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -35,10 +38,10 @@ require_once($CFG->dirroot . '/auth/oidc/lib.php');
 
 /**
  * Tests \local_o365\oauth2\token
- *
- * @group local_o365
- * @group office365
  */
+#[Group('local_o365')]
+#[Group('office365')]
+#[CoversClass(\local_o365\oauth2\token::class)]
 final class token_test extends advanced_testcase {
     /**
      * Perform setup before every test. This tells Moodle's phpunit to reset the database after every test.
@@ -50,8 +53,6 @@ final class token_test extends advanced_testcase {
 
     /**
      * Test refresh method.
-     *
-     * @covers \local_o365\oauth2\token::refresh
      */
     public function test_refresh(): void {
         global $USER, $DB;
@@ -123,8 +124,6 @@ final class token_test extends advanced_testcase {
     /**
      * Test the refresh request and response handling for each IdP type.
      *
-     * @dataProvider refresh_by_idptype_provider
-     * @covers \local_o365\oauth2\token::refresh
      * @param int $idptype The IdP type.
      * @param array $expectedparams Request parameters expected to be sent.
      * @param array $unexpectedparams Request parameters expected not to be sent.
@@ -132,6 +131,7 @@ final class token_test extends advanced_testcase {
      * @param string $expectedrefreshtoken The expected refresh token after the refresh.
      * @param string $expectedresource The expected token resource after the refresh.
      */
+    #[DataProvider('refresh_by_idptype_provider')]
     public function test_refresh_by_idptype(
         int $idptype,
         array $expectedparams,
@@ -251,10 +251,8 @@ final class token_test extends advanced_testcase {
      *
      * @param mixed $tokenresult The decoded token endpoint response.
      * @param bool $expected The expected result.
-     *
-     * @covers \local_o365\oauth2\token::is_mfa_required_response
-     * @dataProvider is_mfa_required_response_provider
      */
+    #[DataProvider('is_mfa_required_response_provider')]
     public function test_is_mfa_required_response($tokenresult, bool $expected): void {
         $this->assertSame($expected, \local_o365\oauth2\token::is_mfa_required_response($tokenresult));
     }
@@ -286,9 +284,6 @@ final class token_test extends advanced_testcase {
 
     /**
      * Test that a refresh rejected because multi-factor authentication is required is flagged for the user.
-     *
-     * @covers \local_o365\oauth2\token::get_for_new_resource
-     * @covers \local_o365\oauth2\token::consume_mfa_required_for_user
      */
     public function test_get_for_new_resource_flags_mfa_required(): void {
         global $DB;
@@ -354,11 +349,10 @@ final class token_test extends advanced_testcase {
      * The v2.0 token response has no resource, and the scope is not always returned. The scope must never be null, because it
      * cannot be stored.
      *
-     * @dataProvider get_for_new_resource_v2_provider
-     * @covers \local_o365\oauth2\token::get_for_new_resource
      * @param array $response Extra fields of the token endpoint response.
      * @param string $expectedscope The expected stored scope.
      */
+    #[DataProvider('get_for_new_resource_v2_provider')]
     public function test_get_for_new_resource_with_identity_platform(array $response, string $expectedscope): void {
         global $DB;
 
@@ -464,8 +458,6 @@ final class token_test extends advanced_testcase {
 
     /**
      * Test that refreshing the Graph token updates it in auth_oidc_token, and does not touch local_o365_token.
-     *
-     * @covers \local_o365\oauth2\token::refresh
      */
     public function test_refresh_updates_graph_token_in_source_table(): void {
         global $DB;
@@ -506,9 +498,6 @@ final class token_test extends advanced_testcase {
 
     /**
      * Test refreshing a Graph token stored without a resource, as can happen with the Microsoft identity platform (v2.0).
-     *
-     * @covers \local_o365\oauth2\token::refresh
-     * @covers \local_o365\oauth2\token::instance
      */
     public function test_refresh_graph_token_without_stored_resource(): void {
         global $DB;
@@ -549,8 +538,6 @@ final class token_test extends advanced_testcase {
 
     /**
      * Test that a token constructed without a resource requests the Graph resource of the Microsoft cloud in use.
-     *
-     * @covers \local_o365\oauth2\token::refresh
      */
     public function test_refresh_with_empty_resource_requests_graph_scope(): void {
         set_config('idptype', AUTH_OIDC_IDP_TYPE_MICROSOFT_IDENTITY_PLATFORM, 'auth_oidc');
@@ -588,13 +575,10 @@ final class token_test extends advanced_testcase {
     /**
      * Test that token requests are authenticated with a client assertion when certificate authentication is configured.
      *
-     * @dataProvider certificate_authentication_provider
-     * @covers \local_o365\oauth2\token::refresh
-     * @covers \local_o365\oauth2\token::jump_tokenresource
-     * @covers \local_o365\oauth2\token::get_for_new_resource
      * @param string $method The token method to test.
      * @param int $authmethod The configured authentication method.
      */
+    #[DataProvider('certificate_authentication_provider')]
     public function test_token_requests_use_configured_client_authentication(string $method, int $authmethod): void {
         global $DB;
 
@@ -687,8 +671,6 @@ final class token_test extends advanced_testcase {
 
     /**
      * Test that a failed refresh of the Graph token does not delete tokens from local_o365_token or the login token.
-     *
-     * @covers \local_o365\oauth2\token::refresh
      */
     public function test_failed_refresh_of_graph_token_does_not_delete_other_tokens(): void {
         global $DB;
@@ -722,11 +704,8 @@ final class token_test extends advanced_testcase {
      *
      * @param array $response The token endpoint response.
      * @param string $expectedclaims The claims challenge the step-up is expected to carry.
-     *
-     * @covers \local_o365\oauth2\token::consume_mfa_required_for_user
-     * @covers \local_o365\oauth2\token::can_step_up_user
-     * @dataProvider mfa_stepup_provider
      */
+    #[DataProvider('mfa_stepup_provider')]
     public function test_consume_mfa_required_prepares_stepup(array $response, string $expectedclaims): void {
         global $DB, $SESSION;
 

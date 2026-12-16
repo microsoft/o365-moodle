@@ -19,6 +19,9 @@ namespace local_o365;
 use advanced_testcase;
 use Firebase\JWT\JWT;
 use moodle_exception;
+use PHPUnit\Framework\Attributes\CoversFunction;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Unit tests for the Teams SSO JWT validation in local_o365_validate_teams_jwt().
@@ -26,10 +29,10 @@ use moodle_exception;
  * @package   local_o365
  * @copyright 2026 onwards Microsoft, Inc. (http://microsoft.com/)
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers    ::local_o365_validate_teams_jwt
- * @group local_o365
- * @group office365
  */
+#[CoversFunction('local_o365_validate_teams_jwt')]
+#[Group('local_o365')]
+#[Group('office365')]
 final class teams_jwt_test extends advanced_testcase {
     /** @var string Tenant ID used in the tests. */
     private const TENANTID = '11111111-2222-3333-4444-555555555555';
@@ -121,10 +124,10 @@ final class teams_jwt_test extends advanced_testcase {
     /**
      * Tokens whose audience is this application are accepted.
      *
-     * @dataProvider valid_audience_provider
      * @param mixed $aud The audience claim, with placeholders.
      * @return void
      */
+    #[DataProvider('valid_audience_provider')]
     public function test_valid_audience_is_accepted($aud): void {
         $token = $this->make_token(['aud' => $this->resolve_aud($aud)]);
 
@@ -149,10 +152,10 @@ final class teams_jwt_test extends advanced_testcase {
     /**
      * Tokens issued for a different application, or without an audience, are rejected.
      *
-     * @dataProvider invalid_audience_provider
      * @param mixed $aud The audience claim, with placeholders. Null omits the claim.
      * @return void
      */
+    #[DataProvider('invalid_audience_provider')]
     public function test_invalid_audience_is_rejected($aud): void {
         $token = $this->make_token(['aud' => $this->resolve_aud($aud)]);
 

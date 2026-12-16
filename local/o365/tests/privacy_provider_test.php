@@ -33,16 +33,18 @@ use core_privacy\local\request\writer;
 use core_privacy\tests\provider_testcase;
 use local_o365\feature\usersync\main;
 use local_o365\privacy\provider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use stdClass;
 
 /**
  * Privacy test for the local_o365
- *
- * @group local_o365
- * @group local_o365_privacy
- * @group office365
- * @group office365_privacy
  */
+#[Group('local_o365')]
+#[Group('local_o365_privacy')]
+#[Group('office365')]
+#[Group('office365_privacy')]
+#[CoversClass(provider::class)]
 final class privacy_provider_test extends provider_testcase {
     /**
      * Tests set up.
@@ -55,8 +57,6 @@ final class privacy_provider_test extends provider_testcase {
 
     /**
      * Check that a user context is returned if there is any user data for this user.
-     *
-     * @covers \local_o365\privacy\provider::get_contexts_for_userid
      */
     public function test_get_contexts_for_userid(): void {
         $user = $this->getDataGenerator()->create_user();
@@ -76,9 +76,6 @@ final class privacy_provider_test extends provider_testcase {
 
     /**
      * Check that the suspended time user preference is exported, and on its own counts as user data.
-     *
-     * @covers \local_o365\privacy\provider::export_user_preferences
-     * @covers \local_o365\privacy\provider::get_contexts_for_userid
      */
     public function test_suspended_time_preference_export(): void {
         $user = $this->getDataGenerator()->create_user();
@@ -99,8 +96,6 @@ final class privacy_provider_test extends provider_testcase {
 
     /**
      * Check that the suspended time user preference is deleted with the rest of the user's data.
-     *
-     * @covers \local_o365\privacy\provider::delete_data_for_user
      */
     public function test_suspended_time_preference_deletion(): void {
         global $DB;
@@ -126,8 +121,6 @@ final class privacy_provider_test extends provider_testcase {
 
     /**
      * Test that only users with a user context are fetched.
-     *
-     * @covers \local_o365\privacy\provider::get_users_in_context
      */
     public function test_get_users_in_context(): void {
         $this->resetAfterTest();
@@ -160,8 +153,6 @@ final class privacy_provider_test extends provider_testcase {
 
     /**
      * Test that user data is exported correctly.
-     *
-     * @covers \local_o365\privacy\provider::export_user_data
      */
     public function test_export_user_data(): void {
         // Create a user record.
@@ -190,8 +181,6 @@ final class privacy_provider_test extends provider_testcase {
 
     /**
      * Test deleting all user data for a specific context.
-     *
-     * @covers \local_o365\privacy\provider::delete_data_for_all_users_in_context
      */
     public function test_delete_data_for_all_users_in_context(): void {
         global $DB;
@@ -229,8 +218,6 @@ final class privacy_provider_test extends provider_testcase {
 
     /**
      * This should work identical to the above test.
-     *
-     * @covers \local_o365\privacy\provider::delete_data_for_all_users_in_context
      */
     public function test_delete_data_for_user(): void {
         global $DB;
@@ -269,8 +256,6 @@ final class privacy_provider_test extends provider_testcase {
 
     /**
      * Test that data for users in approved userlist is deleted.
-     *
-     * @covers \local_o365\privacy\provider::delete_data_for_users
      */
     public function test_delete_data_for_users(): void {
         $this->resetAfterTest();

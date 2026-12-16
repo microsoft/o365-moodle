@@ -29,13 +29,16 @@ use advanced_testcase;
 use core_external\external_single_structure;
 use lang_string;
 use local_o365\webservices\utils;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests \local_o365\webservices\utils
- *
- * @group local_o365
- * @group office365
  */
+#[Group('local_o365')]
+#[Group('office365')]
+#[CoversClass(utils::class)]
 final class webservices_utils_test extends advanced_testcase {
     /**
      * Perform setup before every test. This tells Moodle's phpunit to reset the database after every test.
@@ -264,7 +267,6 @@ final class webservices_utils_test extends advanced_testcase {
     /**
      * Test get_assignment_info method.
      *
-     * @dataProvider dataprovider_assignment_info
      * @param bool $createcourse Whether to create a test course.
      * @param array $modulerecords Records to create in course_modules.
      * @param array|null $expectedexception If an exception is expected, the expected exception, otherwise null.
@@ -273,9 +275,8 @@ final class webservices_utils_test extends advanced_testcase {
      * @param int $coursemoduleid The course module id to pass to the test method.
      * @param int $courseid The course id to pass to the test method.
      * @param array $expectedreturn The expected return of the test method.
-     *
-     * @covers \local_o365\webservices\utils::get_assignment_info
      */
+    #[DataProvider('dataprovider_assignment_info')]
     public function test_get_assignment_info(
         $createcourse,
         $modulerecords,
@@ -367,7 +368,6 @@ final class webservices_utils_test extends advanced_testcase {
     /**
      * Test verify_assignment method.
      *
-     * @dataProvider dataprovider_verify_assignment
      * @param bool $createcourse Whether to create a test course.
      * @param array $modulerecords Records to create in course_modules.
      * @param array|null $expectedexception If an exception is expected, the expected exception, otherwise null.
@@ -378,9 +378,8 @@ final class webservices_utils_test extends advanced_testcase {
      * @param array $expectedreturn The expected return of the test method.
      * @param bool $grantcapability Whether to grant the test user the capability to work with the assignment.
      * @param bool $addonenotesubmission Whether to add the OneNote submission record to this assignment.
-     *
-     * @covers \local_o365\webservices\utils::verify_assignment
      */
+    #[DataProvider('dataprovider_verify_assignment')]
     public function test_verify_assignment(
         $createcourse,
         $modulerecords,
@@ -443,8 +442,6 @@ final class webservices_utils_test extends advanced_testcase {
 
     /**
      * Test get_assignment_return_info_schema method.
-     *
-     * @covers \local_o365\webservices\utils::get_assignment_return_info_schema
      */
     public function test_get_assignment_return_info_schema(): void {
         $schema = utils::get_assignment_return_info_schema();
@@ -484,7 +481,6 @@ final class webservices_utils_test extends advanced_testcase {
     /**
      * Test get_assignment_return_info method.
      *
-     * @dataProvider dataprovider_get_assignment_return_info
      * @param bool $createcourse Whether to create a test course.
      * @param array $modulerecords Records to create in course_modules.
      * @param array|null $expectedexception If an exception is expected, the expected exception, otherwise null.
@@ -493,9 +489,8 @@ final class webservices_utils_test extends advanced_testcase {
      * @param int $coursemoduleid The course module id to pass to the test method.
      * @param int $courseid The course id to pass to the test method.
      * @param array $expectedreturn The expected return of the test method.
-     *
-     * @covers \local_o365\webservices\utils::get_assignment_return_info
      */
+    #[DataProvider('dataprovider_get_assignment_return_info')]
     public function test_get_assignment_return_info(
         $createcourse,
         $modulerecords,

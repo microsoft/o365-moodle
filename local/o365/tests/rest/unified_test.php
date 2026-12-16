@@ -32,6 +32,8 @@ use local_o365\oauth2\apptoken;
 use local_o365\oauth2\token;
 use local_o365\tests\mockhttpclient;
 use moodle_exception;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Unit tests for the class unified
@@ -40,17 +42,17 @@ use moodle_exception;
  * @copyright 2025 eDaktik GmbH {@link https://www.edaktik.at/}
  * @author    Christian Abila <christian.abila@edaktik.at>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @group local_o365
- * @group office365
- * @coversDefaultClass \local_o365\rest\unified
  */
+#[Group('local_o365')]
+#[Group('office365')]
+#[CoversClass(unified::class)]
+#[CoversClass(o365api::class)]
 final class unified_test extends advanced_testcase {
     /**
      * If oidcresource is set, its value is returned.
      *
      * @return void
      * @throws dml_exception
-     * @covers ::get_tokenresource
      */
     public function test_get_token_oidc_resource(): void {
         $this->resetAfterTest();
@@ -69,7 +71,6 @@ final class unified_test extends advanced_testcase {
      * If oidcresource and the Chinese API are not set, "https://graph.microsoft.com" is returned.
      *
      * @return void
-     * @covers ::get_tokenresource
      * @throws dml_exception
      */
     public function test_get_token_microsoft_resource(): void {
@@ -86,7 +87,6 @@ final class unified_test extends advanced_testcase {
      * If oidcresource is not set and the China Microsoft cloud is selected, then the Chinese resource is returned.
      *
      * @return void
-     * @covers ::get_tokenresource
      * @throws dml_exception
      */
     public function test_get_token_chinese_api(): void {
@@ -109,7 +109,6 @@ final class unified_test extends advanced_testcase {
      * use_chinese_api() returns the correct value.
      *
      * @return void
-     * @covers ::use_chinese_api
      */
     public function test_use_chinese_api_returns_correct_value(): void {
         $this->resetAfterTest();
@@ -141,7 +140,6 @@ final class unified_test extends advanced_testcase {
      * A tenant is valid if it issues an application token, and the tenant being tested is used in the request.
      *
      * @return void
-     * @covers ::test_tenant
      */
     public function test_test_tenant_valid(): void {
         $this->resetAfterTest();
@@ -166,7 +164,6 @@ final class unified_test extends advanced_testcase {
      * A tenant is invalid if it does not issue an application token.
      *
      * @return void
-     * @covers ::test_tenant
      */
     public function test_test_tenant_invalid(): void {
         $this->resetAfterTest();
@@ -189,7 +186,6 @@ final class unified_test extends advanced_testcase {
      * A tenant is invalid if the token endpoint does not return JSON, and the reason names the endpoint.
      *
      * @return void
-     * @covers ::test_tenant
      */
     public function test_test_tenant_invalid_response(): void {
         $this->resetAfterTest();
@@ -207,7 +203,6 @@ final class unified_test extends advanced_testcase {
      * An empty tenant is invalid, and no request is made.
      *
      * @return void
-     * @covers ::test_tenant
      */
     public function test_test_tenant_empty(): void {
         $this->resetAfterTest();
@@ -229,7 +224,6 @@ final class unified_test extends advanced_testcase {
      * If the HTTP client is not completely set, the HTTP method's result is returned.
      *
      * @return void
-     * @covers ::betaapicall
      */
     public function test_betaapicall_http_method_result(): void {
 
@@ -249,7 +243,6 @@ final class unified_test extends advanced_testcase {
      * If the HTTP code is 202, the HTTP response is returned.
      *
      * @return void
-     * @covers ::betaapicall
      */
     public function test_betaapicall_202(): void {
 
@@ -271,7 +264,6 @@ final class unified_test extends advanced_testcase {
      * Found groups return their data, and a genuine 404 is reported as not found (null).
      *
      * @return void
-     * @covers ::get_groups_batch
      */
     public function test_get_groups_batch_found_and_not_found(): void {
         $foundid = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
@@ -303,7 +295,6 @@ final class unified_test extends advanced_testcase {
      * silently reported as "not found" - it is a service-level failure, so it is thrown.
      *
      * @return void
-     * @covers ::get_groups_batch
      */
     public function test_get_groups_batch_service_error_throws(): void {
         $groupid = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
@@ -350,7 +341,6 @@ final class unified_test extends advanced_testcase {
      * An event that is deleted reports success.
      *
      * @return void
-     * @covers ::delete_event
      */
     public function test_delete_event_success(): void {
         $unified = $this->get_unified_with_response('', 204);
@@ -363,7 +353,6 @@ final class unified_test extends advanced_testcase {
      * An event that isn't there any more reports that nothing was deleted, without an error.
      *
      * @return void
-     * @covers ::delete_event
      */
     public function test_delete_event_not_found(): void {
         $response = json_encode(['error' => ['code' => 'ErrorItemNotFound', 'message' => 'The specified object was not found.']]);
@@ -377,7 +366,6 @@ final class unified_test extends advanced_testcase {
      * is reported instead of looking like a successful delete.
      *
      * @return void
-     * @covers ::delete_event
      */
     public function test_delete_event_refused_throws(): void {
         $response = json_encode(['error' => ['code' => 'ErrorAccessDenied', 'message' => 'Access is denied.']]);
@@ -391,7 +379,6 @@ final class unified_test extends advanced_testcase {
      * A refused request is reported even when Microsoft's response has no error details.
      *
      * @return void
-     * @covers ::delete_event
      */
     public function test_delete_event_refused_without_details_throws(): void {
         $unified = $this->get_unified_with_response('', 500);
@@ -404,7 +391,6 @@ final class unified_test extends advanced_testcase {
      * Nothing is requested for an empty event ID.
      *
      * @return void
-     * @covers ::delete_event
      */
     public function test_delete_event_without_id(): void {
         $unified = $this->get_unified_with_response('', 500);
@@ -502,7 +488,6 @@ final class unified_test extends advanced_testcase {
      * A single group ID, as a string or an array, is passed through without deduplication.
      *
      * @return void
-     * @covers ::process_group_members_batched
      */
     public function test_process_group_members_batched_single_group(): void {
         $unified = $this->get_unified_with_group_fixtures(['g1' => [[['id' => 'u1'], ['id' => 'u2']], [['id' => 'u3']]]]);
@@ -523,7 +508,6 @@ final class unified_test extends advanced_testcase {
      * Users in several groups are passed to the callback once, and batches left empty are not passed at all.
      *
      * @return void
-     * @covers ::process_group_members_batched
      */
     public function test_process_group_members_batched_multiple_groups_deduplicates(): void {
         $unified = $this->get_unified_with_group_fixtures([
@@ -546,7 +530,6 @@ final class unified_test extends advanced_testcase {
      * No groups means no requests and no users.
      *
      * @return void
-     * @covers ::process_group_members_batched
      */
     public function test_process_group_members_batched_no_groups(): void {
         $unified = $this->get_unified_with_group_fixtures([]);
@@ -562,8 +545,6 @@ final class unified_test extends advanced_testcase {
      * a partial member list.
      *
      * @return void
-     * @covers ::process_group_members_batched
-     * @covers ::get_group_fetch_exception
      */
     public function test_process_group_members_batched_failure_names_group(): void {
         $unified = $this->get_unified_with_group_fixtures([
@@ -589,8 +570,6 @@ final class unified_test extends advanced_testcase {
      * A group that does not exist stops the run before any group's members are processed.
      *
      * @return void
-     * @covers ::process_group_members_batched
-     * @covers ::assert_groups_exist
      */
     public function test_process_group_members_batched_missing_group_fails_before_processing(): void {
         $unified = $this->get_unified_with_group_fixtures([
@@ -617,8 +596,6 @@ final class unified_test extends advanced_testcase {
      * When the existence check itself cannot be completed, the run is aborted before any group is processed.
      *
      * @return void
-     * @covers ::process_group_members_batched
-     * @covers ::assert_groups_exist
      */
     public function test_process_group_members_batched_aborts_when_check_fails(): void {
         $unified = $this->get_unified_with_group_fixtures([
@@ -707,9 +684,6 @@ final class unified_test extends advanced_testcase {
      * header, including the pages that follow a next link.
      *
      * @return void
-     * @covers ::process_group_members_batched
-     * @covers ::execute_odata_paginated
-     * @covers \local_o365\rest\o365api::apicall
      */
     public function test_process_group_members_batched_sends_consistency_options_on_every_page(): void {
         $this->resetAfterTest();
@@ -743,7 +717,6 @@ final class unified_test extends advanced_testcase {
      * The delta sync looks up the member and owner IDs with the same consistency options.
      *
      * @return void
-     * @covers ::process_group_members_delta_batched
      */
     public function test_process_group_members_delta_batched_sends_consistency_options(): void {
         $this->resetAfterTest();
@@ -772,7 +745,6 @@ final class unified_test extends advanced_testcase {
      * fields only, for one group and for several groups.
      *
      * @return void
-     * @covers ::process_group_members_batched
      */
     public function test_process_group_members_batched_always_selects_id(): void {
         $user = fn(string $id, string $upn): array => ['id' => $id, 'userPrincipalName' => $upn];

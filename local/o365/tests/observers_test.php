@@ -26,6 +26,10 @@
 namespace local_o365;
 
 use advanced_testcase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversFunction;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -34,10 +38,13 @@ require_once($CFG->dirroot . '/auth/oidc/lib.php');
 
 /**
  * Tests event observers.
- *
- * @group local_o365
- * @group office365
  */
+#[Group('local_o365')]
+#[Group('office365')]
+#[CoversClass(observers::class)]
+#[CoversFunction('auth_oidc_is_graph_api_connected')]
+#[CoversFunction('auth_oidc_request_verifysetup')]
+#[CoversFunction('auth_oidc_redirect_to_verifysetup')]
 final class observers_test extends advanced_testcase {
     /**
      * Perform setup before every test. This tells Moodle's phpunit to reset the database after every test.
@@ -49,8 +56,6 @@ final class observers_test extends advanced_testcase {
 
     /**
      * Test users disconnect method.
-     *
-     * @covers \local_o365\observers::handle_oidc_user_disconnected
      */
     public function test_user_disconnected(): void {
         $user = $this->getDataGenerator()->create_user(['auth' => 'oidc']);
@@ -64,8 +69,6 @@ final class observers_test extends advanced_testcase {
 
     /**
      * Test users deleted method.
-     *
-     * @covers \local_o365\observers::handle_user_deleted
      */
     public function test_user_deleted(): void {
         $user = $this->getDataGenerator()->create_user(['auth' => 'oidc']);
@@ -99,12 +102,11 @@ final class observers_test extends advanced_testcase {
     /**
      * Test the verify setup results are cleared when a setting they depend on is updated.
      *
-     * @dataProvider verifysetup_setting_provider
-     * @covers \local_o365\observers::handle_config_log_created
      * @param string $plugin The plugin of the setting.
      * @param string $name The name of the setting.
      * @param bool $clearsapptokens Whether the application tokens are cleared too.
      */
+    #[DataProvider('verifysetup_setting_provider')]
     public function test_verifysetup_results_cleared_when_setting_updated(
         string $plugin,
         string $name,
@@ -139,11 +141,10 @@ final class observers_test extends advanced_testcase {
     /**
      * Test the verify setup results are kept when a setting they don't depend on is updated.
      *
-     * @dataProvider verifysetup_unrelated_setting_provider
-     * @covers \local_o365\observers::handle_config_log_created
      * @param string $plugin The plugin of the setting.
      * @param string $name The name of the setting.
      */
+    #[DataProvider('verifysetup_unrelated_setting_provider')]
     public function test_verifysetup_results_kept_when_other_setting_updated(string $plugin, string $name): void {
         $this->set_connected();
 
@@ -173,12 +174,11 @@ final class observers_test extends advanced_testcase {
      * Test the application tokens and verify setup results are kept when a missing certificate source is initialised to the
      * default, and cleared when the certificate source is changed.
      *
-     * @dataProvider clientcertsource_update_provider
-     * @covers \local_o365\observers::handle_config_log_created
      * @param mixed $oldvalue The previous value of the certificate source.
      * @param int $newvalue The new value of the certificate source.
      * @param bool $invalidated Whether the application tokens and verify setup results are cleared.
      */
+    #[DataProvider('clientcertsource_update_provider')]
     public function test_verifysetup_results_and_tokens_for_clientcertsource_update(
         mixed $oldvalue,
         int $newvalue,
@@ -200,8 +200,6 @@ final class observers_test extends advanced_testcase {
     /**
      * Test the application tokens and verify setup results are cleared for each updated setting, but the caches are only purged
      * once, at the end of the request.
-     *
-     * @covers \local_o365\observers::handle_config_log_created
      */
     public function test_cache_purge_scheduled_once_when_multiple_settings_updated(): void {
         foreach (['clientid', 'clientsecret', 'tokenendpoint'] as $name) {
@@ -221,8 +219,6 @@ final class observers_test extends advanced_testcase {
 
     /**
      * Test the site is only connected to Microsoft Graph with a stored application token or cached verify setup results.
-     *
-     * @covers ::auth_oidc_is_graph_api_connected
      */
     public function test_is_graph_api_connected(): void {
         $this->assertFalse(auth_oidc_is_graph_api_connected());
@@ -243,9 +239,6 @@ final class observers_test extends advanced_testcase {
 
     /**
      * Test the site admin is asked to verify the setup again after saving an admin setting, if the site was connected.
-     *
-     * @covers \local_o365\observers::handle_config_log_created
-     * @covers ::auth_oidc_request_verifysetup
      */
     public function test_verifysetup_requested_when_saving_admin_settings(): void {
         global $PAGE, $SESSION;
@@ -262,9 +255,6 @@ final class observers_test extends advanced_testcase {
 
     /**
      * Test the site admin isn't asked to verify the setup again if the site wasn't connected.
-     *
-     * @covers \local_o365\observers::handle_config_log_created
-     * @covers ::auth_oidc_request_verifysetup
      */
     public function test_verifysetup_not_requested_when_site_not_connected(): void {
         global $PAGE, $SESSION;
@@ -280,9 +270,6 @@ final class observers_test extends advanced_testcase {
 
     /**
      * Test the site admin isn't asked to verify the setup again when the setting isn't saved on an admin settings page.
-     *
-     * @covers \local_o365\observers::handle_config_log_created
-     * @covers ::auth_oidc_request_verifysetup
      */
     public function test_verifysetup_not_requested_outside_admin_settings(): void {
         global $PAGE, $SESSION;
@@ -299,9 +286,6 @@ final class observers_test extends advanced_testcase {
 
     /**
      * Test the site admin isn't asked to verify the setup again when the IdP isn't a Microsoft one.
-     *
-     * @covers \local_o365\observers::handle_config_log_created
-     * @covers ::auth_oidc_request_verifysetup
      */
     public function test_verifysetup_not_requested_for_other_idp(): void {
         global $PAGE, $SESSION;
@@ -318,8 +302,6 @@ final class observers_test extends advanced_testcase {
 
     /**
      * Test the site admin is redirected to the verify setup page when it was requested.
-     *
-     * @covers ::auth_oidc_redirect_to_verifysetup
      */
     public function test_redirect_to_verifysetup(): void {
         global $PAGE, $SESSION;
@@ -340,8 +322,6 @@ final class observers_test extends advanced_testcase {
 
     /**
      * Test the site admin isn't redirected when already on the verify setup page, or when nothing was requested.
-     *
-     * @covers ::auth_oidc_redirect_to_verifysetup
      */
     public function test_no_redirect_to_verifysetup_when_not_needed(): void {
         global $PAGE, $SESSION;

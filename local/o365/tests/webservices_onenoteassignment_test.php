@@ -34,13 +34,19 @@ use local_o365\webservices\delete_onenoteassignment;
 use local_o365\webservices\read_onenoteassignment;
 use local_o365\webservices\update_onenoteassignment;
 use PHPUnit\Framework\AssertionFailedError;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests \local_o365\webservices\utils
- *
- * @group local_o365
- * @group office365
  */
+#[Group('local_o365')]
+#[Group('office365')]
+#[CoversClass(create_onenoteassignment::class)]
+#[CoversClass(read_onenoteassignment::class)]
+#[CoversClass(update_onenoteassignment::class)]
+#[CoversClass(delete_onenoteassignment::class)]
 final class webservices_onenoteassignment_test extends advanced_testcase {
     // Data structure elements of the array based on old Data Provider.
     /** @var int */
@@ -101,8 +107,6 @@ final class webservices_onenoteassignment_test extends advanced_testcase {
 
     /**
      * Test assignment_create_parameters method.
-     *
-     * @covers \local_o365\webservices\create_onenoteassignment::assignment_create_parameters
      */
     public function test_assignment_create_parameters(): void {
         $schema = create_onenoteassignment::assignment_create_parameters();
@@ -142,11 +146,10 @@ final class webservices_onenoteassignment_test extends advanced_testcase {
     /**
      * Test \local_o365\webservices\create_onenoteassignment::assignment_create().
      *
-     * @dataProvider dataprovider_create_assignment
      * @param array $params Webservice parameters.
      * @param array $expectedreturn Expected return.
-     * @covers \local_o365\webservices\create_onenoteassignment::assignment_create
      */
+    #[DataProvider('dataprovider_create_assignment')]
     public function test_assignment_create($params, $expectedreturn): void {
         global $DB;
         $course = $this->getDataGenerator()->create_course();
@@ -185,8 +188,6 @@ final class webservices_onenoteassignment_test extends advanced_testcase {
 
     /**
      * Test assignment_create_returns method.
-     *
-     * @covers \local_o365\webservices\create_onenoteassignment::assignment_create_returns
      */
     public function test_assignment_create_returns(): void {
         $schema = create_onenoteassignment::assignment_create_returns();
@@ -196,8 +197,6 @@ final class webservices_onenoteassignment_test extends advanced_testcase {
 
     /**
      * Test assignment_read_parameters method.
-     *
-     * @covers \local_o365\webservices\read_onenoteassignment::assignment_read_parameters
      */
     public function test_assignment_read_parameters(): void {
         $schema = read_onenoteassignment::assignment_read_parameters();
@@ -399,8 +398,6 @@ final class webservices_onenoteassignment_test extends advanced_testcase {
 
     /**
      * Test \local_o365\webservices\read_onenoteassignment::assignment_read().
-     *
-     * @covers \local_o365\webservices\read_onenoteassignment::assignment_read
      */
     public function test_assignment_read(): void {
         $dataarr = $this->get_assignment_read_testcases();
@@ -413,8 +410,6 @@ final class webservices_onenoteassignment_test extends advanced_testcase {
 
     /**
      * Test assignment_read_returns method.
-     *
-     * @covers \local_o365\webservices\read_onenoteassignment::assignment_read_returns
      */
     public function test_assignment_read_returns(): void {
         $schema = read_onenoteassignment::assignment_read_returns();
@@ -424,8 +419,6 @@ final class webservices_onenoteassignment_test extends advanced_testcase {
 
     /**
      * Test assignment_update_parameters method.
-     *
-     * @covers \local_o365\webservices\update_onenoteassignment::assignment_update_parameters
      */
     public function test_assignment_update_parameters(): void {
         $schema = update_onenoteassignment::assignment_update_parameters();
@@ -560,8 +553,6 @@ final class webservices_onenoteassignment_test extends advanced_testcase {
 
     /**
      * Test \local_o365\webservices\update_onenoteassignment::assignment_update().
-     *
-     * @covers \local_o365\webservices\update_onenoteassignment::assignment_update
      */
     public function test_assignment_update(): void {
         $dataarr = $this->get_assignment_update_testcases();
@@ -577,8 +568,6 @@ final class webservices_onenoteassignment_test extends advanced_testcase {
 
     /**
      * Test assignment_update_returns method.
-     *
-     * @covers \local_o365\webservices\update_onenoteassignment::assignment_update_returns
      */
     public function test_assignment_update_returns(): void {
         $schema = update_onenoteassignment::assignment_update_returns();
@@ -588,8 +577,6 @@ final class webservices_onenoteassignment_test extends advanced_testcase {
 
     /**
      * Test assignment_delete_parameters method.
-     *
-     * @covers \local_o365\webservices\delete_onenoteassignment::assignment_delete_parameters
      */
     public function test_assignment_delete_parameters(): void {
         $schema = delete_onenoteassignment::assignment_delete_parameters();
@@ -623,8 +610,6 @@ final class webservices_onenoteassignment_test extends advanced_testcase {
 
     /**
      * Test \local_o365\webservices\delete_onenoteassignment::assignment_delete().
-     *
-     * @covers \local_o365\webservices\delete_onenoteassignment::assignment_delete
      */
     public function test_assignment_delete(): void {
         $dataarr = $this->get_assignment_delete_testcases();
@@ -637,8 +622,6 @@ final class webservices_onenoteassignment_test extends advanced_testcase {
 
     /**
      * Test assignment_delete_returns method.
-     *
-     * @covers \local_o365\webservices\delete_onenoteassignment::assignment_delete_returns
      */
     public function test_assignment_delete_returns(): void {
         $schema = delete_onenoteassignment::assignment_delete_returns();

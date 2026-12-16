@@ -26,14 +26,17 @@ namespace local_o365\adminsetting;
 
 use advanced_testcase;
 use local_o365\feature\usersync\main;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Unit tests for the class usersyncgroupfilter.
- *
- * @group local_o365
- * @group office365
- * @coversDefaultClass \local_o365\adminsetting\usersyncgroupfilter
  */
+#[Group('local_o365')]
+#[Group('office365')]
+#[CoversClass(main::class)]
+#[CoversClass(usersyncgroupfilter::class)]
 final class usersyncgroupfilter_test extends advanced_testcase {
     /**
      * Data provider for split_group_ids().
@@ -57,11 +60,10 @@ final class usersyncgroupfilter_test extends advanced_testcase {
     /**
      * Test splitting a raw value into group IDs.
      *
-     * @dataProvider split_group_ids_provider
-     * @covers \local_o365\feature\usersync\main::split_group_ids
      * @param string $value Raw value.
      * @param array $expected Expected IDs.
      */
+    #[DataProvider('split_group_ids_provider')]
     public function test_split_group_ids(string $value, array $expected): void {
         $this->assertSame($expected, main::split_group_ids($value));
     }
@@ -151,8 +153,6 @@ final class usersyncgroupfilter_test extends advanced_testcase {
 
     /**
      * Test that valid values are stored normalised and invalid values are rejected.
-     *
-     * @covers ::write_setting
      */
     public function test_write_setting(): void {
         $this->resetAfterTest();
@@ -180,8 +180,6 @@ final class usersyncgroupfilter_test extends advanced_testcase {
 
     /**
      * Test that a well-formed group ID that does not exist is rejected and nothing is stored.
-     *
-     * @covers ::write_setting
      */
     public function test_write_setting_rejects_unknown_group(): void {
         $this->resetAfterTest();
@@ -211,8 +209,6 @@ final class usersyncgroupfilter_test extends advanced_testcase {
 
     /**
      * Test that the value is saved, with a warning, when Microsoft Graph cannot be used to check the groups.
-     *
-     * @covers ::write_setting
      */
     public function test_write_setting_saves_when_graph_unavailable(): void {
         $this->resetAfterTest();
