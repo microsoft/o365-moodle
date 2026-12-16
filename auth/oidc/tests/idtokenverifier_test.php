@@ -66,20 +66,35 @@ final class idtokenverifier_test extends \advanced_testcase {
      * @param array $jwks The keys published by the provider.
      * @param string $issuer The issuer in the discovery document.
      * @param array $configoverrides Config overrides.
+     * @param array $appkeys Keys published only for the application.
      * @return idtokenverifier
      */
-    protected function get_verifier(array $jwks, string $issuer, array $configoverrides = []): idtokenverifier {
+    protected function get_verifier(
+        array $jwks,
+        string $issuer,
+        array $configoverrides = [],
+        array $appkeys = []
+    ): idtokenverifier {
         $config = (object) array_merge([
             'authendpoint' => 'https://login.example.com/tenant/oauth2/v2.0/authorize',
             'tokenendpoint' => 'https://login.example.com/tenant/oauth2/v2.0/token',
             'idptype' => AUTH_OIDC_IDP_TYPE_MICROSOFT_IDENTITY_PLATFORM,
             'clientsecret' => 'secret',
+            'clientid' => 'clientid1',
         ], $configoverrides);
-        return new class ($config, ['keys' => $jwks], $issuer) extends idtokenverifier {
+        $published = ['keys' => $jwks];
+        if ($appkeys) {
+            $published['appkeys'] = $appkeys;
+        }
+        return new class ($config, $published, $issuer) extends idtokenverifier {
             /** @var array Published keys. */
             protected $published;
             /** @var string Published issuer. */
             protected $publishedissuer;
+            /** @var int Number of requests for the application specific keys. */
+            public $appkeyfetches = 0;
+            /** @var int Number of requests for the discovery document. */
+            public $discoveryfetches = 0;
 
             /**
              * Constructor.
@@ -102,10 +117,17 @@ final class idtokenverifier_test extends \advanced_testcase {
              */
             protected function fetch_json(string $url): ?array {
                 if ($url === idtokenverifier_test::DISCOVERY) {
+                    $this->discoveryfetches++;
                     return ['issuer' => $this->publishedissuer, 'jwks_uri' => idtokenverifier_test::JWKSURI];
                 }
                 if ($url === idtokenverifier_test::JWKSURI) {
                     return $this->published;
+                }
+                if ($url === idtokenverifier_test::JWKSURI . '?appid=clientid1') {
+                    $this->appkeyfetches++;
+                }
+                if ($url === idtokenverifier_test::JWKSURI . '?appid=clientid1' && isset($this->published['appkeys'])) {
+                    return ['keys' => $this->published['appkeys']];
                 }
                 return null;
             }
@@ -175,6 +197,146 @@ final class idtokenverifier_test extends \advanced_testcase {
         // Signed with a different key.
         $this->expectException(\moodle_exception::class);
         $verifier->verify(JWT::encode($claims, $otherprivate, 'RS256', 'kid1'));
+    }
+
+    /**
+     * Test that a token signed with an application specific key is verified.
+     */
+    public function test_verify_application_key(): void {
+        $this->resetAfterTest(true);
+        [, $defaultjwk] = $this->generate_key('default1');
+        [$private, $appjwk] = $this->generate_key('app1');
+        [$otherprivate] = $this->generate_key('app1');
+        $claims = ['sub' => 's', 'tid' => 'tid1', 'iss' => 'https://login.example.com/tid1/v2.0', 'exp' => time() + 3600];
+        $verifier = $this->get_verifier([$defaultjwk], 'https://login.example.com/{tenantid}/v2.0', [], [$appjwk]);
+        $verifier->verify(JWT::encode($claims, $private, 'RS256', 'app1'));
+        // Served from the cache the second time.
+        $verifier->verify(JWT::encode($claims, $private, 'RS256', 'app1'));
+
+        // A forged token with the same key id is still rejected.
+        $this->expectException(\moodle_exception::class);
+        $verifier->verify(JWT::encode($claims, $otherprivate, 'RS256', 'app1'));
+    }
+
+    /**
+     * Test that a cached application specific key does not force a refresh of the default keys, and numeric key ids work.
+     */
+    public function test_verify_cached_application_key_numeric_kid(): void {
+        $this->resetAfterTest(true);
+        [, $defaultjwk] = $this->generate_key('default1');
+        [$private, $appjwk] = $this->generate_key('123');
+        $claims = ['sub' => 's', 'tid' => 'tid1', 'iss' => 'https://login.example.com/tid1/v2.0', 'exp' => time() + 3600];
+        $verifier = $this->get_verifier([$defaultjwk], 'https://login.example.com/{tenantid}/v2.0', [], [$appjwk]);
+        $token = JWT::encode($claims, $private, 'RS256', '123');
+        $verifier->verify($token);
+        $this->assertSame(1, $verifier->discoveryfetches);
+
+        // Make the cached default keys older than the refresh interval.
+        $cache = \cache::make_from_params(\cache_store::MODE_APPLICATION, 'auth_oidc', 'jwks');
+        $cachekey = sha1(self::DISCOVERY);
+        $metadata = $cache->get($cachekey);
+        $metadata['fetched'] -= idtokenverifier::REFRESH_INTERVAL + 1;
+        $cache->set($cachekey, $metadata);
+
+        $verifier->verify($token);
+        $this->assertSame(1, $verifier->discoveryfetches);
+        $this->assertSame(1, $verifier->appkeyfetches);
+    }
+
+    /**
+     * Test that an application specific key that names another tenant cannot vouch for a token of this tenant.
+     */
+    public function test_verify_application_key_tenant(): void {
+        $this->resetAfterTest(true);
+        [, $defaultjwk] = $this->generate_key('default1');
+        [$private, $appjwk] = $this->generate_key('app1');
+        $guid1 = '11111111-1111-1111-1111-111111111111';
+        $guid2 = '22222222-2222-2222-2222-222222222222';
+        $claims = [
+            'sub' => 's',
+            'tid' => $guid1,
+            'iss' => 'https://login.example.com/' . $guid1 . '/v2.0',
+            'exp' => time() + 3600,
+        ];
+        $token = JWT::encode($claims, $private, 'RS256', 'app1');
+        $issuer = 'https://login.example.com/{tenantid}/v2.0';
+
+        // The key issuer is a template, or names the tenant of the token (in the version 1.0 or 2.0 form).
+        $keyissuers = ['https://login.example.com/{tenantid}/v2.0', 'https://sts.windows.net/' . strtoupper($guid1) . '/'];
+        foreach ($keyissuers as $keyissuer) {
+            $this->get_verifier([$defaultjwk], $issuer, [], [$appjwk + ['issuer' => $keyissuer]])->verify($token);
+            \cache::make_from_params(\cache_store::MODE_APPLICATION, 'auth_oidc', 'jwks')->purge();
+        }
+
+        // The key issuer names another tenant.
+        $verifier = $this->get_verifier(
+            [$defaultjwk],
+            $issuer,
+            [],
+            [$appjwk + ['issuer' => 'https://login.example.com/' . $guid2 . '/v2.0']]
+        );
+        $this->expectException(\moodle_exception::class);
+        $verifier->verify($token);
+    }
+
+    /**
+     * Test that an application specific key of one tenant cannot vouch for a token with the issuer of another tenant.
+     */
+    public function test_verify_application_key_fixed_issuer_tenant(): void {
+        $this->resetAfterTest(true);
+        [, $defaultjwk] = $this->generate_key('default1');
+        [$private, $appjwk] = $this->generate_key('app1');
+        $guid1 = '11111111-1111-1111-1111-111111111111';
+        $guid2 = '22222222-2222-2222-2222-222222222222';
+        // The discovery document of tenant 1 has a fixed issuer, and the key belongs to tenant 2.
+        $claims = [
+            'sub' => 's',
+            'tid' => $guid2,
+            'iss' => 'https://login.example.com/' . $guid1 . '/v2.0',
+            'exp' => time() + 3600,
+        ];
+        $verifier = $this->get_verifier(
+            [$defaultjwk],
+            'https://login.example.com/' . $guid1 . '/v2.0',
+            [],
+            [$appjwk + ['issuer' => 'https://login.example.com/' . $guid2 . '/v2.0']]
+        );
+        $this->expectException(\moodle_exception::class);
+        $verifier->verify(JWT::encode($claims, $private, 'RS256', 'app1'));
+    }
+
+    /**
+     * Test that failed fetches of the application specific keys are throttled.
+     */
+    public function test_verify_application_key_failed_fetch_throttled(): void {
+        $this->resetAfterTest(true);
+        [, $jwk] = $this->generate_key('default1');
+        [$private] = $this->generate_key('unknown1');
+        $claims = ['sub' => 's', 'tid' => 'tid1', 'iss' => 'https://login.example.com/tid1/v2.0', 'exp' => time() + 3600];
+        $verifier = $this->get_verifier([$jwk], 'https://login.example.com/{tenantid}/v2.0');
+        $token = JWT::encode($claims, $private, 'RS256', 'unknown1');
+        for ($i = 0; $i < 3; $i++) {
+            try {
+                $verifier->verify($token);
+                $this->fail('Token should have been rejected.');
+            } catch (\moodle_exception $e) {
+                $this->assertSame('errorauthinvalididtoken', $e->errorcode);
+            }
+        }
+        $this->assertSame(1, $verifier->appkeyfetches);
+    }
+
+    /**
+     * Test that an unknown key id is rejected when there are no application specific keys.
+     */
+    public function test_verify_unknown_key(): void {
+        $this->resetAfterTest(true);
+        [, $jwk] = $this->generate_key('default1');
+        [$private] = $this->generate_key('unknown1');
+        $claims = ['sub' => 's', 'tid' => 'tid1', 'iss' => 'https://login.example.com/tid1/v2.0', 'exp' => time() + 3600];
+        $verifier = $this->get_verifier([$jwk], 'https://login.example.com/{tenantid}/v2.0');
+        $this->expectException(\moodle_exception::class);
+        $verifier->verify(JWT::encode($claims, $private, 'RS256', 'unknown1'));
     }
 
     /**
