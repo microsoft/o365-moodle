@@ -28,6 +28,7 @@ use core_privacy\local\metadata\collection;
 use file_storage;
 use local_onenote\api\base;
 use mod_assign\privacy\assign_plugin_request_data;
+use PHPUnit\Framework\Attributes\CoversClass;
 use stdClass;
 
 defined('MOODLE_INTERNAL') || die();
@@ -41,13 +42,11 @@ require_once($CFG->dirroot . '/mod/assign/tests/privacy/provider_test.php');
  *
  * @copyright  Microsoft, Inc.
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers \assignsubmission_onenote\privacy\provider
  */
+#[CoversClass(provider::class)]
 final class provider_test extends \mod_assign\tests\provider_testcase {
     /**
      * Quick test to make sure that get_metadata returns something.
-     *
-     * @covers \assignsubmission_onenote\privacy\provider::get_metadata
      */
     public function test_get_metadata(): void {
         $collection = new collection('assignsubmission_onenote');
@@ -57,8 +56,6 @@ final class provider_test extends \mod_assign\tests\provider_testcase {
 
     /**
      * Test that comments are exported for a user.
-     *
-     * @covers \assignsubmission_onenote\privacy\provider::export_submission_user_data
      */
     public function test_export_submission_user_data(): void {
         $this->resetAfterTest();
@@ -95,8 +92,6 @@ final class provider_test extends \mod_assign\tests\provider_testcase {
 
     /**
      * Test that all comments are deleted for this context.
-     *
-     * @covers \assignsubmission_onenote\privacy\provider::delete_submission_for_context
      */
     public function test_delete_submission_for_context(): void {
         $this->resetAfterTest();
@@ -145,7 +140,6 @@ final class provider_test extends \mod_assign\tests\provider_testcase {
 
     /**
      * Test that the comments for a user are deleted.
-     * @covers \assignsubmission_onenote\privacy\provider::delete_submission_for_userid
      */
     public function test_delete_submission_for_userid(): void {
         $this->resetAfterTest();
@@ -196,7 +190,6 @@ final class provider_test extends \mod_assign\tests\provider_testcase {
 
     /**
      * Test deletion of all submissions for a context works.
-     * @covers \assignsubmission_onenote\privacy\provider::delete_submissions
      */
     public function test_delete_submissions(): void {
         global $DB;
