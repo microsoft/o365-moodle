@@ -519,9 +519,6 @@ final class authcode_test extends advanced_testcase {
 
     /**
      * The callback of a step-up authentication renews the tokens of the user who requested it.
-     *
-     * @covers ::handleauthresponse
-     * @covers ::handlestepupresponse
      */
     public function test_handleauthresponse_completes_stepup(): void {
         global $DB, $USER;
@@ -539,9 +536,6 @@ final class authcode_test extends advanced_testcase {
 
     /**
      * The callback of a step-up authentication does not renew the tokens when a different Microsoft account authenticated.
-     *
-     * @covers ::handleauthresponse
-     * @covers ::handlestepupresponse
      */
     public function test_handleauthresponse_rejects_stepup_with_different_account(): void {
         global $DB;
