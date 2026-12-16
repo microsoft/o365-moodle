@@ -34,6 +34,7 @@ require_once($CFG->dirroot . '/webservice/tests/helpers.php');
 use externallib_advanced_testcase;
 use context_course;
 use context_system;
+use PHPUnit\Framework\Attributes\CoversClass;
 use tiny_teamsmeeting\external\get_meeting_details;
 use tiny_teamsmeeting\token;
 
@@ -44,8 +45,8 @@ use tiny_teamsmeeting\token;
  * @copyright   2023 Enovation Solutions
  * @author      Oliwer Banach <oliwer.banach@enovation.ie>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers \tiny_teamsmeeting\external\get_meeting_details
  */
+#[CoversClass(get_meeting_details::class)]
 final class webservice_test extends externallib_advanced_testcase {
     /**
      * Set up test data.
