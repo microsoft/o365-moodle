@@ -584,4 +584,51 @@ final class base_test extends advanced_testcase {
         $this->assertSame('Doe', $userinfo['lastname']);
         $this->assertSame('john.doe@contoso.com', $userinfo['email']);
     }
+
+    /**
+     * A date received in a custom claim and mapped to a datetime custom profile field must be converted to a
+     * timestamp by the token based field mapping, instead of being saved as the raw string.
+     *
+     * @return void
+     * @covers ::apply_configured_fieldmap_from_token
+     */
+    public function test_get_userinfo_converts_date_claim_for_datetime_profile_field(): void {
+        global $CFG, $DB;
+
+        $CFG->forcetimezone = 'Europe/Dublin';
+
+        $categoryid = $DB->insert_record('user_info_category', (object)['name' => 'OIDC test', 'sortorder' => 1]);
+        $DB->insert_record('user_info_field', (object)[
+            'shortname' => 'oidchiredate',
+            'name' => 'Hire date',
+            'datatype' => 'datetime',
+            'description' => '',
+            'descriptionformat' => FORMAT_HTML,
+            'categoryid' => $categoryid,
+            'sortorder' => 1,
+            'required' => 0,
+            'locked' => 0,
+            'visible' => 2,
+            'forceunique' => 0,
+            'signup' => 0,
+            'defaultdata' => '',
+            'defaultdataformat' => 0,
+            'param1' => 2000,
+            'param2' => 2100,
+            'param3' => 0,
+        ]);
+
+        set_config('customclaims', 'hiredate', 'auth_oidc');
+        set_config('field_map_profile_field_oidchiredate', 'hiredate', 'auth_oidc');
+
+        $userinfo = $this->get_userinfo_for_token('jdoe', [
+            'oid' => 'oid-jdoe',
+            'preferred_username' => 'jdoe@contoso.onmicrosoft.com',
+            'email' => 'john.doe@contoso.com',
+            'hiredate' => '2026/12/14',
+        ]);
+
+        $expected = (new \DateTime('2026-12-14 00:00:00', new \DateTimeZone('Europe/Dublin')))->getTimestamp();
+        $this->assertSame($expected, $userinfo['profile_field_oidchiredate']);
+    }
 }
