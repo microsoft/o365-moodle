@@ -25,6 +25,8 @@
 
 namespace tiny_teamsmeeting;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+
 /**
  * Unit tests for the callback token helper.
  *
@@ -32,8 +34,8 @@ namespace tiny_teamsmeeting;
  * @copyright   2026 Enovation Solutions
  * @author      Lai Wei <lai.wei@enovation.ie>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers      \tiny_teamsmeeting\token
  */
+#[CoversClass(token::class)]
 final class token_test extends \advanced_testcase {
     /**
      * Set up test data.
