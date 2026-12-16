@@ -140,7 +140,7 @@ class idtokenverifier {
         $cachekey = sha1($discoveryurl);
         $cached = $cache->get($cachekey);
         $now = time();
-        if (is_array($cached)) {
+        if (is_array($cached) && isset($cached['jwks_uri'])) {
             $age = $now - $cached['fetched'];
             if ($forcerefresh ? $age < self::REFRESH_INTERVAL : $age < self::CACHE_TTL) {
                 return $cached;
@@ -155,9 +155,96 @@ class idtokenverifier {
         if (empty($jwks['keys']) || !is_array($jwks['keys'])) {
             return is_array($cached) ? $cached : null;
         }
-        $metadata = ['issuer' => $discovery['issuer'], 'keys' => $jwks, 'fetched' => $now];
+        $metadata = [
+            'issuer' => $discovery['issuer'],
+            'jwks_uri' => $discovery['jwks_uri'],
+            'keys' => $jwks,
+            'fetched' => $now,
+        ];
         $cache->set($cachekey, $metadata);
         return $metadata;
+    }
+
+    /**
+     * Get the application specific signing keys.
+     *
+     * Microsoft Entra ID publishes the signing keys of an application that uses a custom signing key (for example because of a
+     * claims mapping policy) only at the key URL with the application id added, not in the default key set.
+     *
+     * @param string $jwksuri The key URL from the discovery document.
+     * @param string $kid The key id that was not found in the default key set.
+     * @param bool $cacheonly Only return cached keys that contain the key id and are still fresh, without any request.
+     * @return array|null The key set, or null if there is none.
+     */
+    protected function get_application_keys(string $jwksuri, string $kid, bool $cacheonly = false): ?array {
+        $clientid = (string) ($this->config->clientid ?? '');
+        if ($clientid === '' || !$this->is_verification_mandatory()) {
+            return null;
+        }
+        $url = $jwksuri . (strpos($jwksuri, '?') === false ? '?' : '&') . 'appid=' . rawurlencode($clientid);
+        $cache = \cache::make_from_params(\cache_store::MODE_APPLICATION, 'auth_oidc', 'jwks');
+        $cachekey = sha1($url);
+        $cached = $cache->get($cachekey);
+        $now = time();
+        if (is_array($cached)) {
+            $age = $now - $cached['fetched'];
+            $haskid = false;
+            foreach ($cached['keys']['keys'] as $key) {
+                $haskid = $haskid || (($key['kid'] ?? null) === $kid);
+            }
+            if ($haskid ? $age < self::CACHE_TTL : (!$cacheonly && $age < self::REFRESH_INTERVAL)) {
+                return $cached['keys'];
+            }
+        }
+        if ($cacheonly) {
+            return null;
+        }
+        // Throttle the fetches after a failed attempt, so unknown key ids cannot trigger a request on every login.
+        $attemptkey = sha1($url . ':lastattempt');
+        $lastattempt = $cache->get($attemptkey);
+        if (is_int($lastattempt) && $now - $lastattempt < self::REFRESH_INTERVAL) {
+            return is_array($cached) ? $cached['keys'] : null;
+        }
+        $jwks = $this->fetch_json($url);
+        if (empty($jwks['keys']) || !is_array($jwks['keys'])) {
+            // Only a completed failed attempt is recorded, so logins running at the same time as a fetch still try for themselves.
+            $cache->set($attemptkey, time());
+            return is_array($cached) ? $cached['keys'] : null;
+        }
+        $cache->set($cachekey, ['keys' => $jwks, 'fetched' => $now]);
+        return $jwks;
+    }
+
+    /**
+     * Check that an application specific key is valid for the tenant of the token.
+     *
+     * The keys of the application key set can carry an issuer that names the tenant they belong to. The tenant in it, if any, must
+     * be the tenant of the token, both in its tid and in its issuer, so that a key of one tenant cannot vouch for a token of
+     * another tenant.
+     *
+     * @param array $jwks The application specific key set.
+     * @param string $kid The key id the token was signed with.
+     * @param object $payload The verified token payload.
+     * @return bool
+     */
+    protected function application_key_tenant_matches(array $jwks, string $kid, $payload): bool {
+        foreach ($jwks['keys'] as $key) {
+            if (($key['kid'] ?? null) !== $kid || empty($key['issuer']) || !is_string($key['issuer'])) {
+                continue;
+            }
+            $guid = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+            if (preg_match('/' . $guid . '/i', $key['issuer'], $matches)) {
+                if (empty($payload->tid) || !is_string($payload->tid) || strcasecmp($matches[0], $payload->tid) !== 0) {
+                    return false;
+                }
+                // The issuer of the token must name the same tenant, as it may be checked against a fixed issuer only.
+                $issuerguid = is_string($payload->iss ?? null) && preg_match('/' . $guid . '/i', $payload->iss, $issmatches);
+                if (!$issuerguid || strcasecmp($matches[0], $issmatches[0]) !== 0) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /**
@@ -220,17 +307,36 @@ class idtokenverifier {
 
             $kid = $header['kid'] ?? null;
             $keys = JWK::parseKeySet($metadata['keys'], $alg);
+            $appkeys = null;
             if ($kid !== null && !isset($keys[$kid])) {
-                // The provider may have rotated its keys.
-                $refreshed = $this->get_provider_metadata(true);
-                if ($refreshed !== null) {
-                    $metadata = $refreshed;
-                    $keys = JWK::parseKeySet($metadata['keys'], $alg);
+                // The application may use a custom signing key, published separately from the default key set.
+                // Check the cached application keys first, so a known application key does not force a refresh of the default keys.
+                if (!empty($metadata['jwks_uri'])) {
+                    $appkeys = $this->get_application_keys($metadata['jwks_uri'], (string) $kid, true);
+                }
+                if ($appkeys === null) {
+                    // The provider may have rotated its keys.
+                    $refreshed = $this->get_provider_metadata(true);
+                    if ($refreshed !== null) {
+                        $metadata = $refreshed;
+                        $keys = JWK::parseKeySet($metadata['keys'], $alg);
+                    }
+                    if (!isset($keys[$kid]) && !empty($metadata['jwks_uri'])) {
+                        $appkeys = $this->get_application_keys($metadata['jwks_uri'], (string) $kid);
+                    }
+                }
+                if ($appkeys !== null) {
+                    // Preserve the key ids, which array_merge would renumber when they are numeric.
+                    $keys = array_replace($keys, JWK::parseKeySet($appkeys, $alg));
                 }
             }
             $payload = JWT::decode($encoded, $keys);
             if (!$this->issuer_matches($metadata['issuer'], $payload)) {
                 utils::debug('Invalid issuer.', __METHOD__, $payload);
+                throw new moodle_exception('errorauthinvalididtoken', 'auth_oidc');
+            }
+            if ($appkeys !== null && !$this->application_key_tenant_matches($appkeys, (string) $kid, $payload)) {
+                utils::debug('Application key belongs to a different tenant.', __METHOD__, $payload);
                 throw new moodle_exception('errorauthinvalididtoken', 'auth_oidc');
             }
         } catch (moodle_exception $e) {
