@@ -28,6 +28,7 @@ namespace local_o365\webservices;
 defined('MOODLE_INTERNAL') || die();
 
 use core\context\course;
+use core_courseformat\formatactions;
 use local_o365\webservices\exception;
 use core_external\external_api;
 use core_external\external_function_parameters;
@@ -147,7 +148,7 @@ class update_onenoteassignment extends external_api {
 
             // Newer Moodle versions require the module name, which the plain course_modules record does not have.
             $cm = get_coursemodule_from_id('assign', $module->id, $course->id, false, MUST_EXIST);
-            moveto_module($cm, $section);
+            formatactions::cm($course)->move_end_section($cm->id, $section->id);
         }
 
         $modinfo = utils::get_assignment_return_info($module->id, $course->id);
