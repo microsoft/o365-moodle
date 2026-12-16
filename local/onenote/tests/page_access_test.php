@@ -26,16 +26,16 @@ namespace local_onenote;
 
 use core\context\module;
 use local_onenote\api\base;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use ReflectionMethod;
 use stdClass;
 
 /**
  * Tests that get_page cannot be used to reach another user's submission or feedback.
- *
- * @group local_onenote
- * @covers \local_onenote\api\base::get_page
- * @covers \local_onenote\api\base::require_page_access
  */
+#[Group('local_onenote')]
+#[CoversClass(base::class)]
 final class page_access_test extends \advanced_testcase {
     /** @var stdClass Course. */
     private $course;

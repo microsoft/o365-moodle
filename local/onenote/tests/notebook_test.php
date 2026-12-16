@@ -25,15 +25,15 @@
 namespace local_onenote;
 
 use local_onenote\api\base;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests that the notebook of a user is found by its id, so that it is not duplicated when its title changes.
- *
- * @group local_onenote
- * @covers \local_onenote\notebook
- * @covers \local_onenote\api\base::find_moodle_notebook
- * @covers \local_onenote\api\base::sync_notebook_data
  */
+#[Group('local_onenote')]
+#[CoversClass(notebook::class)]
+#[CoversClass(base::class)]
 final class notebook_test extends \advanced_testcase {
     /** @var \stdClass The user whose OneNote account is used. */
     private $user;

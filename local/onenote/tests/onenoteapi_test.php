@@ -43,6 +43,8 @@ namespace local_onenote;
 
 use core\context\course;
 use core\context\module;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 defined('MOODLE_INTERNAL') || die();
 global $CFG;
@@ -50,10 +52,10 @@ require_once($CFG->dirroot . '/mod/assign/tests/base_test.php');
 
 /**
  * Class microsoft_onenote_testcase
- *
- * @group local_onenote
- * @group office365
  */
+#[Group('local_onenote')]
+#[Group('office365')]
+#[CoversClass(\local_onenote\api\base::class)]
 final class onenoteapi_test extends \advanced_testcase {
     /** @var \onenoteapi */
     private $onenoteapi;
@@ -148,8 +150,6 @@ final class onenoteapi_test extends \advanced_testcase {
 
     /**
      * Test for checking create_temp_folder
-     *
-     * @covers \local_onenote\api\base::create_temp_folder
      */
     public function test_createtempfolder(): void {
         return; // Need to update test to not require config data.
@@ -161,8 +161,6 @@ final class onenoteapi_test extends \advanced_testcase {
 
     /**
      * Test for onenote action button
-     *
-     * @covers \local_onenote\api\base::render_action_button
      */
     public function test_renderactionbutton(): void {
         return; // Need to update test to not require config data.
@@ -185,8 +183,6 @@ final class onenoteapi_test extends \advanced_testcase {
 
     /**
      * Test for checking if the user is teacher
-     *
-     * @covers \local_onenote\api\base::is_teacher
      */
     public function test_isteacher(): void {
         return; // Need to update test to not require config data.
@@ -201,8 +197,6 @@ final class onenoteapi_test extends \advanced_testcase {
 
     /**
      * Test for getitemlist api
-     *
-     * @covers \local_onenote\api\base::get_items_list
      */
     public function test_getitemlist(): void {
         return; // Need to update test to not require config data.
@@ -237,8 +231,6 @@ final class onenoteapi_test extends \advanced_testcase {
 
     /**
      * Test for checking if assignment submission size is greater than assignment limit.
-     *
-     * @covers \local_onenote\api\base::check_size_limits
      */
     public function test_sizelimits(): void {
         return; // Need to update test to not require config data.
@@ -287,8 +279,6 @@ final class onenoteapi_test extends \advanced_testcase {
 
     /**
      * Test for checking html processing.
-     *
-     * @covers \local_onenote\api\base::download_page
      */
     public function test_downloadpagehtml(): void {
         return; // Need to update test to not require config data.
@@ -358,8 +348,6 @@ final class onenoteapi_test extends \advanced_testcase {
 
     /**
      * Test for getpage method.
-     *
-     * @covers \local_onenote\api\base::get_page
      */
     public function test_getpage(): void {
         return; // Need to update test to not require config data.
@@ -417,8 +405,6 @@ final class onenoteapi_test extends \advanced_testcase {
 
     /**
      * Test for download page method.
-     *
-     * @covers \local_onenote\api\base::download_page
      */
     public function test_downloadpage(): void {
         return; // Need to update test to not require config data.
