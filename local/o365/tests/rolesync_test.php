@@ -30,12 +30,12 @@ use context_system;
 use local_o365\adminsetting\rolesyncmapping;
 use local_o365\feature\rolesync\main;
 use local_o365\rest\unified;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the system role sync feature.
- *
- * @covers \local_o365\feature\rolesync\main
  */
+#[CoversClass(main::class)]
 final class rolesync_test extends advanced_testcase {
     /** @var string Group object ID used in the tests. */
     private const GROUP1 = '11111111-1111-4111-8111-111111111111';

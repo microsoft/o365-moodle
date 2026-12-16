@@ -20,6 +20,8 @@ use advanced_testcase;
 use local_o365\oauth2\clientdata;
 use local_o365\rest\unified;
 use local_o365\tests\mockhttpclient;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use ReflectionMethod;
 use stdClass;
 
@@ -29,10 +31,10 @@ use stdClass;
  * @package   local_o365
  * @copyright Enovation Solutions Ltd. {@link https://enovation.ie}
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @coversDefaultClass \local_o365\feature\calsync\main
- * @group local_o365
- * @group office365
  */
+#[Group('local_o365')]
+#[Group('office365')]
+#[CoversClass(main::class)]
 final class main_test extends advanced_testcase {
     /**
      * Create the calendar sync helper, with no real API access.
@@ -129,7 +131,6 @@ final class main_test extends advanced_testcase {
      * Course events are only synced individually if the site is set to, and shared otherwise.
      *
      * @return void
-     * @covers ::use_individual_course_events
      */
     public function test_use_individual_course_events(): void {
         $this->resetAfterTest();
@@ -148,7 +149,6 @@ final class main_test extends advanced_testcase {
      * Course events are synced individually if the site is set to, or if the creator can't create the shared event.
      *
      * @return void
-     * @covers ::sync_course_event_individually
      */
     public function test_sync_course_event_individually(): void {
         $this->resetAfterTest();
@@ -173,7 +173,6 @@ final class main_test extends advanced_testcase {
      * An event with a creator is created as that creator.
      *
      * @return void
-     * @covers ::get_event_owner_userid
      */
     public function test_get_event_owner_userid_uses_event_user(): void {
         $this->resetAfterTest();
@@ -188,7 +187,6 @@ final class main_test extends advanced_testcase {
      * An event with no user (as mod_assign leaves them) is created as a course teacher with a Microsoft account.
      *
      * @return void
-     * @covers ::get_event_owner_userid
      */
     public function test_get_event_owner_userid_falls_back_to_linked_teacher(): void {
         $this->resetAfterTest();
@@ -218,7 +216,6 @@ final class main_test extends advanced_testcase {
      * Site events and events with no course have no teacher to fall back to.
      *
      * @return void
-     * @covers ::get_event_owner_userid
      */
     public function test_get_event_owner_userid_without_course(): void {
         $this->resetAfterTest();
@@ -234,7 +231,6 @@ final class main_test extends advanced_testcase {
      * else is the shared event.
      *
      * @return void
-     * @covers ::get_event_owner_userid
      */
     public function test_get_event_owner_userid_prefers_existing_shared_event(): void {
         $this->resetAfterTest();
@@ -266,7 +262,6 @@ final class main_test extends advanced_testcase {
      * Only a non-primary subscription means a mapping is an individual event.
      *
      * @return void
-     * @covers ::get_event_owner_userid
      */
     public function test_get_event_owner_userid_finds_owner_with_primary_subscription(): void {
         $this->resetAfterTest();
@@ -285,7 +280,6 @@ final class main_test extends advanced_testcase {
      * The shared event's mapping is told apart from individually synced ones.
      *
      * @return void
-     * @covers ::is_shared_event_mapping
      */
     public function test_is_shared_event_mapping(): void {
         $this->resetAfterTest();
@@ -319,7 +313,6 @@ final class main_test extends advanced_testcase {
      * Site and personal events never have a shared event.
      *
      * @return void
-     * @covers ::is_shared_event_mapping
      */
     public function test_is_shared_event_mapping_for_non_course_events(): void {
         $this->resetAfterTest();

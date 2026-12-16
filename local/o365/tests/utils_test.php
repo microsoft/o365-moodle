@@ -21,6 +21,8 @@ use core\component;
 use dml_exception;
 use local_o365\tests\mockhttpclient;
 use moodle_exception;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Unit tests for the class utils
@@ -29,17 +31,16 @@ use moodle_exception;
  * @copyright 2025 eDaktik GmbH {@link https://www.edaktik.at/}
  * @author    Christian Abila <christian.abila@edaktik.at>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @coversDefaultClass \local_o365\utils
- * @group local_o365
- * @group office365
  */
+#[Group('local_o365')]
+#[Group('office365')]
+#[CoversClass(utils::class)]
 final class utils_test extends advanced_testcase {
     /**
      * The correct Microsoft OID is returned
      *
      * @return void
      * @throws dml_exception
-     * @covers ::get_microsoft_account_oid_by_user_id
      */
     public function test_correct_ms_account_returned(): void {
         $this->resetAfterTest();
@@ -66,7 +67,6 @@ final class utils_test extends advanced_testcase {
      *
      * @return void
      * @throws dml_exception
-     * @covers ::get_connected_users
      */
     public function test_get_connected_users(): void {
         $this->resetAfterTest();
@@ -128,7 +128,6 @@ final class utils_test extends advanced_testcase {
      * Configured app only access is indicated correctly.
      *
      * @return void
-     * @covers ::is_configured_apponlyaccess
      */
     public function test_is_configured_apponlyaccess(): void {
         $this->resetAfterTest();
@@ -149,7 +148,6 @@ final class utils_test extends advanced_testcase {
      * Note: is_configured_apponlyaccess() returns true if EITHER config is set (uses OR logic, not AND).
      *
      * @return void
-     * @covers ::is_active_apponlyaccess
      */
     public function test_is_active_apponlyaccess(): void {
         $this->resetAfterTest();
@@ -181,7 +179,6 @@ final class utils_test extends advanced_testcase {
      * When an application token can't be obtained, the exception carries the reason returned by the token endpoint.
      *
      * @return void
-     * @covers ::get_application_token
      */
     public function test_get_application_token_failure_includes_reason(): void {
         $this->resetAfterTest();

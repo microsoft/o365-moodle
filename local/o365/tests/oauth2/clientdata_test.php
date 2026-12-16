@@ -18,6 +18,8 @@ namespace local_o365\oauth2;
 
 use advanced_testcase;
 use local_o365\tests\mockhttpclient;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -30,16 +32,16 @@ require_once($CFG->dirroot . '/auth/oidc/lib.php');
  * @package   local_o365
  * @copyright 2026 Enovation
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @group local_o365
- * @group office365
  */
+#[Group('local_o365')]
+#[Group('office365')]
+#[CoversClass(clientdata::class)]
+#[CoversClass(apptoken::class)]
 final class clientdata_test extends advanced_testcase {
     /**
      * The app token endpoint uses the global sign-in service by default, and the Chinese one if the Chinese cloud is used.
      *
      * @return void
-     * @covers \local_o365\oauth2\clientdata::get_apptokenendpoint_from_tenant
-     * @covers \local_o365\oauth2\clientdata::get_login_baseurl
      */
     public function test_get_apptokenendpoint_from_tenant(): void {
         $this->resetAfterTest();
@@ -73,7 +75,6 @@ final class clientdata_test extends advanced_testcase {
      * No app token endpoint is returned for other identity providers.
      *
      * @return void
-     * @covers \local_o365\oauth2\clientdata::get_apptokenendpoint_from_tenant
      */
     public function test_get_apptokenendpoint_from_tenant_other_idp(): void {
         $this->resetAfterTest();
@@ -87,7 +88,6 @@ final class clientdata_test extends advanced_testcase {
      * The app token request is sent to the sign-in service, and asks for the Graph resource, of the cloud in use.
      *
      * @return void
-     * @covers \local_o365\oauth2\apptoken::get_app_token
      */
     public function test_get_app_token_request_uses_cloud_endpoints(): void {
         $this->resetAfterTest();

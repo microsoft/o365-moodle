@@ -27,12 +27,15 @@ namespace local_o365\feature\sds;
 
 use advanced_testcase;
 use local_o365\feature\sds\task\sync;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests \local_o365\feature\sds\task\sync.
- *
- * @group local_o365
  */
+#[Group('local_o365')]
+#[CoversClass(sync::class)]
 final class sync_test extends advanced_testcase {
     /**
      * Perform setup before every test. This tells Moodle's phpunit to reset the database after every test.
@@ -87,13 +90,12 @@ final class sync_test extends advanced_testcase {
     /**
      * Test get_class_course_names() with different settings and class data.
      *
-     * @dataProvider get_class_course_names_provider
-     * @covers \local_o365\feature\sds\task\sync::get_class_course_names
      * @param string|null $shortnamefield
      * @param string|null $fullnamefield
      * @param array $overrides
      * @param array $expected
      */
+    #[DataProvider('get_class_course_names_provider')]
     public function test_get_class_course_names(
         ?string $shortnamefield,
         ?string $fullnamefield,
@@ -114,8 +116,6 @@ final class sync_test extends advanced_testcase {
 
     /**
      * Test get_class_course_names() falls back to the mail nickname when the short name is used by another class's course.
-     *
-     * @covers \local_o365\feature\sds\task\sync::get_class_course_names
      */
     public function test_get_class_course_names_short_name_conflict(): void {
         global $DB;
@@ -141,8 +141,6 @@ final class sync_test extends advanced_testcase {
 
     /**
      * Test get_class_course_names() keeps the short name when the existing course is linked to the same class.
-     *
-     * @covers \local_o365\feature\sds\task\sync::get_class_course_names
      */
     public function test_get_class_course_names_short_name_same_class(): void {
         global $DB;
@@ -168,8 +166,6 @@ final class sync_test extends advanced_testcase {
     /**
      * Test get_class_course_names() keeps the short name when the existing course is not linked to any SDS class,
      * so that the existing course can be re-linked.
-     *
-     * @covers \local_o365\feature\sds\task\sync::get_class_course_names
      */
     public function test_get_class_course_names_short_name_unlinked_course(): void {
         set_config('sdscourseshortnamefield', 'classCode', 'local_o365');

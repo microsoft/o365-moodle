@@ -24,6 +24,12 @@ use local_o365\feature\calsync\observers as calsync_observers;
 use local_o365\feature\coursesync\observers as coursesync_observers;
 use local_o365\task\groupchannelsyncgroup;
 use moodle_exception;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversFunction;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use ReflectionClass;
 
 defined('MOODLE_INTERNAL') || die();
@@ -39,9 +45,14 @@ require_once($CFG->dirroot . '/local/o365/lib.php');
  * @author    Lai Wei <lai.wei@enovation.ie>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @copyright (C) 2026 onwards Microsoft, Inc. (http://microsoft.com/)
- * @group local_o365
- * @group office365
  */
+#[Group('local_o365')]
+#[Group('office365')]
+#[CoversClass(utils::class)]
+#[CoversClass(observers::class)]
+#[CoversClass(\local_o365\feature\calsync\observers::class)]
+#[CoversClass(\local_o365\feature\coursesync\observers::class)]
+#[CoversFunction('local_o365_after_require_login')]
 final class external_id_disabled_test extends advanced_testcase {
     /**
      * Set the IdP type of the OpenID Connect authentication plugin.
@@ -71,12 +82,11 @@ final class external_id_disabled_test extends advanced_testcase {
     /**
      * Only the Microsoft Entra External ID IdP type disables the features.
      *
-     * @dataProvider idp_type_provider
      * @param int $idptype
      * @param bool $expected
      * @return void
-     * @covers \local_o365\utils::is_disabled_for_idp_type
      */
+    #[DataProvider('idp_type_provider')]
     public function test_is_disabled_for_idp_type(int $idptype, bool $expected): void {
         $this->resetAfterTest();
 
@@ -88,12 +98,11 @@ final class external_id_disabled_test extends advanced_testcase {
     /**
      * Requiring the features to be enabled throws an exception for Microsoft Entra External ID only.
      *
-     * @dataProvider idp_type_provider
      * @param int $idptype
      * @param bool $disabled
      * @return void
-     * @covers \local_o365\utils::require_features_enabled
      */
+    #[DataProvider('idp_type_provider')]
     public function test_require_features_enabled(int $idptype, bool $disabled): void {
         $this->resetAfterTest();
 
@@ -112,12 +121,11 @@ final class external_id_disabled_test extends advanced_testcase {
     /**
      * Tasks are skipped, with an explanation in their output, for Microsoft Entra External ID only.
      *
-     * @dataProvider idp_type_provider
      * @param int $idptype
      * @param bool $disabled
      * @return void
-     * @covers \local_o365\utils::skip_task_for_idp_type
      */
+    #[DataProvider('idp_type_provider')]
     public function test_skip_task_for_idp_type(int $idptype, bool $disabled): void {
         $this->resetAfterTest();
 
@@ -159,12 +167,12 @@ final class external_id_disabled_test extends advanced_testcase {
      * Every task of the plugin starts with the check that skips it for Microsoft Entra External ID, so a task that is added
      * without the check fails this test.
      *
-     * @dataProvider task_class_provider
      * @param string $classname
      * @param string $file
      * @return void
-     * @coversNothing
      */
+    #[DataProvider('task_class_provider')]
+    #[CoversNothing]
     public function test_tasks_start_with_idp_type_check(string $classname, string $file): void {
         $source = file_get_contents($file);
 
@@ -180,12 +188,12 @@ final class external_id_disabled_test extends advanced_testcase {
     /**
      * Tasks do nothing, and explain why in their output, when the IdP type is Microsoft Entra External ID.
      *
-     * @dataProvider task_class_provider
      * @param string $classname
      * @param string $file
      * @return void
-     * @coversNothing
      */
+    #[DataProvider('task_class_provider')]
+    #[CoversNothing]
     public function test_tasks_are_skipped(string $classname, string $file): void {
         $this->resetAfterTest();
 
@@ -210,7 +218,6 @@ final class external_id_disabled_test extends advanced_testcase {
      * The observer of a user being created does nothing for Microsoft Entra External ID.
      *
      * @return void
-     * @covers \local_o365\observers::handle_user_created
      */
     public function test_observer_user_created(): void {
         $this->resetAfterTest();
@@ -230,7 +237,6 @@ final class external_id_disabled_test extends advanced_testcase {
      * The observer of a user logging in with OpenID Connect does nothing for Microsoft Entra External ID.
      *
      * @return void
-     * @covers \local_o365\observers::handle_oidc_user_loggedin
      */
     public function test_observer_oidc_user_loggedin(): void {
         $this->resetAfterTest();
@@ -253,7 +259,6 @@ final class external_id_disabled_test extends advanced_testcase {
      * The calendar sync observer of a user being deleted leaves the calendar data alone for Microsoft Entra External ID.
      *
      * @return void
-     * @covers \local_o365\feature\calsync\observers::handle_user_deleted
      */
     public function test_calsync_observer_user_deleted(): void {
         global $DB;
@@ -296,7 +301,6 @@ final class external_id_disabled_test extends advanced_testcase {
      * The course sync observer of a group member being added does not queue a channel sync for Microsoft Entra External ID.
      *
      * @return void
-     * @covers \local_o365\feature\coursesync\observers::handle_group_member_added
      */
     public function test_coursesync_observer_group_member_added(): void {
         $this->resetAfterTest();
@@ -377,13 +381,13 @@ final class external_id_disabled_test extends advanced_testcase {
     /**
      * The web service methods of the plugin refuse to run for Microsoft Entra External ID.
      *
-     * @dataProvider web_service_provider
      * @param string $classname
      * @param string $method
      * @param array $arguments
      * @return void
-     * @coversNothing
      */
+    #[DataProvider('web_service_provider')]
+    #[CoversNothing]
     public function test_web_services_are_disabled(string $classname, string $method, array $arguments): void {
         $this->assert_web_service_is_disabled($classname, $method, $arguments);
     }
@@ -391,14 +395,14 @@ final class external_id_disabled_test extends advanced_testcase {
     /**
      * The web service methods that load lib/externallib.php refuse to run for Microsoft Entra External ID.
      *
-     * @dataProvider isolated_web_service_provider
-     * @runInSeparateProcess
      * @param string $classname
      * @param string $method
      * @param array $arguments
      * @return void
-     * @coversNothing
      */
+    #[DataProvider('isolated_web_service_provider')]
+    #[RunInSeparateProcess]
+    #[CoversNothing]
     public function test_web_services_with_deprecated_include_are_disabled(
         string $classname,
         string $method,
@@ -411,7 +415,6 @@ final class external_id_disabled_test extends advanced_testcase {
      * The plugin is not configured for Microsoft Entra External ID, even when the authentication plugin is set up.
      *
      * @return void
-     * @covers \local_o365\utils::is_configured
      */
     public function test_is_not_configured_for_external_id(): void {
         $this->resetAfterTest();
@@ -435,7 +438,6 @@ final class external_id_disabled_test extends advanced_testcase {
      * the theme is not applied any more.
      *
      * @return void
-     * @covers ::local_o365_after_require_login
      */
     public function test_after_require_login_clears_teams_theme_set_by_plugin_for_external_id(): void {
         global $SESSION;
@@ -455,7 +457,6 @@ final class external_id_disabled_test extends advanced_testcase {
      * An unrelated theme override, which the plugin did not set, is left alone for Microsoft Entra External ID.
      *
      * @return void
-     * @covers ::local_o365_after_require_login
      */
     public function test_after_require_login_keeps_unrelated_theme_override_for_external_id(): void {
         global $SESSION;

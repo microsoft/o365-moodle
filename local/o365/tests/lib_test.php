@@ -26,13 +26,26 @@
 namespace local_o365;
 
 use advanced_testcase;
+use PHPUnit\Framework\Attributes\CoversFunction;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests functions in lib.php.
- *
- * @group local_o365
- * @group office365
  */
+#[Group('local_o365')]
+#[Group('office365')]
+#[CoversFunction('local_o365_after_require_login')]
+#[CoversFunction('local_o365_clear_teams_theme')]
+#[CoversFunction('local_o365_apply_teams_theme')]
+#[CoversFunction('local_o365_get_teams_frame_cookie_name')]
+#[CoversFunction('local_o365_get_teams_frame_cookie')]
+#[CoversFunction('local_o365_in_teams_frame')]
+#[CoversFunction('local_o365_get_teams_frame_cookie_store_options')]
+#[CoversFunction('local_o365_get_teams_frame_marker_js')]
+#[CoversFunction('local_o365_get_teams_frame_cookie_expiry_headers')]
+#[CoversFunction('local_o365_get_teams_frame_probe_cookie_name')]
+#[CoversFunction('local_o365_discard_leaked_teams_frame_cookie')]
 final class lib_test extends advanced_testcase {
     /**
      * The Sec-Fetch-* request headers touched by these tests.
@@ -275,13 +288,12 @@ final class lib_test extends advanced_testcase {
      * Test that local_o365_after_require_login() only applies the Teams theme to iframe navigations made from
      * inside the Teams tab, i.e. carrying the Teams frame cookie, whatever their Sec-Fetch-Site.
      *
-     * @dataProvider after_require_login_provider
-     * @covers ::local_o365_after_require_login
      * @param array $headers The Sec-Fetch-* server variables of the request.
      * @param bool $teamsframe Whether the request carries the Teams frame cookie.
      * @param array $initial The initial $SESSION properties.
      * @param array $expected The expected $SESSION properties after the callback ran.
      */
+    #[DataProvider('after_require_login_provider')]
     public function test_after_require_login_theme_override(
         array $headers,
         bool $teamsframe,
@@ -305,8 +317,6 @@ final class lib_test extends advanced_testcase {
      * The Teams tab and the browser tab share one Moodle session, but only the Teams tab sends the Partitioned
      * Teams frame cookie, so it is the only one whose same-origin iframe navigations restore the override. Iframes
      * embedded in the browser tab are never themed as Teams.
-     *
-     * @covers ::local_o365_after_require_login
      */
     public function test_after_require_login_restores_teams_theme_after_browser_navigation(): void {
         global $SESSION;
@@ -350,8 +360,6 @@ final class lib_test extends advanced_testcase {
      * given a frame-scoped Teams marker (its cookie would share the partition of direct browser tabs), so it is
      * treated like any other non-Teams iframe from its first request on, instead of being themed and then losing
      * the theme at the first link.
-     *
-     * @covers ::local_o365_after_require_login
      */
     public function test_after_require_login_entry_then_link_keeps_the_same_theme_decision(): void {
         global $SESSION;
@@ -394,9 +402,6 @@ final class lib_test extends advanced_testcase {
      * The browser page was opened before the Teams tab loaded, so nothing has cleared the override the Teams tab
      * then wrote to the shared session. The modal, a same-origin iframe without the Teams frame cookie, must not
      * be themed as Teams, while an unrelated override of that page must survive.
-     *
-     * @covers ::local_o365_after_require_login
-     * @covers ::local_o365_clear_teams_theme
      */
     public function test_after_require_login_clears_teams_theme_for_modal_in_open_browser_page(): void {
         global $SESSION;
@@ -436,9 +441,6 @@ final class lib_test extends advanced_testcase {
      * host, so the Teams SDK handshake fails and the page's script does not store the Teams frame cookie. Were it
      * stored there, it would land in Moodle's own cookie partition, which the browser tab and the iframes it embeds
      * (e.g. the Turnitin modal) share, and the modal would get the Teams theme back after the override was cleared.
-     *
-     * @covers ::local_o365_apply_teams_theme
-     * @covers ::local_o365_after_require_login
      */
     public function test_direct_entry_page_access_does_not_mark_same_origin_iframes_as_teams(): void {
         global $SESSION;
@@ -470,9 +472,6 @@ final class lib_test extends advanced_testcase {
      * site is still Moodle's own, so a cookie stored for it would land in the partition shared with the page's other
      * iframes, e.g. a modal, which would get the Teams theme. Nothing on the server can tell, so the Teams SDK
      * handshake, which only succeeds under a Teams host, decides whether the page's script stores the cookie.
-     *
-     * @covers ::local_o365_apply_teams_theme
-     * @covers ::local_o365_after_require_login
      */
     public function test_iframe_coming_back_from_another_site_is_not_marked_as_teams(): void {
         global $SESSION;
@@ -513,10 +512,6 @@ final class lib_test extends advanced_testcase {
 
     /**
      * Test the Teams frame cookie name and attributes.
-     *
-     * @covers ::local_o365_get_teams_frame_cookie_name
-     * @covers ::local_o365_get_teams_frame_cookie
-     * @covers ::local_o365_in_teams_frame
      */
     public function test_teams_frame_cookie(): void {
         global $CFG;
@@ -558,11 +553,10 @@ final class lib_test extends advanced_testcase {
     /**
      * Test the options that identify the Teams frame cookie to the Cookie Store API.
      *
-     * @dataProvider teams_frame_cookie_store_options_provider
-     * @covers ::local_o365_get_teams_frame_cookie_store_options
      * @param string $sessiondomain The session cookie domain.
      * @param string|null $expecteddomain The domain the options should have, null if none.
      */
+    #[DataProvider('teams_frame_cookie_store_options_provider')]
     public function test_teams_frame_cookie_store_options(string $sessiondomain, ?string $expecteddomain): void {
         $options = local_o365_get_teams_frame_cookie_store_options(['path' => '/moodle/', 'domain' => $sessiondomain]);
 
@@ -580,8 +574,6 @@ final class lib_test extends advanced_testcase {
 
     /**
      * Test the JavaScript the Teams tab entry page runs to store the Teams frame cookie.
-     *
-     * @covers ::local_o365_get_teams_frame_marker_js
      */
     public function test_teams_frame_marker_js(): void {
         global $CFG;
@@ -654,8 +646,6 @@ final class lib_test extends advanced_testcase {
 
     /**
      * Test the headers that expire the Teams frame cookie.
-     *
-     * @covers ::local_o365_get_teams_frame_cookie_expiry_headers
      */
     public function test_teams_frame_cookie_expiry_headers(): void {
         $name = local_o365_get_teams_frame_cookie_name();
@@ -682,9 +672,6 @@ final class lib_test extends advanced_testcase {
      * Test the name of the temporary cookie used to probe whether the browser partitions cookies.
      *
      * The server only recognises the Teams frame cookie, so the probe must neither be that cookie nor be mistaken for it.
-     *
-     * @covers ::local_o365_get_teams_frame_probe_cookie_name
-     * @covers ::local_o365_in_teams_frame
      */
     public function test_teams_frame_probe_cookie_name(): void {
         global $CFG;
@@ -711,9 +698,6 @@ final class lib_test extends advanced_testcase {
      * page that is already open, which would get the Teams theme before any top-level request could give the browser
      * away. Without the cookie that modal is not themed as Teams, and neither are the pages of the Teams tab: in such a
      * browser the Teams tab does not get the Teams theme, which is the deliberate price of never theming other iframes.
-     *
-     * @covers ::local_o365_after_require_login
-     * @covers ::local_o365_in_teams_frame
      */
     public function test_modal_in_open_page_is_not_themed_when_partitioning_cannot_be_verified(): void {
         global $SESSION;
@@ -748,10 +732,6 @@ final class lib_test extends advanced_testcase {
      * ordinary cookie, which direct browser tabs and their modals send as well. Cookie presence is then no proof of a
      * Teams context. A partitioned cookie is never sent to top-level Moodle pages, so one top-level request that carries
      * it gives such a browser away, after which the cookie is no longer trusted nor set again.
-     *
-     * @covers ::local_o365_after_require_login
-     * @covers ::local_o365_discard_leaked_teams_frame_cookie
-     * @covers ::local_o365_in_teams_frame
      */
     public function test_teams_frame_cookie_is_not_trusted_once_a_top_level_request_carries_it(): void {
         global $CFG, $SESSION;
