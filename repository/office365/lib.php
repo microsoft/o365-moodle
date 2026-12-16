@@ -179,7 +179,7 @@ class repository_office365 extends repository {
                 $list[] = [
                     'title' => get_string('myfiles', 'repository_office365'),
                     'path' => '/my/',
-                    'thumbnail' => $OUTPUT->pix_url('onedrive', 'repository_office365')->out(false),
+                    'thumbnail' => $OUTPUT->image_url('onedrive', 'repository_office365')->out(false),
                     'children' => [],
                 ];
             }
@@ -188,7 +188,7 @@ class repository_office365 extends repository {
                 $list[] = [
                     'title' => get_string('groups', 'repository_office365'),
                     'path' => '/groups/',
-                    'thumbnail' => $OUTPUT->pix_url('coursegroups', 'repository_office365')->out(false),
+                    'thumbnail' => $OUTPUT->image_url('coursegroups', 'repository_office365')->out(false),
                     'children' => [],
                 ];
             }
@@ -197,7 +197,7 @@ class repository_office365 extends repository {
                 $list[] = [
                     'title' => get_string('trendingaround', 'repository_office365'),
                     'path' => '/trending/',
-                    'thumbnail' => $OUTPUT->pix_url('delve', 'repository_office365')->out(false),
+                    'thumbnail' => $OUTPUT->image_url('delve', 'repository_office365')->out(false),
                     'children' => [],
                 ];
             }
@@ -397,7 +397,7 @@ class repository_office365 extends repository {
                     $list[] = [
                         'title' => $course->shortname,
                         'path' => '/groups/' . $course->id,
-                        'thumbnail' => $OUTPUT->pix_url(file_folder_icon(90))->out(false),
+                        'thumbnail' => $OUTPUT->image_url(file_folder_icon(90))->out(false),
                         'children' => [],
                     ];
                 }
@@ -428,7 +428,7 @@ class repository_office365 extends repository {
                 $list[] = [
                     'title' => get_string('defaultgroupsfolder', 'repository_office365'),
                     'path' => $curpath . '/coursegroup/',
-                    'thumbnail' => $OUTPUT->pix_url(file_folder_icon(90))->out(false),
+                    'thumbnail' => $OUTPUT->image_url(file_folder_icon(90))->out(false),
                     'children' => [],
                 ];
 
@@ -436,7 +436,7 @@ class repository_office365 extends repository {
                     $list[] = [
                         'title' => $group->name,
                         'path' => $curpath . '/' . $group->id . '/',
-                        'thumbnail' => $OUTPUT->pix_url(file_folder_icon(90))->out(false),
+                        'thumbnail' => $OUTPUT->image_url(file_folder_icon(90))->out(false),
                         'children' => [],
                     ];
                 }
@@ -704,7 +704,7 @@ class repository_office365 extends repository {
             $list[] = [
                 'title' => get_string('upload', 'repository_office365'),
                 'path' => $uploadpathprefix . '/upload/',
-                'thumbnail' => $OUTPUT->pix_url('a/add_file')->out(false),
+                'thumbnail' => $OUTPUT->image_url('a/add_file')->out(false),
                 'children' => [],
             ];
         }
@@ -717,7 +717,7 @@ class repository_office365 extends repository {
                         $list[] = [
                             'title' => $content['name'],
                             'path' => $itempath,
-                            'thumbnail' => $OUTPUT->pix_url(file_folder_icon(90))->out(false),
+                            'thumbnail' => $OUTPUT->image_url(file_folder_icon(90))->out(false),
                             'date' => strtotime($content['createdDateTime']),
                             'datemodified' => strtotime($content['lastModifiedDateTime']),
                             'datecreated' => strtotime($content['createdDateTime']),
@@ -752,7 +752,7 @@ class repository_office365 extends repository {
                             'datecreated' => strtotime($content['createdDateTime']),
                             'size' => $content['size'],
                             'url' => $url,
-                            'thumbnail' => $OUTPUT->pix_url(file_extension_icon($content['name'], 90))->out(false),
+                            'thumbnail' => $OUTPUT->image_url(file_extension_icon($content['name'], 90))->out(false),
                             'author' => $author,
                             'source' => $this->pack_reference($source),
                         ];
@@ -762,7 +762,7 @@ class repository_office365 extends repository {
                         $list[] = [
                             'title' => $content['name'],
                             'path' => $pathprefix . '/' . $content['name'],
-                            'thumbnail' => $OUTPUT->pix_url(file_folder_icon(90))->out(false),
+                            'thumbnail' => $OUTPUT->image_url(file_folder_icon(90))->out(false),
                             'date' => strtotime($content['DateTimeCreated']),
                             'datemodified' => strtotime($content['DateTimeLastModified']),
                             'datecreated' => strtotime($content['DateTimeCreated']),
@@ -781,7 +781,7 @@ class repository_office365 extends repository {
                             'datemodified' => strtotime($content['DateTimeLastModified']),
                             'datecreated' => strtotime($content['DateTimeCreated']),
                             'url' => $url,
-                            'thumbnail' => $OUTPUT->pix_url(file_extension_icon($content['name'], 90))->out(false),
+                            'thumbnail' => $OUTPUT->image_url(file_extension_icon($content['name'], 90))->out(false),
                             'source' => $this->pack_reference($source),
                         ];
                     }
@@ -791,7 +791,7 @@ class repository_office365 extends repository {
                         $list[] = [
                             'title' => $content['name'],
                             'path' => $itempath,
-                            'thumbnail' => $OUTPUT->pix_url(file_folder_icon(90))->out(false),
+                            'thumbnail' => $OUTPUT->image_url(file_folder_icon(90))->out(false),
                             'date' => strtotime($content['dateTimeCreated']),
                             'datemodified' => strtotime($content['dateTimeLastModified']),
                             'datecreated' => strtotime($content['dateTimeCreated']),
@@ -818,7 +818,7 @@ class repository_office365 extends repository {
                             'datecreated' => strtotime($content['dateTimeCreated']),
                             'size' => $content['size'],
                             'url' => $url,
-                            'thumbnail' => $OUTPUT->pix_url(file_extension_icon($content['name'], 90))->out(false),
+                            'thumbnail' => $OUTPUT->image_url(file_extension_icon($content['name'], 90))->out(false),
                             'author' => $author,
                             'source' => $this->pack_reference($source),
                         ];

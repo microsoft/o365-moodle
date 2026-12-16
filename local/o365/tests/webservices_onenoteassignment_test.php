@@ -72,8 +72,7 @@ final class webservices_onenoteassignment_test extends advanced_testcase {
     private function run_testcases(array $testcases, callable $callback): void {
         foreach ($testcases as $description => $data) {
             if (!empty($data[self::DBSTATE])) {
-                $dataset = $this->createArrayDataSet($data[self::DBSTATE]);
-                $this->loadDataSet($dataset);
+                self::dataset_from_array($data[self::DBSTATE])->to_database();
             }
 
             $this->setAdminUser();
