@@ -915,6 +915,11 @@ class main {
                     'field_lock' => 'unlocked',
                     'update_local' => 'always',
                 ],
+                'profile_field_oidchiredate' => [
+                    'field_map' => 'employeeHireDate',
+                    'field_lock' => 'unlocked',
+                    'update_local' => 'always',
+                ],
             ];
         } else {
             $fieldmappings = auth_oidc_get_field_mappings();
@@ -1069,6 +1074,10 @@ class main {
                             }
                         }
                 }
+            }
+
+            if (isset($user->$localfield)) {
+                $user->$localfield = auth_oidc_convert_datetime_profile_field_value($localfield, $user->$localfield);
             }
 
             if (isset($user->$localfield)) {
