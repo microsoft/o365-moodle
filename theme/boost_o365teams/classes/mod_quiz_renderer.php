@@ -155,21 +155,4 @@ class theme_boost_o365teams_mod_quiz_renderer extends \mod_quiz\output\renderer 
 
         return $output;
     }
-
-    /**
-     * No Question message
-     *
-     * @param boolean $canedit
-     * @param url $editurl
-     * @return string
-     */
-    public function no_questions_message($canedit, $editurl) {
-        $output = '';
-        $output .= $this->notification(get_string('noquestions', 'quiz'));
-        if ($canedit) {
-            $output .= $this->single_button($editurl, get_string('editquiz', 'quiz'), 'get', ["primary" => true]);
-        }
-
-        return $output;
-    }
 }
