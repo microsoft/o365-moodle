@@ -241,7 +241,7 @@ final class base_test extends advanced_testcase {
         set_config('field_map_firstname', 'givenName', 'auth_oidc');
 
         $encode = static function (array $claims): string {
-            return base64_encode(json_encode(['alg' => 'none'])) . '.' .
+            return base64_encode(json_encode(['alg' => 'RS256'])) . '.' .
                 rtrim(strtr(base64_encode(json_encode($claims)), '+/', '-_'), '=') . '.sig';
         };
         $claims = [
