@@ -487,17 +487,18 @@ $string['acp_tenants_add'] = 'Nieuwe tenant toevoegen';
 $string['acp_tenants_errornotsetup'] = 'Voltooi het installatieproces van de plugin voordat je aanvullende tenants toevoegt.';
 $string['acp_tenants_hosttenant'] = 'Hosttenant: {$a}';
 $string['acp_tenants_intro'] = '<b>Hoe multitenancy werkt:</b><br />Met multitenancy kunnen meerdere Microsoft Entra-tenants toegang krijgen tot je Moodle-site. <br /><br />
+    <b>Vereisten:</b> een sitebeheerdersaccount voor Moodle, een account waarmee je de Moodle-appregistratie in Microsoft Entra kunt bewerken en, voor elke aanvullende tenant, een beheerder van die tenant die beheerderstoestemming voor de app kan verlenen.<br /><br />
     Zo stel je het in:
     <ol>
-        <li>Meld je aan bij Moodle als sitebeheerder die de OpenID Connect-authenticatieplugin niet gebruikt.</li>
-        <li>Zorg ervoor dat de instellingen <b>Autorisatie-endpoint</b> en <b>Token-endpoint</b> van de OpenID Connect-authenticatieplugin de standaardinstellingen zonder tenantspecificatie gebruiken.</li>
-        <li>Schakel de OpenID Connect-authenticatieplugin in Moodle uit. (Gebruik <a href="{$a}/admin/settings.php?section=manageauths">de beheerpagina Authenticatieplugins</a>.)</li>
-        <li>Ga naar Microsoft Entra ID en zoek de toepassing die je voor Moodle hebt geconfigureerd.</li>
-        <li>Schakel multitenancy in de Microsoft Entra ID-app in en sla de wijzigingen op.</li>
-        <li>Geef de app ten minste een van de volgende gedelegeerde Graph-machtigingen: <b>Directory.Read.All</b>, <b>Domain.Read.All</b> of <b>Domain.ReadWrite.All</b>. Beheerderstoestemming voor je organisatie is niet vereist.</li>
-        <li>Als je al bent aangemeld met je Microsoft-account van de aanvullende tenant, meld je dan volledig af en weer aan.</li>
-        <li>Klik voor elke tenant die je wilt inschakelen op "Nieuwe tenant toevoegen" en meld je aan met een beheerdersaccount van de tenant die je wilt inschakelen.</li>
-        <li>Schakel de OpenID Connect-authenticatieplugin in Moodle opnieuw in zodra je alle gewenste tenants hebt toegevoegd.</li>
+        <li><b>In Moodle:</b> Meld je aan bij Moodle als sitebeheerder die de OpenID Connect-authenticatieplugin niet gebruikt.</li>
+        <li><b>In Moodle:</b> Zorg ervoor dat de instellingen <b>Autorisatie-endpoint</b> en <b>Token-endpoint</b> van de OpenID Connect-authenticatieplugin de standaardinstellingen zonder tenantspecificatie gebruiken.</li>
+        <li><b>In Moodle:</b> Schakel de OpenID Connect-authenticatieplugin in Moodle uit. (Gebruik <a href="{$a}/admin/settings.php?section=manageauths">de beheerpagina Authenticatieplugins</a>.)</li>
+        <li><b>In het Microsoft Entra-beheercentrum:</b> Ga naar Microsoft Entra ID en zoek de toepassing die je voor Moodle hebt geconfigureerd.</li>
+        <li><b>In het Microsoft Entra-beheercentrum:</b> Schakel multitenancy in de Microsoft Entra ID-app in en sla de wijzigingen op.</li>
+        <li><b>In het Microsoft Entra-beheercentrum:</b> Voeg ten minste een van de volgende gedelegeerde Graph-machtigingen toe aan de API-machtigingen van de app: <b>Directory.Read.All</b>, <b>Domain.Read.All</b> of <b>Domain.ReadWrite.All</b>. De beheerder van elke aanvullende tenant stemt hiermee in wanneer je die tenant in de volgende stappen toevoegt.</li>
+        <li><b>In je browser:</b> Als je bent aangemeld bij Microsoft met een account van de aanvullende tenant, meld je dan volledig af bij Microsoft, zodat je je in de volgende stap kunt aanmelden met het beheerdersaccount van die tenant.</li>
+        <li><b>In Moodle:</b> Klik voor elke tenant die je wilt inschakelen op "Nieuwe tenant toevoegen" en vervolgens op "Doorgaan naar de aanmeldpagina van Microsoft 365". Je wordt doorgestuurd naar Microsoft om je aan te melden. Meld je aan met een beheerdersaccount van die tenant dat beheerderstoestemming kan verlenen en keur de machtigingen goed die de app aanvraagt.</li>
+        <li><b>In Moodle:</b> Schakel de OpenID Connect-authenticatieplugin in Moodle opnieuw in zodra je alle gewenste tenants hebt toegevoegd.</li>
         <li>Klaar! Om in de toekomst aanvullende tenants toe te voegen, klik je op de knop "Nieuwe tenant toevoegen" en meld je je aan met een beheerdersaccount van die tenant.</li>
     </ol>
     <b>Belangrijke opmerking:</b> Wanneer multitenancy in de Microsoft Entra ID-app is ingeschakeld, hebben alle Microsoft Entra-tenants toegang tot je toepassing. Door de tenants hier toe te voegen, kunnen we de toegang tot Moodle beperken tot de tenants die je configureert. <b>Als je alle tenants uit deze lijst verwijdert voordat je multitenancy in de Microsoft Entra ID-app uitschakelt, of OpenID Connect-authenticatie in Moodle inschakelt met een lege lijst, staat je Moodle-site open voor alle Microsoft Entra-tenants.</b>';

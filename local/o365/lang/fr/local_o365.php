@@ -487,17 +487,18 @@ $string['acp_tenants_add'] = 'Ajouter un nouveau locataire';
 $string['acp_tenants_errornotsetup'] = 'Veuillez terminer la configuration du plugin avant d’ajouter des locataires supplémentaires.';
 $string['acp_tenants_hosttenant'] = 'Locataire hôte : {$a}';
 $string['acp_tenants_intro'] = '<b>Fonctionnement du mode multilocataire :</b><br />Le mode multilocataire permet à plusieurs locataires Microsoft Entra d’accéder à votre site Moodle. <br /><br />
+    <b>Prérequis :</b> un compte administrateur du site Moodle, un compte pouvant modifier l’inscription de l’application Moodle dans Microsoft Entra et, pour chaque locataire supplémentaire, un administrateur de ce locataire pouvant accorder le consentement administrateur à l’application.<br /><br />
     Voici comment le configurer :
     <ol>
-        <li>Connectez-vous à Moodle en tant qu’administrateur du site n’utilisant pas le plugin d’authentification OpenID Connect.</li>
-        <li>Vérifiez que les réglages <b>Point de terminaison d’autorisation</b> et <b>Point de terminaison de jeton</b> du plugin d’authentification OpenID Connect utilisent les valeurs par défaut non spécifiques à un locataire.</li>
-        <li>Désactivez le plugin d’authentification OpenID Connect dans Moodle. (Utilisez <a href="{$a}/admin/settings.php?section=manageauths">la page d’administration des plugins d’authentification</a>.)</li>
-        <li>Accédez à Microsoft Entra ID et trouvez l’application que vous avez configurée pour Moodle.</li>
-        <li>Activez le mode multilocataire dans l’application Microsoft Entra ID et enregistrez les modifications.</li>
-        <li>Accordez à l’application au moins l’une des autorisations déléguées Graph suivantes : <b>Directory.Read.All</b>, <b>Domain.Read.All</b> ou <b>Domain.ReadWrite.All</b>. Le consentement administrateur pour votre organisation n’est pas nécessaire.</li>
-        <li>Si vous êtes déjà connecté avec votre compte Microsoft du locataire supplémentaire, déconnectez-vous complètement et reconnectez-vous.</li>
-        <li>Pour chaque locataire à activer, cliquez sur « Ajouter un nouveau locataire » et connectez-vous avec un compte administrateur du locataire concerné.</li>
-        <li>Une fois tous les locataires souhaités ajoutés, réactivez le plugin d’authentification OpenID Connect dans Moodle.</li>
+        <li><b>Dans Moodle :</b> Connectez-vous à Moodle en tant qu’administrateur du site n’utilisant pas le plugin d’authentification OpenID Connect.</li>
+        <li><b>Dans Moodle :</b> Vérifiez que les réglages <b>Point de terminaison d’autorisation</b> et <b>Point de terminaison de jeton</b> du plugin d’authentification OpenID Connect utilisent les valeurs par défaut non spécifiques à un locataire.</li>
+        <li><b>Dans Moodle :</b> Désactivez le plugin d’authentification OpenID Connect dans Moodle. (Utilisez <a href="{$a}/admin/settings.php?section=manageauths">la page d’administration des plugins d’authentification</a>.)</li>
+        <li><b>Dans le centre d’administration Microsoft Entra :</b> Accédez à Microsoft Entra ID et trouvez l’application que vous avez configurée pour Moodle.</li>
+        <li><b>Dans le centre d’administration Microsoft Entra :</b> Activez le mode multilocataire dans l’application Microsoft Entra ID et enregistrez les modifications.</li>
+        <li><b>Dans le centre d’administration Microsoft Entra :</b> Ajoutez aux autorisations d’API de l’application au moins l’une des autorisations déléguées Graph suivantes: <b>Directory.Read.All</b>, <b>Domain.Read.All</b> ou <b>Domain.ReadWrite.All</b>. L’administrateur de chaque locataire supplémentaire y consent lorsque vous ajoutez ce locataire aux étapes suivantes.</li>
+        <li><b>Dans votre navigateur :</b> Si vous êtes connecté à Microsoft avec un compte du locataire supplémentaire, déconnectez-vous complètement de Microsoft afin de pouvoir vous connecter à l’étape suivante avec le compte administrateur de ce locataire.</li>
+        <li><b>Dans Moodle :</b> Pour chaque locataire à activer, cliquez sur « Ajouter un nouveau locataire », puis sur « Accéder à la page de connexion Microsoft 365 ». Vous êtes redirigé vers Microsoft pour vous connecter. Connectez-vous avec un compte administrateur de ce locataire pouvant accorder le consentement administrateur, puis approuvez les autorisations demandées pour l’application.</li>
+        <li><b>Dans Moodle :</b> Une fois tous les locataires souhaités ajoutés, réactivez le plugin d’authentification OpenID Connect dans Moodle.</li>
         <li>C’est terminé ! Pour ajouter d’autres locataires à l’avenir, cliquez simplement sur le bouton « Ajouter un nouveau locataire » et connectez-vous avec un compte administrateur de ce locataire.</li>
     </ol>
     <b>Remarque importante :</b> l’activation du mode multilocataire dans l’application Microsoft Entra ID permet à tous les locataires Microsoft Entra d’accéder à votre application. L’ajout des locataires ici nous permet de restreindre l’accès à Moodle aux locataires que vous configurez. <b>Si vous supprimez tous les locataires de cette liste avant de désactiver le mode multilocataire dans l’application Microsoft Entra ID, ou si vous activez l’authentification OpenID Connect dans Moodle avec une liste vide, votre site Moodle sera ouvert à tous les locataires Microsoft Entra.</b>';

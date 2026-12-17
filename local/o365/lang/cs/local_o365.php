@@ -487,17 +487,18 @@ $string['acp_tenants_add'] = 'Přidat nový tenant';
 $string['acp_tenants_errornotsetup'] = 'Před přidáním dalších tenantů prosím dokončete proces nastavení modulu.';
 $string['acp_tenants_hosttenant'] = 'Hostitelský tenant: {$a}';
 $string['acp_tenants_intro'] = '<b>Jak funguje podpora více tenantů:</b><br />Podpora více tenantů umožňuje přístup k vašemu webu Moodle více tenantům Microsoft Entra. <br /><br />
+    <b>Požadavky:</b> účet správce webu Moodle, účet, který může upravovat registraci aplikace Moodle v Microsoft Entra, a pro každý další tenant správce daného tenanta, který může aplikaci udělit souhlas správce.<br /><br />
     Postup nastavení:
     <ol>
-        <li>Přihlaste se do Moodlu jako uživatel se správou webu, který nepoužívá ověřovací modul OpenID Connect.</li>
-        <li>Zajistěte, aby nastavení <b>Koncový bod autorizace</b> a <b>Koncový bod tokenu</b> ověřovacího modulu OpenID Connect používala výchozí nastavení nespecifická pro tenant.</li>
-        <li>V Moodlu zakažte ověřovací modul OpenID Connect. (Použijte <a href="{$a}/admin/settings.php?section=manageauths">stránku správy ověřovacích modulů</a>.)</li>
-        <li>Přejděte do Microsoft Entra ID a vyhledejte aplikaci, kterou jste pro Moodle nakonfigurovali.</li>
-        <li>V aplikaci Microsoft Entra ID povolte podporu více tenantů a uložte změny.</li>
-        <li>Udělte aplikaci alespoň jedno z následujících delegovaných oprávnění Graph: <b>Directory.Read.All</b>, <b>Domain.Read.All</b> nebo <b>Domain.ReadWrite.All</b>. Souhlas správce pro vaši organizaci není vyžadován.</li>
-        <li>Pokud jste již přihlášeni svým účtem Microsoft z dalšího tenanta, úplně se odhlaste a znovu se přihlaste.</li>
-        <li>Pro každý tenant, který chcete povolit, klikněte na „Přidat nový tenant“ a přihlaste se účtem správce daného tenanta.</li>
-        <li>Po přidání všech požadovaných tenantů v Moodlu znovu povolte ověřovací modul OpenID Connect.</li>
+        <li><b>V Moodlu:</b> Přihlaste se do Moodlu jako uživatel se správou webu, který nepoužívá ověřovací modul OpenID Connect.</li>
+        <li><b>V Moodlu:</b> Zajistěte, aby nastavení <b>Koncový bod autorizace</b> a <b>Koncový bod tokenu</b> ověřovacího modulu OpenID Connect používala výchozí nastavení nespecifická pro tenant.</li>
+        <li><b>V Moodlu:</b> V Moodlu zakažte ověřovací modul OpenID Connect. (Použijte <a href="{$a}/admin/settings.php?section=manageauths">stránku správy ověřovacích modulů</a>.)</li>
+        <li><b>V centru pro správu Microsoft Entra:</b> Přejděte do Microsoft Entra ID a vyhledejte aplikaci, kterou jste pro Moodle nakonfigurovali.</li>
+        <li><b>V centru pro správu Microsoft Entra:</b> V aplikaci Microsoft Entra ID povolte podporu více tenantů a uložte změny.</li>
+        <li><b>V centru pro správu Microsoft Entra:</b> Do oprávnění API aplikace přidejte alespoň jedno z následujících delegovaných oprávnění Graph: <b>Directory.Read.All</b>, <b>Domain.Read.All</b> nebo <b>Domain.ReadWrite.All</b>. Správce každého dalšího tenanta je odsouhlasí, když tento tenant přidáte v následujících krocích.</li>
+        <li><b>V prohlížeči:</b> Pokud jste přihlášeni k Microsoftu účtem z dalšího tenanta, úplně se od Microsoftu odhlaste, abyste se v dalším kroku mohli přihlásit účtem správce daného tenanta.</li>
+        <li><b>V Moodlu:</b> Pro každý tenant, který chcete povolit, klikněte na „Přidat nový tenant“ a poté na „Pokračovat na přihlašovací stránku Microsoft 365“. Budete přesměrováni na přihlášení k Microsoftu. Přihlaste se účtem správce daného tenanta, který může udělit souhlas správce, a schvalte oprávnění požadovaná aplikací.</li>
+        <li><b>V Moodlu:</b> Po přidání všech požadovaných tenantů v Moodlu znovu povolte ověřovací modul OpenID Connect.</li>
         <li>Hotovo! Chcete-li v budoucnu přidat další tenanty, stačí kliknout na tlačítko „Přidat nový tenant“ a přihlásit se účtem správce daného tenanta.</li>
     </ol>
     <b>Důležité upozornění:</b> Povolení podpory více tenantů v aplikaci Microsoft Entra ID umožní přístup k vaší aplikaci všem tenantům Microsoft Entra. Přidáním tenantů zde můžeme omezit přístup do Moodlu na tenanty, které nakonfigurujete. <b>Pokud z tohoto seznamu odeberete všechny tenanty dříve, než zakážete podporu více tenantů v aplikaci Microsoft Entra ID, nebo povolíte ověřování OpenID Connect v Moodlu s prázdným seznamem, bude váš web Moodle otevřen všem tenantům Microsoft Entra.</b>';
