@@ -27,6 +27,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $plugin->version = 2025100605;
 $plugin->requires = 2025100600;
+$plugin->supported = [501, 501];
 $plugin->release = '5.1.5';
 $plugin->component = 'assignfeedback_onenote';
 $plugin->maturity = MATURITY_STABLE;
