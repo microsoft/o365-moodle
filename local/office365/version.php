@@ -27,6 +27,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $plugin->version = 2026042004;
 $plugin->requires = 2026042000;
+$plugin->supported = [502, 502];
 $plugin->release = '5.2.4';
 $plugin->component = 'local_office365';
 $plugin->maturity = MATURITY_STABLE;
