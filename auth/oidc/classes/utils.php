@@ -315,9 +315,16 @@ class utils {
         // established, silently leaving the database inconsistent with the code.
         $temptable = 'auth_oidc_token_keep_ids';
 
-        // Step 1: Create a temporary table with the IDs to keep.
-        $sql = "CREATE TEMPORARY TABLE {" . $temptable . "} (id INT PRIMARY KEY)";
-        $DB->execute($sql);
+        // Step 1: Create a temporary table with the IDs to keep. The XMLDB API is used so the correct syntax is
+        // generated for every supported database (for example SQL Server has no CREATE TEMPORARY TABLE).
+        // The id field is deliberately not a sequence, because explicit ids are inserted into it.
+        $keeptable = new \xmldb_table($temptable);
+        if ($dbman->table_exists($keeptable)) {
+            $dbman->drop_table($keeptable);
+        }
+        $keeptable->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+        $keeptable->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $dbman->create_temp_table($keeptable);
 
         // Step 2: Insert the IDs to keep (latest token for each oidcuniqid, tokenresource pair).
         $sql = "INSERT INTO {" . $temptable . "} (id)
@@ -329,11 +336,8 @@ class utils {
         $sql = "DELETE FROM {auth_oidc_token} WHERE id NOT IN (SELECT id FROM {" . $temptable . "})";
         $DB->execute($sql);
 
-        // Step 4: Drop the temporary table (automatic on transaction end, but explicit for clarity).
-        // Note: PostgreSQL does not accept the TEMPORARY keyword in DROP TABLE (only in CREATE
-        // TABLE), so plain DROP TABLE is used here; it works for temporary tables on MySQL too.
-        $sql = "DROP TABLE IF EXISTS {" . $temptable . "}";
-        $DB->execute($sql);
+        // Step 4: Drop the temporary table.
+        $dbman->drop_table($keeptable);
 
         // Step 5: Add unique constraint on (oidcuniqid, tokenresource) to prevent duplicate tokens.
         $dbman->add_index($table, $index);
