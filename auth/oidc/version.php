@@ -27,6 +27,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $plugin->version = 2026100502;
 $plugin->requires = 2026100500;
+$plugin->supported = [503, 503];
 $plugin->release = '5.3.2';
 $plugin->component = 'auth_oidc';
 $plugin->maturity = MATURITY_STABLE;
