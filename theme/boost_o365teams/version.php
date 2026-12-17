@@ -26,6 +26,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $plugin->version = 2026100501;
 $plugin->requires = 2026100500;
+$plugin->supported = [503, 503];
 $plugin->release = '5.3.1';
 $plugin->component = 'theme_boost_o365teams';
 $plugin->maturity = MATURITY_STABLE;
