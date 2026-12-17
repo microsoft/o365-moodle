@@ -737,6 +737,38 @@ abstract class base {
         $submissionid = null,
         $gradeid = null
     ) {
+        return self::get_action_button(
+            $buttontext,
+            $cmid,
+            $wantfeedbackpage,
+            $isteacher,
+            $submissionuserid,
+            $submissionid,
+            $gradeid
+        );
+    }
+
+    /**
+     * Build an action button for OneNote actions without needing an API instance, so it can be shown when the API is not used.
+     *
+     * @param string $buttontext Text to display inside the button.
+     * @param int $cmid course module id.
+     * @param bool $wantfeedbackpage True if this action is for a feedback page. False if it is for a submission page.
+     * @param bool $isteacher Is the current user a teacher or a student?
+     * @param null $submissionuserid User id associated with the submission.
+     * @param null $submissionid Submission id. This could be null if student has not submitted anything.
+     * @param null $gradeid Grade id associated with the submission. Null if this calls is for a submission page.
+     * @return string HTML string containing the widget to display on the page.
+     */
+    public static function get_action_button(
+        $buttontext,
+        $cmid,
+        $wantfeedbackpage = false,
+        $isteacher = false,
+        $submissionuserid = null,
+        $submissionid = null,
+        $gradeid = null
+    ) {
         $actionparams['action'] = 'openpage';
         $actionparams['cmid'] = $cmid;
         $actionparams['wantfeedback'] = $wantfeedbackpage;
@@ -1525,6 +1557,17 @@ abstract class base {
      * @return bool Whether the user can submit assignments.
      */
     public function is_student($cmid, $userid) {
+        return self::is_user_student($cmid, $userid);
+    }
+
+    /**
+     * Check if given user is a student capable of submitting assignment in the given course, without needing an API instance.
+     *
+     * @param int $cmid Course module id.
+     * @param int $userid User id to be checked.
+     * @return bool Whether the user can submit assignments.
+     */
+    public static function is_user_student($cmid, $userid) {
         $context = module::instance($cmid);
         return has_capability('mod/assign:submit', $context, $userid);
     }
