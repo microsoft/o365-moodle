@@ -156,6 +156,79 @@ final class utils_test extends advanced_testcase {
     }
 
     /**
+     * Test utils::add_token_unique_constraint() removes duplicate tokens, restores the unique index and drops its
+     * temporary table.
+     *
+     * @return void
+     * @covers \auth_oidc\utils::add_token_unique_constraint
+     */
+    public function test_add_token_unique_constraint_removes_duplicates(): void {
+        global $DB;
+
+        // Dropping and adding an index is DDL, which implicitly commits on some databases, so a rollback reset is not possible.
+        $this->preventResetByRollback();
+        $this->resetAfterTest(true);
+
+        $dbman = $DB->get_manager();
+        $table = new \xmldb_table('auth_oidc_token');
+        $index = new \xmldb_index('authoidctoken_uniq_ix', XMLDB_INDEX_UNIQUE, ['oidcuniqid', 'tokenresource']);
+
+        // Remove the unique index so that duplicate tokens can be created.
+        if ($dbman->index_exists($table, $index)) {
+            $dbman->drop_index($table, $index);
+        }
+
+        $first = $this->create_token_record('uniq1', 'resource1');
+        $latest = $this->create_token_record('uniq1', 'resource1');
+        $otherresource = $this->create_token_record('uniq1', 'resource2');
+        $otheruser = $this->create_token_record('uniq2', 'resource1');
+        $olduser2 = $this->create_token_record('uniq2', 'resource1');
+        $latestuser2 = $this->create_token_record('uniq2', 'resource1');
+
+        utils::add_token_unique_constraint();
+
+        $remaining = array_keys($DB->get_records('auth_oidc_token', null, 'id ASC', 'id'));
+        // The latest token of each (oidcuniqid, tokenresource) pair is kept.
+        $this->assertEquals([$latest, $otherresource, $latestuser2], $remaining);
+        $this->assertNotContains($first, $remaining);
+        $this->assertNotContains($otheruser, $remaining);
+        $this->assertNotContains($olduser2, $remaining);
+
+        $this->assertTrue($dbman->index_exists($table, $index));
+        $this->assertFalse($dbman->table_exists(new \xmldb_table('auth_oidc_token_keep_ids')));
+
+        // A second call is a no-op because the unique index already exists.
+        utils::add_token_unique_constraint();
+        $this->assertCount(3, $DB->get_records('auth_oidc_token'));
+    }
+
+    /**
+     * Create an auth_oidc_token record.
+     *
+     * @param string $oidcuniqid
+     * @param string $tokenresource
+     * @return int The id of the new record.
+     */
+    private function create_token_record(string $oidcuniqid, string $tokenresource): int {
+        global $DB;
+
+        return $DB->insert_record('auth_oidc_token', (object) [
+            'oidcuniqid' => $oidcuniqid,
+            'username' => $oidcuniqid,
+            'userid' => 0,
+            'oidcusername' => $oidcuniqid,
+            'useridentifier' => null,
+            'scope' => 'openid',
+            'tokenresource' => $tokenresource,
+            'authcode' => 'authcode',
+            'token' => 'token',
+            'expiry' => time() + 3600,
+            'refreshtoken' => 'refreshtoken',
+            'idtoken' => 'idtoken',
+        ]);
+    }
+
+    /**
      * Store a file in the auth_oidc customicon file area.
      *
      * @param string $filename
