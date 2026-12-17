@@ -40,6 +40,9 @@ require_once($CFG->dirroot . '/local/o365/lib.php');
  * Microsoft Block.
  */
 class block_microsoft extends block_base {
+    /** @var int Seconds to wait before looking up the OneNote notebook again after a failed lookup. */
+    private const ONENOTE_RETRY_INTERVAL = 600;
+
     /** @var stdClass plugin configuration */
     private $globalconfig;
 
@@ -802,25 +805,33 @@ class block_microsoft extends block_base {
             return html_writer::link($url->out(false), $stropennotebook, $linkattrs);
         }
 
-        $action = optional_param('action', '', PARAM_TEXT);
+        $cache = cache::make('block_microsoft', 'onenotenotebook');
+        $cached = $cache->get($USER->id);
+        if (is_array($cached) && isset($cached['lookupfailed'])) {
+            if ($cached['lookupfailed'] + self::ONENOTE_RETRY_INTERVAL > time()) {
+                // A recent lookup failed, do not call Microsoft again on every page.
+                $isexception = !empty($cached['exception']);
+                $button = $isexception ? '' : $this->render_onenote_assignment_button(null);
+                return $button . $this->render_onenote_failure($isexception);
+            }
+            $cached = null;
+        }
+
         try {
             $onenoteapi = base::getinstance();
             $output = '';
             if ($onenoteapi->is_logged_in()) {
                 // Add the "save to onenote" button if we are on an assignment page.
-                $onassignpage = $this->page->cm && $this->page->cm->modname == 'assign' && $action == 'editsubmission';
-                if ($onassignpage === true && $onenoteapi->is_student($this->page->cm->id, $USER->id)) {
-                    $workstr = get_string('workonthis', 'block_microsoft');
-                    $output .= $onenoteapi->render_action_button($workstr, $this->page->cm->id) . '<br /><br />';
-                }
+                $output .= $this->render_onenote_assignment_button($onenoteapi);
                 // Find moodle notebook, create if not found.
-                $moodlenotebook = null;
-
-                $cache = cache::make('block_microsoft', 'onenotenotebook');
-                $moodlenotebook = $cache->get($USER->id);
+                $moodlenotebook = $cached;
                 if (empty($moodlenotebook)) {
                     $moodlenotebook = $this->get_onenote_notebook($onenoteapi);
-                    $result = $cache->set($USER->id, $moodlenotebook);
+                    if (empty($moodlenotebook)) {
+                        $cache->set($USER->id, ['lookupfailed' => time()]);
+                    } else {
+                        $cache->set($USER->id, $moodlenotebook);
+                    }
                 }
 
                 if (!empty($moodlenotebook)) {
@@ -842,9 +853,62 @@ class block_microsoft extends block_base {
                 \local_o365\utils::debug($e->getMessage(), __METHOD__, $e);
             }
 
-            return '<span class="block_microsoft_onenote servicelink">' .
-                get_string('linkonenote_unavailable', 'block_microsoft') . '<br /><small>' .
-                get_string('contactadmin', 'block_microsoft') . '</small></span>';
+            // Users not connected to Microsoft 365 fail without any Microsoft call. Do not cache that, as they may connect.
+            if (\local_o365\utils::is_o365_connected($USER->id)) {
+                $cache->set($USER->id, ['lookupfailed' => time(), 'exception' => true]);
+            }
+
+            return $this->render_onenote_failure(true);
         }
+    }
+
+    /**
+     * Render the "save to OneNote" button if we are on an assignment submission page.
+     *
+     * @param base|null $onenoteapi A constructed OneNote API, or null if none is available (for example, while a failed notebook
+     *                              lookup is cached).
+     * @return string HTML for the button, or an empty string if it is not to be shown.
+     */
+    protected function render_onenote_assignment_button(?base $onenoteapi): string {
+        global $USER;
+
+        $action = optional_param('action', '', PARAM_TEXT);
+        $onassignpage = $this->page->cm && $this->page->cm->modname == 'assign' && $action == 'editsubmission';
+        if ($onassignpage !== true) {
+            return '';
+        }
+
+        $cmid = $this->page->cm->id;
+        $workstr = get_string('workonthis', 'block_microsoft');
+        if (method_exists(base::class, 'get_action_button')) {
+            // This version of local_onenote can build the button without an API instance.
+            if (!base::is_user_student($cmid, $USER->id)) {
+                return '';
+            }
+
+            return base::get_action_button($workstr, $cmid) . '<br /><br />';
+        }
+
+        if ($onenoteapi !== null && $onenoteapi->is_student($cmid, $USER->id)) {
+            return $onenoteapi->render_action_button($workstr, $cmid) . '<br /><br />';
+        }
+
+        return '';
+    }
+
+    /**
+     * Render the OneNote section of the block when the notebook lookup failed.
+     *
+     * @param bool $exception Whether the lookup ended with an exception (true) or found no notebook (false).
+     * @return string HTML for the OneNote section.
+     */
+    protected function render_onenote_failure(bool $exception): string {
+        if (!$exception) {
+            return get_string('error_nomoodlenotebook', 'block_microsoft');
+        }
+
+        return '<span class="block_microsoft_onenote servicelink">' .
+            get_string('linkonenote_unavailable', 'block_microsoft') . '<br /><small>' .
+            get_string('contactadmin', 'block_microsoft') . '</small></span>';
     }
 }
