@@ -27,6 +27,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $plugin->version = 2024100750;
 $plugin->requires = 2024100700;
+$plugin->supported = [405, 405];
 $plugin->release = '4.5.10';
 $plugin->component = 'block_microsoft';
 $plugin->maturity = MATURITY_STABLE;
