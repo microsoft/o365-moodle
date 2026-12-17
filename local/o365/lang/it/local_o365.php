@@ -487,17 +487,18 @@ $string['acp_tenants_add'] = 'Aggiungi nuovo tenant';
 $string['acp_tenants_errornotsetup'] = 'Completare la procedura di configurazione del plugin prima di aggiungere altri tenant.';
 $string['acp_tenants_hosttenant'] = 'Tenant host: {$a}';
 $string['acp_tenants_intro'] = '<b>Come funziona la multitenancy:</b><br />La multitenancy consente a più tenant Microsoft Entra di accedere al sito Moodle. <br /><br />
+    <b>Requisiti:</b> un account amministratore del sito Moodle, un account che possa modificare la registrazione dell\'app Moodle in Microsoft Entra e, per ogni tenant aggiuntivo, un amministratore di quel tenant in grado di concedere il consenso amministratore all\'app.<br /><br />
     Ecco come configurarla:
     <ol>
-        <li>Accedere a Moodle come utente amministratore del sito che non utilizza il plugin di autenticazione OpenID Connect.</li>
-        <li>Assicurarsi che le impostazioni <b>Authorization Endpoint</b> e <b>Token Endpoint</b> del plugin di autenticazione OpenID Connect utilizzino i valori predefiniti non specifici per un tenant.</li>
-        <li>Disabilitare il plugin di autenticazione OpenID Connect in Moodle. (Utilizzare <a href="{$a}/admin/settings.php?section=manageauths">la pagina di amministrazione dei plugin di autenticazione</a>.)</li>
-        <li>Andare in Microsoft Entra ID e individuare l\'applicazione configurata per Moodle.</li>
-        <li>Abilitare la multitenancy nell\'app Microsoft Entra ID e salvare le modifiche.</li>
-        <li>Concedere all\'app almeno una delle seguenti autorizzazioni delegate di Graph: <b>Directory.Read.All</b>, <b>Domain.Read.All</b> o <b>Domain.ReadWrite.All</b>. Il consenso amministratore per l\'organizzazione non è richiesto.</li>
-        <li>Se è già stato effettuato il login con l\'account Microsoft del tenant aggiuntivo, disconnettersi completamente e accedere di nuovo.</li>
-        <li>Per ogni tenant da abilitare, fare clic su "Aggiungi nuovo tenant" e accedere con un account amministratore del tenant da abilitare.</li>
-        <li>Dopo aver aggiunto tutti i tenant desiderati, riabilitare il plugin di autenticazione OpenID Connect in Moodle.</li>
+        <li><b>In Moodle:</b> Accedere a Moodle come utente amministratore del sito che non utilizza il plugin di autenticazione OpenID Connect.</li>
+        <li><b>In Moodle:</b> Assicurarsi che le impostazioni <b>Authorization Endpoint</b> e <b>Token Endpoint</b> del plugin di autenticazione OpenID Connect utilizzino i valori predefiniti non specifici per un tenant.</li>
+        <li><b>In Moodle:</b> Disabilitare il plugin di autenticazione OpenID Connect in Moodle. (Utilizzare <a href="{$a}/admin/settings.php?section=manageauths">la pagina di amministrazione dei plugin di autenticazione</a>.)</li>
+        <li><b>Nell\'interfaccia di amministrazione di Microsoft Entra:</b> Andare in Microsoft Entra ID e individuare l\'applicazione configurata per Moodle.</li>
+        <li><b>Nell\'interfaccia di amministrazione di Microsoft Entra:</b> Abilitare la multitenancy nell\'app Microsoft Entra ID e salvare le modifiche.</li>
+        <li><b>Nell\'interfaccia di amministrazione di Microsoft Entra:</b> Aggiungere alle autorizzazioni API dell\'app almeno una delle seguenti autorizzazioni delegate di Graph: <b>Directory.Read.All</b>, <b>Domain.Read.All</b> o <b>Domain.ReadWrite.All</b>. L\'amministratore di ogni tenant aggiuntivo le approva quando si aggiunge quel tenant nei passaggi successivi.</li>
+        <li><b>Nel browser:</b> Se si è connessi a Microsoft con un account del tenant aggiuntivo, disconnettersi completamente da Microsoft per poter accedere, nel passaggio successivo, con l\'account amministratore di quel tenant.</li>
+        <li><b>In Moodle:</b> Per ogni tenant da abilitare, fare clic su "Aggiungi nuovo tenant", quindi su "Vai alla pagina di login di Microsoft 365". Si verrà reindirizzati a Microsoft per l\'accesso. Accedere con un account amministratore di quel tenant in grado di concedere il consenso amministratore e approvare le autorizzazioni richieste per l\'app.</li>
+        <li><b>In Moodle:</b> Dopo aver aggiunto tutti i tenant desiderati, riabilitare il plugin di autenticazione OpenID Connect in Moodle.</li>
         <li>Fatto! Per aggiungere altri tenant in futuro, è sufficiente fare clic sul pulsante "Aggiungi nuovo tenant" e accedere con un account amministratore di quel tenant.</li>
     </ol>
     <b>Nota importante:</b> l\'abilitazione della multitenancy nell\'app Microsoft Entra ID consente a tutti i tenant Microsoft Entra di accedere all\'applicazione. L\'aggiunta dei tenant qui consente di limitare l\'accesso a Moodle ai tenant configurati. <b>Se si rimuovono tutti i tenant da questo elenco prima di disabilitare la multitenancy nell\'app Microsoft Entra ID, oppure si abilita l\'autenticazione OpenID Connect in Moodle con un elenco vuoto, il sito Moodle sarà aperto a tutti i tenant Microsoft Entra.</b>';

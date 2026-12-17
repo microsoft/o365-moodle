@@ -487,17 +487,18 @@ $string['acp_tenants_add'] = 'Adicionar novo locatário';
 $string['acp_tenants_errornotsetup'] = 'Conclua o processo de configuração do plugin antes de adicionar locatários adicionais.';
 $string['acp_tenants_hosttenant'] = 'Locatário host: {$a}';
 $string['acp_tenants_intro'] = '<b>Como funciona a multilocação:</b><br />A multilocação permite que vários locatários do Microsoft Entra acessem o seu site Moodle. <br /><br />
+    <b>Requisitos:</b> uma conta de administrador do site Moodle, uma conta que possa editar o registro do aplicativo Moodle no Microsoft Entra e, para cada locatário adicional, um administrador desse locatário que possa conceder o consentimento do administrador ao aplicativo.<br /><br />
     Veja como configurar:
     <ol>
-        <li>Faça login no Moodle como um usuário administrador do site que não esteja usando o plugin de autenticação OpenID Connect.</li>
-        <li>Verifique se as configurações <b>Ponto de extremidade de autorização</b> e <b>Ponto de extremidade de token</b> do plugin de autenticação OpenID Connect estão usando as configurações padrão, não específicas de locatário.</li>
-        <li>Desative o plugin de autenticação OpenID Connect no Moodle. (Use <a href="{$a}/admin/settings.php?section=manageauths">a página de administração dos plugins de autenticação</a>.)</li>
-        <li>Acesse o Microsoft Entra ID e localize o aplicativo que você configurou para o Moodle.</li>
-        <li>Ative a multilocação no aplicativo do Microsoft Entra ID e salve as alterações.</li>
-        <li>Conceda ao aplicativo pelo menos uma das seguintes permissões delegadas do Graph: <b>Directory.Read.All</b>, <b>Domain.Read.All</b> ou <b>Domain.ReadWrite.All</b>. O consentimento do administrador para a sua organização não é necessário.</li>
-        <li>Se você já estiver conectado usando a sua conta Microsoft do locatário adicional, saia completamente e faça login novamente.</li>
-        <li>Para cada locatário que você deseja ativar, clique em "Adicionar novo locatário" e faça login com uma conta de administrador do locatário que deseja ativar.</li>
-        <li>Depois de adicionar todos os locatários desejados, reative o plugin de autenticação OpenID Connect no Moodle.</li>
+        <li><b>No Moodle:</b> Faça login no Moodle como um usuário administrador do site que não esteja usando o plugin de autenticação OpenID Connect.</li>
+        <li><b>No Moodle:</b> Verifique se as configurações <b>Ponto de extremidade de autorização</b> e <b>Ponto de extremidade de token</b> do plugin de autenticação OpenID Connect estão usando as configurações padrão, não específicas de locatário.</li>
+        <li><b>No Moodle:</b> Desative o plugin de autenticação OpenID Connect no Moodle. (Use <a href="{$a}/admin/settings.php?section=manageauths">a página de administração dos plugins de autenticação</a>.)</li>
+        <li><b>Na central de administração do Microsoft Entra:</b> Acesse o Microsoft Entra ID e localize o aplicativo que você configurou para o Moodle.</li>
+        <li><b>Na central de administração do Microsoft Entra:</b> Ative a multilocação no aplicativo do Microsoft Entra ID e salve as alterações.</li>
+        <li><b>Na central de administração do Microsoft Entra:</b> Adicione às permissões de API do aplicativo pelo menos uma das seguintes permissões delegadas do Graph: <b>Directory.Read.All</b>, <b>Domain.Read.All</b> ou <b>Domain.ReadWrite.All</b>. O administrador de cada locatário adicional consente com elas quando você adiciona esse locatário nas etapas seguintes.</li>
+        <li><b>No navegador:</b> Se você estiver conectado à Microsoft com uma conta do locatário adicional, saia completamente da Microsoft para poder fazer login, na próxima etapa, com a conta de administrador desse locatário.</li>
+        <li><b>No Moodle:</b> Para cada locatário que você deseja ativar, clique em "Adicionar novo locatário" e, em seguida, em "Prosseguir para a página de login do Microsoft 365". Você será redirecionado à Microsoft para fazer login. Faça login com uma conta de administrador desse locatário que possa conceder o consentimento do administrador e aprove as permissões solicitadas para o aplicativo.</li>
+        <li><b>No Moodle:</b> Depois de adicionar todos os locatários desejados, reative o plugin de autenticação OpenID Connect no Moodle.</li>
         <li>Pronto! Para adicionar locatários adicionais no futuro, basta clicar no botão "Adicionar novo locatário" e fazer login com uma conta de administrador desse locatário.</li>
     </ol>
     <b>Observação importante:</b> ativar a multilocação no aplicativo do Microsoft Entra ID permite que todos os locatários do Microsoft Entra acessem o seu aplicativo enquanto ela estiver ativada. Adicionar os locatários aqui nos permite restringir o acesso ao Moodle aos locatários que você configurar. <b>Se você remover todos os locatários desta lista antes de desativar a multilocação no aplicativo do Microsoft Entra ID, ou ativar a autenticação OpenID Connect no Moodle com uma lista vazia, o seu site Moodle ficará aberto a todos os locatários do Microsoft Entra.</b>';
