@@ -487,17 +487,18 @@ $string['acp_tenants_add'] = 'Agregar nuevo inquilino';
 $string['acp_tenants_errornotsetup'] = 'Complete el proceso de configuración del complemento antes de agregar inquilinos adicionales.';
 $string['acp_tenants_hosttenant'] = 'Inquilino anfitrión: {$a}';
 $string['acp_tenants_intro'] = '<b>Cómo funciona el modo multiinquilino:</b><br />El modo multiinquilino permite que varios inquilinos de Microsoft Entra accedan a su sitio de Moodle. <br /><br />
+    <b>Requisitos:</b> una cuenta de administrador del sitio de Moodle, una cuenta que pueda editar el registro de la aplicación de Moodle en Microsoft Entra y, para cada inquilino adicional, un administrador de ese inquilino que pueda otorgar el consentimiento del administrador a la aplicación.<br /><br />
     A continuación se indica cómo configurarlo:
     <ol>
-        <li>Inicie sesión en Moodle como un usuario administrador del sitio que no utilice el complemento de autenticación OpenID Connect.</li>
-        <li>Asegúrese de que los ajustes <b>Punto de conexión de autorización</b> y <b>Punto de conexión de token</b> del complemento de autenticación OpenID Connect utilicen los valores predeterminados no específicos de un inquilino.</li>
-        <li>Deshabilite el complemento de autenticación OpenID Connect en Moodle. (Utilice <a href="{$a}/admin/settings.php?section=manageauths">la página de administración de complementos de autenticación</a>).</li>
-        <li>Vaya a Microsoft Entra ID y busque la aplicación que configuró para Moodle.</li>
-        <li>Habilite el modo multiinquilino en la aplicación de Microsoft Entra ID y guarde los cambios.</li>
-        <li>Otorgue a la aplicación al menos uno de los siguientes permisos delegados de Graph: <b>Directory.Read.All</b>, <b>Domain.Read.All</b> o <b>Domain.ReadWrite.All</b>. No se requiere el consentimiento del administrador para su organización.</li>
-        <li>Si ya ha iniciado sesión con su cuenta de Microsoft del inquilino adicional, cierre la sesión por completo y vuelva a iniciarla.</li>
-        <li>Para cada inquilino que desee habilitar, haga clic en "Agregar nuevo inquilino" e inicie sesión con una cuenta de administrador del inquilino que desea habilitar.</li>
-        <li>Una vez que haya agregado todos los inquilinos que desee, vuelva a habilitar el complemento de autenticación OpenID Connect en Moodle.</li>
+        <li><b>En Moodle:</b> Inicie sesión en Moodle como un usuario administrador del sitio que no utilice el complemento de autenticación OpenID Connect.</li>
+        <li><b>En Moodle:</b> Asegúrese de que los ajustes <b>Punto de conexión de autorización</b> y <b>Punto de conexión de token</b> del complemento de autenticación OpenID Connect utilicen los valores predeterminados no específicos de un inquilino.</li>
+        <li><b>En Moodle:</b> Deshabilite el complemento de autenticación OpenID Connect en Moodle. (Utilice <a href="{$a}/admin/settings.php?section=manageauths">la página de administración de complementos de autenticación</a>).</li>
+        <li><b>En el centro de administración de Microsoft Entra:</b> Vaya a Microsoft Entra ID y busque la aplicación que configuró para Moodle.</li>
+        <li><b>En el centro de administración de Microsoft Entra:</b> Habilite el modo multiinquilino en la aplicación de Microsoft Entra ID y guarde los cambios.</li>
+        <li><b>En el centro de administración de Microsoft Entra:</b> Agregue a los permisos de API de la aplicación al menos uno de los siguientes permisos delegados de Graph: <b>Directory.Read.All</b>, <b>Domain.Read.All</b> o <b>Domain.ReadWrite.All</b>. El administrador de cada inquilino adicional los consiente cuando usted agrega ese inquilino en los pasos siguientes.</li>
+        <li><b>En el navegador:</b> Si ha iniciado sesión en Microsoft con una cuenta del inquilino adicional, cierre sesión en Microsoft por completo para poder iniciar sesión con la cuenta de administrador de ese inquilino en el paso siguiente.</li>
+        <li><b>En Moodle:</b> Para cada inquilino que desee habilitar, haga clic en "Agregar nuevo inquilino" y, a continuación, en "Ir a la página de inicio de sesión de Microsoft 365". Se le redirigirá a Microsoft para iniciar sesión. Inicie sesión con una cuenta de administrador de ese inquilino que pueda otorgar el consentimiento del administrador y apruebe los permisos solicitados para la aplicación.</li>
+        <li><b>En Moodle:</b> Una vez que haya agregado todos los inquilinos que desee, vuelva a habilitar el complemento de autenticación OpenID Connect en Moodle.</li>
         <li>¡Listo! Para agregar más inquilinos en el futuro, solo tiene que hacer clic en el botón "Agregar nuevo inquilino" e iniciar sesión con una cuenta de administrador de ese inquilino.</li>
     </ol>
     <b>Nota importante:</b> Habilitar el modo multiinquilino en la aplicación de Microsoft Entra ID permite que todos los inquilinos de Microsoft Entra accedan a su aplicación. Agregar los inquilinos aquí nos permite restringir el acceso a Moodle a los inquilinos que configure. <b>Si quita todos los inquilinos de esta lista antes de deshabilitar el modo multiinquilino en la aplicación de Microsoft Entra ID, o habilita la autenticación OpenID Connect en Moodle con la lista vacía, su sitio de Moodle quedará abierto a todos los inquilinos de Microsoft Entra.</b>';
