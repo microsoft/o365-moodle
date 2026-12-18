@@ -487,17 +487,18 @@ $string['acp_tenants_add'] = 'Neuen Mandanten hinzufügen';
 $string['acp_tenants_errornotsetup'] = 'Bitte schließen Sie die Einrichtung des Plugins ab, bevor Sie zusätzliche Mandanten hinzufügen.';
 $string['acp_tenants_hosttenant'] = 'Host-Mandant: {$a}';
 $string['acp_tenants_intro'] = '<b>So funktioniert die Mandantenfähigkeit:</b><br />Die Mandantenfähigkeit ermöglicht mehreren Microsoft Entra-Mandanten den Zugriff auf Ihre Moodle-Website. <br /><br />
+    <b>Voraussetzungen:</b> ein Administratorkonto für die Moodle-Website, ein Konto, das die Moodle-App-Registrierung in Microsoft Entra bearbeiten kann, und für jeden zusätzlichen Mandanten ein Administrator dieses Mandanten, der der App die Administratorzustimmung erteilen kann.<br /><br />
     So richten Sie sie ein:
     <ol>
-        <li>Melden Sie sich in Moodle als Administrator/in an, der/die nicht das OpenID Connect-Authentifizierungsplugin verwendet.</li>
-        <li>Stellen Sie sicher, dass die Einstellungen <b>Autorisierungsendpunkt</b> und <b>Token-Endpunkt</b> des OpenID Connect-Authentifizierungsplugins die standardmäßigen, nicht mandantenspezifischen Werte verwenden.</li>
-        <li>Deaktivieren Sie das OpenID Connect-Authentifizierungsplugin in Moodle. (Verwenden Sie dazu <a href="{$a}/admin/settings.php?section=manageauths">die Verwaltungsseite der Authentifizierungsplugins</a>.)</li>
-        <li>Öffnen Sie Microsoft Entra ID und suchen Sie die Anwendung, die Sie für Moodle konfiguriert haben.</li>
-        <li>Aktivieren Sie die Mandantenfähigkeit in der Microsoft Entra ID-App und speichern Sie die Änderungen.</li>
-        <li>Erteilen Sie der App mindestens eine der folgenden delegierten Graph-Berechtigungen: <b>Directory.Read.All</b>, <b>Domain.Read.All</b> oder <b>Domain.ReadWrite.All</b>. Eine Administratorzustimmung für Ihre Organisation ist nicht erforderlich.</li>
-        <li>Wenn Sie bereits mit Ihrem Microsoft-Konto aus dem zusätzlichen Mandanten angemeldet sind, melden Sie sich vollständig ab und wieder an.</li>
-        <li>Klicken Sie für jeden Mandanten, den Sie aktivieren möchten, auf "Neuen Mandanten hinzufügen" und melden Sie sich mit einem Administratorkonto dieses Mandanten an.</li>
-        <li>Nachdem Sie alle gewünschten Mandanten hinzugefügt haben, aktivieren Sie das OpenID Connect-Authentifizierungsplugin in Moodle wieder.</li>
+        <li><b>In Moodle:</b> Melden Sie sich in Moodle als Administrator/in an, der/die nicht das OpenID Connect-Authentifizierungsplugin verwendet.</li>
+        <li><b>In Moodle:</b> Stellen Sie sicher, dass die Einstellungen <b>Autorisierungsendpunkt</b> und <b>Token-Endpunkt</b> des OpenID Connect-Authentifizierungsplugins die standardmäßigen, nicht mandantenspezifischen Werte verwenden.</li>
+        <li><b>In Moodle:</b> Deaktivieren Sie das OpenID Connect-Authentifizierungsplugin in Moodle. (Verwenden Sie dazu <a href="{$a}/admin/settings.php?section=manageauths">die Verwaltungsseite der Authentifizierungsplugins</a>.)</li>
+        <li><b>Im Microsoft Entra Admin Center:</b> Öffnen Sie Microsoft Entra ID und suchen Sie die Anwendung, die Sie für Moodle konfiguriert haben.</li>
+        <li><b>Im Microsoft Entra Admin Center:</b> Aktivieren Sie die Mandantenfähigkeit in der Microsoft Entra ID-App und speichern Sie die Änderungen.</li>
+        <li><b>Im Microsoft Entra Admin Center:</b> Fügen Sie den API-Berechtigungen der App mindestens eine der folgenden delegierten Graph-Berechtigungen hinzu: <b>Directory.Read.All</b>, <b>Domain.Read.All</b> oder <b>Domain.ReadWrite.All</b>. Der Administrator jedes zusätzlichen Mandanten stimmt ihnen zu, wenn Sie diesen Mandanten in den folgenden Schritten hinzufügen.</li>
+        <li><b>In Ihrem Browser:</b> Wenn Sie mit einem Konto des zusätzlichen Mandanten bei Microsoft angemeldet sind, melden Sie sich vollständig von Microsoft ab, damit Sie sich im nächsten Schritt mit dem Administratorkonto dieses Mandanten anmelden können.</li>
+        <li><b>In Moodle:</b> Klicken Sie für jeden Mandanten, den Sie aktivieren möchten, auf "Neuen Mandanten hinzufügen" und anschließend auf "Weiter zur Microsoft 365-Anmeldeseite". Sie werden zur Anmeldung bei Microsoft weitergeleitet. Melden Sie sich mit einem Administratorkonto dieses Mandanten an, das die Administratorzustimmung erteilen kann, und genehmigen Sie die für die App angeforderten Berechtigungen.</li>
+        <li><b>In Moodle:</b> Nachdem Sie alle gewünschten Mandanten hinzugefügt haben, aktivieren Sie das OpenID Connect-Authentifizierungsplugin in Moodle wieder.</li>
         <li>Fertig! Um künftig weitere Mandanten hinzuzufügen, klicken Sie einfach auf "Neuen Mandanten hinzufügen" und melden Sie sich mit einem Administratorkonto dieses Mandanten an.</li>
     </ol>
     <b>Wichtiger Hinweis:</b> Wenn die Mandantenfähigkeit in der Microsoft Entra ID-App aktiviert ist, können alle Microsoft Entra-Mandanten auf Ihre Anwendung zugreifen. Durch das Hinzufügen der Mandanten hier können wir den Zugriff auf Moodle auf die von Ihnen konfigurierten Mandanten beschränken. <b>Wenn Sie alle Mandanten aus dieser Liste entfernen, bevor Sie die Mandantenfähigkeit in der Microsoft Entra ID-App deaktivieren, oder die OpenID Connect-Authentifizierung in Moodle mit einer leeren Liste aktivieren, ist Ihre Moodle-Website für alle Microsoft Entra-Mandanten offen.</b>';

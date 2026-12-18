@@ -487,17 +487,18 @@ $string['acp_tenants_add'] = 'Dodaj nowego dzierżawcę';
 $string['acp_tenants_errornotsetup'] = 'Przed dodaniem dodatkowych dzierżawców ukończ proces konfiguracji wtyczki.';
 $string['acp_tenants_hosttenant'] = 'Dzierżawca hosta: {$a}';
 $string['acp_tenants_intro'] = '<b>Jak działa obsługa wielu dzierżawców:</b><br />Obsługa wielu dzierżawców umożliwia dostęp do witryny Moodle wielu dzierżawcom Microsoft Entra. <br /><br />
+    <b>Wymagania:</b> konto administratora witryny Moodle, konto umożliwiające edytowanie rejestracji aplikacji Moodle w Microsoft Entra oraz, dla każdego dodatkowego dzierżawcy, administrator tego dzierżawcy, który może udzielić aplikacji zgody administratora.<br /><br />
     Oto jak to skonfigurować:
     <ol>
-        <li>Zaloguj się do Moodle jako administrator witryny, który nie korzysta z wtyczki uwierzytelniania OpenID Connect.</li>
-        <li>Upewnij się, że ustawienia <b>Punkt końcowy autoryzacji</b> i <b>Punkt końcowy tokenu</b> wtyczki uwierzytelniania OpenID Connect używają domyślnych ustawień niezależnych od dzierżawcy.</li>
-        <li>Wyłącz wtyczkę uwierzytelniania OpenID Connect w Moodle. (Użyj <a href="{$a}/admin/settings.php?section=manageauths">strony administracji wtyczkami uwierzytelniania</a>.)</li>
-        <li>Przejdź do Microsoft Entra ID i znajdź aplikację skonfigurowaną dla Moodle.</li>
-        <li>Włącz obsługę wielu dzierżawców w aplikacji Microsoft Entra ID i zapisz zmiany.</li>
-        <li>Nadaj aplikacji co najmniej jedno z następujących uprawnień delegowanych Graph: <b>Directory.Read.All</b>, <b>Domain.Read.All</b> lub <b>Domain.ReadWrite.All</b>. Zgoda administratora dla Twojej organizacji nie jest wymagana.</li>
-        <li>Jeśli jesteś już zalogowany za pomocą konta Microsoft z dodatkowego dzierżawcy, wyloguj się całkowicie i zaloguj ponownie.</li>
-        <li>Dla każdego dzierżawcy, którego chcesz włączyć, kliknij „Dodaj nowego dzierżawcę” i zaloguj się za pomocą konta administratora z tego dzierżawcy.</li>
-        <li>Po dodaniu wszystkich wymaganych dzierżawców ponownie włącz wtyczkę uwierzytelniania OpenID Connect w Moodle.</li>
+        <li><b>W Moodle:</b> Zaloguj się do Moodle jako administrator witryny, który nie korzysta z wtyczki uwierzytelniania OpenID Connect.</li>
+        <li><b>W Moodle:</b> Upewnij się, że ustawienia <b>Punkt końcowy autoryzacji</b> i <b>Punkt końcowy tokenu</b> wtyczki uwierzytelniania OpenID Connect używają domyślnych ustawień niezależnych od dzierżawcy.</li>
+        <li><b>W Moodle:</b> Wyłącz wtyczkę uwierzytelniania OpenID Connect w Moodle. (Użyj <a href="{$a}/admin/settings.php?section=manageauths">strony administracji wtyczkami uwierzytelniania</a>.)</li>
+        <li><b>W centrum administracyjnym Microsoft Entra:</b> Przejdź do Microsoft Entra ID i znajdź aplikację skonfigurowaną dla Moodle.</li>
+        <li><b>W centrum administracyjnym Microsoft Entra:</b> Włącz obsługę wielu dzierżawców w aplikacji Microsoft Entra ID i zapisz zmiany.</li>
+        <li><b>W centrum administracyjnym Microsoft Entra:</b> Dodaj do uprawnień API aplikacji co najmniej jedno z następujących uprawnień delegowanych Graph: <b>Directory.Read.All</b>, <b>Domain.Read.All</b> lub <b>Domain.ReadWrite.All</b>. Administrator każdego dodatkowego dzierżawcy wyraża na nie zgodę, gdy dodajesz tego dzierżawcę w kolejnych krokach.</li>
+        <li><b>W przeglądarce:</b> Jeśli jesteś zalogowany w Microsoft za pomocą konta z dodatkowego dzierżawcy, wyloguj się całkowicie z Microsoft, aby w następnym kroku zalogować się kontem administratora tego dzierżawcy.</li>
+        <li><b>W Moodle:</b> Dla każdego dzierżawcy, którego chcesz włączyć, kliknij „Dodaj nowego dzierżawcę”, a następnie „Przejdź do strony logowania Microsoft 365”. Nastąpi przekierowanie do logowania w Microsoft. Zaloguj się za pomocą konta administratora tego dzierżawcy, który może udzielić zgody administratora, i zatwierdź uprawnienia żądane przez aplikację.</li>
+        <li><b>W Moodle:</b> Po dodaniu wszystkich wymaganych dzierżawców ponownie włącz wtyczkę uwierzytelniania OpenID Connect w Moodle.</li>
         <li>Gotowe! Aby w przyszłości dodać kolejnych dzierżawców, wystarczy kliknąć przycisk „Dodaj nowego dzierżawcę” i zalogować się za pomocą konta administratora z tego dzierżawcy.</li>
     </ol>
     <b>Ważna uwaga:</b> Włączenie obsługi wielu dzierżawców w aplikacji Microsoft Entra ID zezwala na dostęp do aplikacji wszystkim dzierżawcom Microsoft Entra. Dodanie dzierżawców tutaj pozwala ograniczyć dostęp do Moodle do skonfigurowanych dzierżawców. <b>Jeśli usuniesz wszystkich dzierżawców z tej listy przed wyłączeniem obsługi wielu dzierżawców w aplikacji Microsoft Entra ID lub włączysz uwierzytelnianie OpenID Connect w Moodle przy pustej liście, Twoja witryna Moodle będzie otwarta dla wszystkich dzierżawców Microsoft Entra.</b>';
