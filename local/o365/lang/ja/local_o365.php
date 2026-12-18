@@ -487,17 +487,18 @@ $string['acp_tenants_add'] = '新しいテナントを追加する';
 $string['acp_tenants_errornotsetup'] = '追加のテナントを追加する前に、プラグインの設定プロセスを完了してください。';
 $string['acp_tenants_hosttenant'] = 'ホストテナント: {$a}';
 $string['acp_tenants_intro'] = '<b>マルチテナンシーの仕組み:</b><br />マルチテナンシーにより、複数のMicrosoft EntraテナントがあなたのMoodleサイトにアクセスできるようになります。<br /><br />
+    <b>要件:</b> Moodleサイト管理者アカウント、Microsoft EntraでMoodleアプリの登録を編集できるアカウント、および追加テナントごとに、そのテナントの管理者でアプリに管理者の同意を付与できるユーザ。<br /><br />
     設定方法は次のとおりです:
     <ol>
-        <li>OpenID Connect認証プラグインを使用していないサイト管理者ユーザとしてMoodleにログインします。</li>
-        <li>OpenID Connect認証プラグインの<b>認可エンドポイント</b>および<b>トークンエンドポイント</b>設定が、テナント固有ではないデフォルト設定を使用していることを確認します。</li>
-        <li>MoodleでOpenID Connect認証プラグインを無効にします。(<a href="{$a}/admin/settings.php?section=manageauths">認証プラグインの管理ページ</a>を使用します。)</li>
-        <li>Microsoft Entra IDに移動し、Moodle用に設定したアプリケーションを見つけます。</li>
-        <li>Microsoft Entra IDアプリでマルチテナンシーを有効にし、変更を保存します。</li>
-        <li>次のGraph委任アクセス権の少なくとも1つをアプリに付与します: <b>Directory.Read.All</b>、<b>Domain.Read.All</b>、または<b>Domain.ReadWrite.All</b>。組織に対する管理者の同意は必要ありません。</li>
-        <li>追加テナントのMicrosoftアカウントですでにサインインしている場合は、完全にログアウトしてから再度ログインします。</li>
-        <li>有効にするテナントごとに「新しいテナントを追加する」をクリックし、有効にするテナントの管理者アカウントでログインします。</li>
-        <li>必要なすべてのテナントを追加したら、MoodleでOpenID Connect認証プラグインを再度有効にします。</li>
+        <li><b>Moodleで:</b> OpenID Connect認証プラグインを使用していないサイト管理者ユーザとしてMoodleにログインします。</li>
+        <li><b>Moodleで:</b> OpenID Connect認証プラグインの<b>認可エンドポイント</b>および<b>トークンエンドポイント</b>設定が、テナント固有ではないデフォルト設定を使用していることを確認します。</li>
+        <li><b>Moodleで:</b> MoodleでOpenID Connect認証プラグインを無効にします。(<a href="{$a}/admin/settings.php?section=manageauths">認証プラグインの管理ページ</a>を使用します。)</li>
+        <li><b>Microsoft Entra管理センターで:</b> Microsoft Entra IDに移動し、Moodle用に設定したアプリケーションを見つけます。</li>
+        <li><b>Microsoft Entra管理センターで:</b> Microsoft Entra IDアプリでマルチテナンシーを有効にし、変更を保存します。</li>
+        <li><b>Microsoft Entra管理センターで:</b> 次のGraph委任アクセス許可の少なくとも1つをアプリのAPIアクセス許可に追加します: <b>Directory.Read.All</b>、<b>Domain.Read.All</b>、または<b>Domain.ReadWrite.All</b>。追加テナントごとに、以降の手順でそのテナントを追加するときに、そのテナントの管理者が同意します。</li>
+        <li><b>ブラウザで:</b> 追加テナントのアカウントでMicrosoftにサインインしている場合は、次の手順でそのテナントの管理者アカウントでログインできるように、Microsoftから完全にログアウトします。</li>
+        <li><b>Moodleで:</b> 有効にするテナントごとに「新しいテナントを追加する」、続いて「Microsoft 365ログインページに進む」をクリックします。Microsoftのログインページにリダイレクトされます。管理者の同意を付与できるそのテナントの管理者アカウントでログインし、アプリが要求するアクセス許可を承認します。</li>
+        <li><b>Moodleで:</b> 必要なすべてのテナントを追加したら、MoodleでOpenID Connect認証プラグインを再度有効にします。</li>
         <li>これで完了です! 今後テナントを追加するには、「新しいテナントを追加する」ボタンをクリックし、そのテナントの管理者アカウントでログインするだけです。</li>
     </ol>
     <b>重要な注意:</b> Microsoft Entra IDアプリでマルチテナンシーを有効にすると、すべてのMicrosoft Entraテナントがアプリケーションにアクセスできるようになります。ここにテナントを追加することで、Moodleへのアクセスを設定したテナントに制限できます。<b>Microsoft Entra IDアプリでマルチテナンシーを無効にする前にこのリストからすべてのテナントを削除した場合、またはリストが空の状態でMoodleのOpenID Connect認証を有効にした場合、あなたのMoodleサイトはすべてのMicrosoft Entraテナントに公開されます。</b>';

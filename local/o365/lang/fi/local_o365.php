@@ -487,17 +487,18 @@ $string['acp_tenants_add'] = 'Lisää uusi vuokraaja';
 $string['acp_tenants_errornotsetup'] = 'Suorita lisäosan määritys loppuun ennen kuin lisäät muita vuokraajia.';
 $string['acp_tenants_hosttenant'] = 'Isäntävuokraaja: {$a}';
 $string['acp_tenants_intro'] = '<b>Monivuokraajuuden toiminta:</b><br />Monivuokraajuus mahdollistaa useiden Microsoft Entra -vuokraajien pääsyn Moodle-sivustollesi. <br /><br />
+    <b>Vaatimukset:</b> Moodle-sivuston järjestelmänvalvojan tili, tili, jolla voi muokata Moodle-sovelluksen rekisteröintiä Microsoft Entrassa, ja jokaista lisävuokraajaa varten kyseisen vuokraajan järjestelmänvalvoja, joka voi antaa sovellukselle järjestelmänvalvojan suostumuksen.<br /><br />
     Määritys tehdään näin:
     <ol>
-        <li>Kirjaudu Moodleen sivuston ylläpitäjänä, joka ei käytä OpenID Connect -todennuslisäosaa.</li>
-        <li>Varmista, että OpenID Connect -todennuslisäosan <b>Authorization Endpoint</b>- ja <b>Token Endpoint</b> -asetuksissa käytetään oletusarvoisia, vuokraajasta riippumattomia arvoja.</li>
-        <li>Poista OpenID Connect -todennuslisäosa käytöstä Moodlessa. (Käytä <a href="{$a}/admin/settings.php?section=manageauths">todennuslisäosien hallintasivua</a>.)</li>
-        <li>Siirry Microsoft Entra ID:hen ja etsi Moodlea varten määrittämäsi sovellus.</li>
-        <li>Ota monivuokraajuus käyttöön Microsoft Entra ID -sovelluksessa ja tallenna muutokset.</li>
-        <li>Anna sovellukselle vähintään yksi seuraavista delegoiduista Graph-käyttöoikeuksista: <b>Directory.Read.All</b>, <b>Domain.Read.All</b> tai <b>Domain.ReadWrite.All</b>. Organisaatiosi järjestelmänvalvojan suostumusta ei tarvita.</li>
-        <li>Jos olet jo kirjautunut sisään lisävuokraajan Microsoft-tililläsi, kirjaudu kokonaan ulos ja kirjaudu takaisin sisään.</li>
-        <li>Valitse jokaiselle käyttöön otettavalle vuokraajalle "Lisää uusi vuokraaja" ja kirjaudu sisään kyseisen vuokraajan järjestelmänvalvojan tilillä.</li>
-        <li>Kun olet lisännyt kaikki haluamasi vuokraajat, ota OpenID Connect -todennuslisäosa uudelleen käyttöön Moodlessa.</li>
+        <li><b>Moodlessa:</b> Kirjaudu Moodleen sivuston ylläpitäjänä, joka ei käytä OpenID Connect -todennuslisäosaa.</li>
+        <li><b>Moodlessa:</b> Varmista, että OpenID Connect -todennuslisäosan <b>Authorization Endpoint</b>- ja <b>Token Endpoint</b> -asetuksissa käytetään oletusarvoisia, vuokraajasta riippumattomia arvoja.</li>
+        <li><b>Moodlessa:</b> Poista OpenID Connect -todennuslisäosa käytöstä Moodlessa. (Käytä <a href="{$a}/admin/settings.php?section=manageauths">todennuslisäosien hallintasivua</a>.)</li>
+        <li><b>Microsoft Entra -hallintakeskuksessa:</b> Siirry Microsoft Entra ID:hen ja etsi Moodlea varten määrittämäsi sovellus.</li>
+        <li><b>Microsoft Entra -hallintakeskuksessa:</b> Ota monivuokraajuus käyttöön Microsoft Entra ID -sovelluksessa ja tallenna muutokset.</li>
+        <li><b>Microsoft Entra -hallintakeskuksessa:</b> Lisää sovelluksen API-käyttöoikeuksiin vähintään yksi seuraavista delegoiduista Graph-käyttöoikeuksista: <b>Directory.Read.All</b>, <b>Domain.Read.All</b> tai <b>Domain.ReadWrite.All</b>. Jokaisen lisävuokraajan järjestelmänvalvoja antaa niille suostumuksensa, kun lisäät kyseisen vuokraajan seuraavissa vaiheissa.</li>
+        <li><b>Selaimessa:</b> Jos olet kirjautunut Microsoftiin lisävuokraajan tilillä, kirjaudu kokonaan ulos Microsoftista, jotta voit seuraavassa vaiheessa kirjautua kyseisen vuokraajan järjestelmänvalvojan tilillä.</li>
+        <li><b>Moodlessa:</b> Valitse jokaiselle käyttöön otettavalle vuokraajalle "Lisää uusi vuokraaja" ja sen jälkeen "Siirry Microsoft 365:n kirjautumissivulle". Sinut ohjataan Microsoftin kirjautumissivulle. Kirjaudu sisään kyseisen vuokraajan järjestelmänvalvojan tilillä, jolla voi antaa järjestelmänvalvojan suostumuksen, ja hyväksy sovelluksen pyytämät käyttöoikeudet.</li>
+        <li><b>Moodlessa:</b> Kun olet lisännyt kaikki haluamasi vuokraajat, ota OpenID Connect -todennuslisäosa uudelleen käyttöön Moodlessa.</li>
         <li>Valmista! Jos haluat myöhemmin lisätä muita vuokraajia, valitse "Lisää uusi vuokraaja" -painike ja kirjaudu sisään kyseisen vuokraajan järjestelmänvalvojan tilillä.</li>
     </ol>
     <b>Tärkeä huomautus:</b> Kun monivuokraajuus on otettu käyttöön Microsoft Entra ID -sovelluksessa, kaikki Microsoft Entra -vuokraajat pääsevät käyttämään sovellustasi. Lisäämällä vuokraajat tähän voimme rajoittaa Moodlen käytön määrittämiisi vuokraajiin. <b>Jos poistat kaikki vuokraajat tästä luettelosta ennen kuin poistat monivuokraajuuden käytöstä Microsoft Entra ID -sovelluksessa, tai otat OpenID Connect -todennuksen käyttöön Moodlessa tyhjällä luettelolla, Moodle-sivustosi on avoin kaikille Microsoft Entra -vuokraajille.</b>';

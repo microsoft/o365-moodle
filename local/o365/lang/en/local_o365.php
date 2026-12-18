@@ -487,17 +487,18 @@ $string['acp_tenants_add'] = 'Add New Tenant';
 $string['acp_tenants_errornotsetup'] = 'Please complete the plugin setup process before adding additional tenants.';
 $string['acp_tenants_hosttenant'] = 'Host Tenant: {$a}';
 $string['acp_tenants_intro'] = '<b>How Multitenancy Works:</b><br />Multitenancy allows multiple Microsoft Entra tenants to access your Moodle site. <br /><br />
+    <b>Requirements:</b> a Moodle site administrator account, an account that can edit the Moodle app registration in Microsoft Entra, and, for each additional tenant, an administrator of that tenant who can grant admin consent to the app.<br /><br />
     Here\'s how to get set up:
     <ol>
-        <li>Log in to Moodle as a site administrator user that is not using the OpenID Connect authentication plugin.</li>
-        <li>Ensure the <b>Authorization Endpoint</b> and <b>Token Endpoint</b> settings of the OpenID Connect authentication plugin are using the default non-tenant specific settings.</li>
-        <li>Disable the OpenID Connect authentication plugin in Moodle. (Use <a href="{$a}/admin/settings.php?section=manageauths">the authentication plugins administration page</a>.)</li>
-        <li>Navigate to Microsoft Entra ID and find the application you configured for Moodle.</li>
-        <li>Enable multitenancy in the Microsoft Entra ID app and save changes.</li>
-        <li>Give at least one of the following Graph Delegated permissions to the app: <b>Directory.Read.All</b>, <b>Domain.Read.All</b>, or <b>Domain.ReadWrite.All</b>. Admin consent for your organisation is not required.</li>
-        <li>If you are already signed in using your Microsoft account from the additional tenant, log out completely and log back in.</li>
-        <li>For each tenant you want to enable, click "Add New Tenant" and log in with an administrator account from the tenant you want to enable.</li>
-        <li>Once you have added all the tenants you want, re-enable the OpenID Connect authentication plugin in Moodle.</li>
+        <li><b>In Moodle:</b> Log in to Moodle as a site administrator user that is not using the OpenID Connect authentication plugin.</li>
+        <li><b>In Moodle:</b> Ensure the <b>Authorization Endpoint</b> and <b>Token Endpoint</b> settings of the OpenID Connect authentication plugin are using the default non-tenant specific settings.</li>
+        <li><b>In Moodle:</b> Disable the OpenID Connect authentication plugin in Moodle. (Use <a href="{$a}/admin/settings.php?section=manageauths">the authentication plugins administration page</a>.)</li>
+        <li><b>In the Microsoft Entra admin center:</b> Navigate to Microsoft Entra ID and find the application you configured for Moodle.</li>
+        <li><b>In the Microsoft Entra admin center:</b> Enable multitenancy in the Microsoft Entra ID app and save changes.</li>
+        <li><b>In the Microsoft Entra admin center:</b> Add at least one of the following Graph Delegated permissions to the API permissions of the app: <b>Directory.Read.All</b>, <b>Domain.Read.All</b>, or <b>Domain.ReadWrite.All</b>. The administrator of each additional tenant consents to them when you add that tenant in the steps below.</li>
+        <li><b>In your browser:</b> If you are signed in to Microsoft with an account from the additional tenant, sign out of Microsoft completely, so that you can sign in with that tenant\'s administrator account in the next step.</li>
+        <li><b>In Moodle:</b> For each tenant you want to enable, click "Add New Tenant", then click "Proceed to Microsoft 365 login page". You are redirected to Microsoft to sign in. Sign in with an administrator account from that tenant who can grant admin consent, and approve the permissions requested for the app.</li>
+        <li><b>In Moodle:</b> Once you have added all the tenants you want, re-enable the OpenID Connect authentication plugin in Moodle.</li>
         <li>You\'re done! To add additional tenants in the future, just click the "Add New Tenant" button and log in with an administrator account from that tenant.</li>
     </ol>
     <b>Important Note:</b> Enabling multitenancy in Microsoft Entra ID app allows all Microsoft Entra tenants to access your application when enabled. Adding the tenants here allows us to restrict Moodle access to tenants you configure. <b>If you remove all the tenants from this list before disabling multitenancy in Microsoft Entra ID app, or enable OpenID Connect authentication in Moodle with an empty list, your Moodle site will be open to all Microsoft Entra tenants.</b>';
