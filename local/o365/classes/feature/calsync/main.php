@@ -645,29 +645,44 @@ class main {
         $eventcreatorsub = $discovery['eventcreatorsub'];
 
         if (!empty($groupobject) && !empty($groupobject->objectid) && empty($event->groupid)) {
+            // Creating an event in a group's calendar is not supported with application permissions, so it needs the
+            // owner's own token. Without one, the event is created in the owner's calendar below instead.
+            $groupapiclient = null;
             try {
-                $apiclient = $this->construct_calendar_api($ownerid);
-                $response = $apiclient->create_group_event(
-                    $subject,
-                    $body,
-                    $timestart,
-                    $timeend,
-                    $attendees,
-                    ['responseRequested' => false],
-                    $groupobject->objectid
-                );
-                if (!empty($response)) {
-                    $idmaprec = [
-                        'eventid' => $event->id,
-                        'outlookeventid' => $response['Id'],
-                        'userid' => $ownerid,
-                        'origin' => 'moodle',
-                    ];
-                    $DB->insert_record('local_o365_calidmap', (object) $idmaprec);
-                    return;
-                }
+                $groupapiclient = $this->construct_calendar_api($ownerid, false);
             } catch (moodle_exception $e) {
-                debugging('Error creating group event. Details: ' . $e->getMessage());
+                if ($e->errorcode === 'errornotoken') {
+                    utils::debug('No user token to create the group calendar event, using the owner\'s calendar: ' .
+                        $e->getMessage(), __METHOD__);
+                } else {
+                    debugging('Error creating group event. Details: ' . $e->getMessage());
+                }
+            }
+
+            if ($groupapiclient !== null) {
+                try {
+                    $response = $groupapiclient->create_group_event(
+                        $subject,
+                        $body,
+                        $timestart,
+                        $timeend,
+                        $attendees,
+                        ['responseRequested' => false],
+                        $groupobject->objectid
+                    );
+                    if (!empty($response)) {
+                        $idmaprec = [
+                            'eventid' => $event->id,
+                            'outlookeventid' => $response['Id'],
+                            'userid' => $ownerid,
+                            'origin' => 'moodle',
+                        ];
+                        $DB->insert_record('local_o365_calidmap', (object) $idmaprec);
+                        return;
+                    }
+                } catch (moodle_exception $e) {
+                    debugging('Error creating group event. Details: ' . $e->getMessage());
+                }
             }
         }
 
