@@ -634,14 +634,11 @@ class repository_office365 extends repository {
      * @return array List of $list array and $path array.
      */
     protected function get_listing_trending_unified($path = '') {
-        global $USER;
-
         $path = (empty($path)) ? '/' : $path;
         $unified = $this->get_unified_apiclient();
         $realpath = $path;
         try {
-            $o365upn = utils::get_o365_upn($USER->id);
-            $filesresults = $unified->get_trending_files($o365upn);
+            $filesresults = $unified->get_trending_files();
             $contents = $filesresults['value'];
             while (!empty($filesresults['@odata.nextLink'])) {
                 $nextlink = parse_url($filesresults['@odata.nextLink']);
@@ -650,11 +647,38 @@ class repository_office365 extends repository {
                     $query = [];
                     parse_str($nextlink['query'], $query);
                     if (isset($query['$skiptoken'])) {
-                        $filesresults = $unified->get_trending_files($o365upn, $query['$skiptoken']);
+                        $filesresults = $unified->get_trending_files((string) $query['$skiptoken']);
+                    } else if (isset($query['$skip']) && ctype_digit((string) $query['$skip'])) {
+                        $filesresults = $unified->get_trending_files('', (int) $query['$skip']);
+                    }
+                    if (!empty($filesresults['value'])) {
                         $contents = array_merge($contents, $filesresults['value']);
                     }
                 }
             }
+
+            // The insights only have a navigation URL, which is not always the file's name (for example Doc.aspx), so the
+            // name is read from the drive items, in batches. Items that cannot be read cannot be downloaded either, and
+            // are left out.
+            $candidates = [];
+            foreach ($contents as $content) {
+                $reference = $content['resourceReference'] ?? [];
+                $isdriveitem = ($reference['type'] ?? '') === 'microsoft.graph.driveItem';
+                if ($isdriveitem && !empty($reference['id']) && !empty($reference['webUrl'])) {
+                    $candidates[] = $content;
+                }
+            }
+
+            $filesdata = $unified->get_files_data_batch(array_column(array_column($candidates, 'resourceReference'), 'id'));
+            $files = [];
+            foreach ($candidates as $content) {
+                $filedata = $filesdata[$content['resourceReference']['id']] ?? null;
+                if (isset($filedata['name']) && $filedata['name'] !== '' && !isset($filedata['folder'])) {
+                    $content['name'] = $filedata['name'];
+                    $files[] = $content;
+                }
+            }
+            $contents = $files;
 
             $list = $this->contents_api_response_to_list($contents, $realpath, 'trendingaround', null, false);
         } catch (moodle_exception $e) {
@@ -758,33 +782,22 @@ class repository_office365 extends repository {
                         ];
                     }
                 } else if ($clienttype === 'trendingaround') {
-                    if (isset($content['folder'])) {
-                        $list[] = [
-                            'title' => $content['name'],
-                            'path' => $pathprefix . '/' . $content['name'],
-                            'thumbnail' => $OUTPUT->pix_url(file_folder_icon(90))->out(false),
-                            'date' => strtotime($content['DateTimeCreated']),
-                            'datemodified' => strtotime($content['DateTimeLastModified']),
-                            'datecreated' => strtotime($content['DateTimeCreated']),
-                            'children' => [],
-                        ];
-                    } else {
-                        $url = $content['webUrl'] . '?web=1';
-                        $source = [
-                            'id' => $content['@odata.id'],
-                            'source' => 'trendingaround',
-                        ];
+                    // Trending items are insights, not drive items: only files are listed, and they have no dates.
+                    // The caller has checked the resource reference and added the file's name.
+                    $reference = $content['resourceReference'];
+                    $name = $content['name'];
 
-                        $list[] = [
-                            'title' => $content['name'],
-                            'date' => strtotime($content['DateTimeCreated']),
-                            'datemodified' => strtotime($content['DateTimeLastModified']),
-                            'datecreated' => strtotime($content['DateTimeCreated']),
-                            'url' => $url,
-                            'thumbnail' => $OUTPUT->pix_url(file_extension_icon($content['name'], 90))->out(false),
-                            'source' => $this->pack_reference($source),
-                        ];
-                    }
+                    $source = [
+                        'id' => $reference['id'],
+                        'source' => 'trendingaround',
+                    ];
+
+                    $list[] = [
+                        'title' => $name,
+                        'url' => (new moodle_url($reference['webUrl'], ['web' => 1]))->out(false),
+                        'thumbnail' => $OUTPUT->pix_url(file_extension_icon($name, 90))->out(false),
+                        'source' => $this->pack_reference($source),
+                    ];
                 } else {
                     $itempath = $pathprefix . '/' . $content['name'];
                     if ($content['type'] === 'Folder') {
@@ -917,7 +930,7 @@ class repository_office365 extends repository {
 
             // Security fix: Do not use user-supplied URLs directly.
             // Instead, fetch the download URL from Microsoft Graph API using the file ID.
-            // The file ID comes from '@odata.id' in the API response.
+            // The file ID comes from resourceReference.id in the API response.
             if (empty($reference['id'])) {
                 utils::debug('Missing file ID for trendingaround file.', __METHOD__, $reference);
                 throw new moodle_exception('errorwhiledownload', 'repository_office365');
