@@ -18,8 +18,11 @@ namespace local_o365\feature\calsync;
 
 use advanced_testcase;
 use local_o365\oauth2\clientdata;
+use local_o365\oauth2\token;
 use local_o365\rest\unified;
 use local_o365\tests\mockhttpclient;
+use local_o365\utils;
+use moodle_exception;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use ReflectionMethod;
@@ -327,5 +330,132 @@ final class main_test extends advanced_testcase {
             $mapping = (object) ['userid' => $other->id];
             $this->assertFalse($this->call_protected($main, 'is_shared_event_mapping', [$event, $mapping]));
         }
+    }
+
+    /**
+     * Create the calendar sync helper with a calendar API client that records how it was asked for, and answers with
+     * an event that has the given ID. The user's own client is only available if the user has a token.
+     *
+     * @param bool $hasusertoken Whether the user has a token of their own.
+     * @param string $outlookeventid The ID of the event the API answers with.
+     * @param array $calls Receives the arguments of each call to construct_calendar_api().
+     * @param mockhttpclient|null $httpclient Receives the HTTP client used by the API client.
+     * @param string $tokenerror The error code thrown when the user's own client can't be constructed.
+     * @return main
+     */
+    protected function get_main_with_calendar_api(
+        bool $hasusertoken,
+        string $outlookeventid,
+        array &$calls,
+        ?mockhttpclient &$httpclient = null,
+        string $tokenerror = 'errornotoken'
+    ): main {
+        $token = self::createMock(token::class);
+        $token->method('is_expired')->willReturn(false);
+        $token->method('get_token')->willReturn('token');
+
+        $httpclient = new mockhttpclient();
+        $httpclient->set_response(json_encode(['id' => $outlookeventid]));
+        $apiclient = new unified($token, $httpclient);
+
+        $main = self::createPartialMock(main::class, ['construct_calendar_api']);
+        $main->method('construct_calendar_api')->willReturnCallback(
+            function ($muserid, $systemfallback = true) use (&$calls, $hasusertoken, $apiclient, $tokenerror) {
+                $calls[] = [(int) $muserid, $systemfallback];
+                if (!$hasusertoken && $systemfallback === false) {
+                    throw new moodle_exception($tokenerror, 'local_o365', '', $muserid);
+                }
+
+                return $apiclient;
+            }
+        );
+
+        return $main;
+    }
+
+    /**
+     * A course event is created in the course's group calendar, with the owner's own token.
+     *
+     * @return void
+     */
+    public function test_create_combined_course_event_creates_group_event_with_user_token(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        $owner = $this->create_linked_user();
+        $attendee = $this->create_linked_user();
+
+        $calls = [];
+        $main = $this->get_main_with_calendar_api(true, 'groupevent', $calls, $httpclient);
+        $event = (object) ['id' => 801, 'userid' => $owner->id, 'courseid' => $course->id];
+        $discovery = ['primary' => [$attendee], 'groupobject' => (object) ['objectid' => 'group1'], 'eventcreatorsub' => null];
+
+        $this->call_protected($main, 'create_combined_course_event', [$event, $discovery, 'Subject', 'Body', 1000, 2000]);
+
+        // Only the owner's own client was asked for, never the application's.
+        $this->assertSame([[(int) $owner->id, false]], $calls);
+        $requests = $httpclient->get_requests();
+        $this->assertCount(1, $requests);
+        $this->assertStringEndsWith('/groups/group1/calendar/events', $requests[0]['url']);
+        $this->assertSame('groupevent', $DB->get_field('local_o365_calidmap', 'outlookeventid', ['eventid' => 801]));
+    }
+
+    /**
+     * Without a token of their own, the owner can't create an event in the group's calendar (the application can't
+     * either), so the event is created in the owner's calendar, without trying the group's.
+     *
+     * @return void
+     */
+    public function test_create_combined_course_event_without_user_token_skips_group_event(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        $owner = $this->create_linked_user();
+        $attendee = $this->create_linked_user();
+
+        $calls = [];
+        $main = $this->get_main_with_calendar_api(false, 'ownerevent', $calls, $httpclient);
+        $event = (object) ['id' => 802, 'userid' => $owner->id, 'courseid' => $course->id];
+        $discovery = ['primary' => [$attendee], 'groupobject' => (object) ['objectid' => 'group1'], 'eventcreatorsub' => null];
+
+        $this->call_protected($main, 'create_combined_course_event', [$event, $discovery, 'Subject', 'Body', 1000, 2000]);
+
+        // The group's client was asked for without the application fallback, then the owner's calendar was used.
+        $this->assertSame([[(int) $owner->id, false], [(int) $owner->id, true]], $calls);
+        $requests = $httpclient->get_requests();
+        $this->assertCount(1, $requests);
+        // The event is created in the owner's own calendar, not the group's and not another user's.
+        $upn = utils::get_o365_upn($owner->id);
+        $this->assertNotEmpty($upn);
+        $this->assertStringEndsWith('/users/' . $upn . '/calendar/events', $requests[0]['url']);
+        $this->assertSame('ownerevent', $DB->get_field('local_o365_calidmap', 'outlookeventid', ['eventid' => 802]));
+    }
+
+    /**
+     * An error other than a missing token when getting the owner's own client is reported, not hidden, and the event is
+     * still created in the owner's calendar.
+     *
+     * @return void
+     */
+    public function test_create_combined_course_event_reports_other_client_errors(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        $owner = $this->create_linked_user();
+        $attendee = $this->create_linked_user();
+
+        $calls = [];
+        $main = $this->get_main_with_calendar_api(false, 'ownerevent', $calls, $httpclient, 'errorcannotgettoken');
+        $event = (object) ['id' => 803, 'userid' => $owner->id, 'courseid' => $course->id];
+        $discovery = ['primary' => [$attendee], 'groupobject' => (object) ['objectid' => 'group1'], 'eventcreatorsub' => null];
+
+        $this->call_protected($main, 'create_combined_course_event', [$event, $discovery, 'Subject', 'Body', 1000, 2000]);
+
+        $this->assertDebuggingCalled();
+        $this->assertSame([[(int) $owner->id, false], [(int) $owner->id, true]], $calls);
+        $this->assertSame('ownerevent', $DB->get_field('local_o365_calidmap', 'outlookeventid', ['eventid' => 803]));
     }
 }
