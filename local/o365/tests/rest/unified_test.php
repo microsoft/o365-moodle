@@ -34,6 +34,7 @@ use local_o365\tests\mockhttpclient;
 use moodle_exception;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * Unit tests for the class unified
@@ -288,6 +289,12 @@ final class unified_test extends advanced_testcase {
 
         $this->assertSame(['id' => $foundid, 'displayName' => 'Group A'], $results[$foundid]);
         $this->assertNull($results[$missingid]);
+
+        $requests = $httpclient->get_requests();
+        $this->assertCount(1, $requests);
+        $this->assertStringContainsString('/v1.0/$batch', $requests[0]['url']);
+        $payload = json_decode($requests[0]['options']['CURLOPT_POSTFIELDS'], true);
+        $this->assertSame(['/groups/' . $foundid, '/groups/' . $missingid], array_column($payload['requests'], 'url'));
     }
 
     /**
@@ -894,5 +901,484 @@ final class unified_test extends advanced_testcase {
         foreach ($unified->calls as $call) {
             $this->assertMatchesRegularExpression('/\$select=[^&]*\bid\b/', $call['apimethod']);
         }
+    }
+
+    /**
+     * The available delegated permissions are found under the name v1.0 gives them, and under the older names.
+     *
+     * @return void
+     */
+    public function test_get_available_permissions_property_names(): void {
+        $scope = ['value' => 'User.Read', 'adminConsentDisplayName' => 'Sign in and read user profile'];
+
+        foreach (['oauth2PermissionScopes', 'oauth2Permissions', 'publishedPermissionScopes'] as $property) {
+            $unified = self::createPartialMock(unified::class, ['get_unified_api_serviceprincipal_info']);
+            $unified->method('get_unified_api_serviceprincipal_info')->willReturn(['value' => [[$property => [$scope]]]]);
+
+            $this->assertSame([$scope], $unified->get_available_permissions(), $property);
+        }
+
+        $unified = self::createPartialMock(unified::class, ['get_unified_api_serviceprincipal_info']);
+        $unified->method('get_unified_api_serviceprincipal_info')->willReturn(['value' => [['appRoles' => []]]]);
+        $this->assertNull($unified->get_available_permissions());
+    }
+
+    /**
+     * The available delegated permissions are requested from the v1.0 service principal endpoint.
+     *
+     * The lookup keeps its response in a static variable, so the test runs in its own process.
+     *
+     * @return void
+     */
+    #[RunInSeparateProcess]
+    public function test_get_available_permissions_requests_v1_service_principal(): void {
+        $scope = ['value' => 'User.Read', 'adminConsentDisplayName' => 'Sign in and read user profile'];
+        [$unified, $httpclient] = $this->get_unified_with_responses([
+            json_encode(['value' => [['oauth2PermissionScopes' => [$scope]]]]),
+        ]);
+        $httpclient->info = ['http_code' => 200];
+
+        $this->assertSame([$scope], $unified->get_available_permissions());
+
+        $requests = $httpclient->get_requests();
+        $this->assertCount(1, $requests);
+        $this->assertStringContainsString('/v1.0/servicePrincipals', $requests[0]['url']);
+        $this->assertStringNotContainsString('/beta/', $requests[0]['url']);
+    }
+
+    /**
+     * The Moodle tab is added to a channel with the v1.0 tabs endpoint and the v1.0 app catalog binding.
+     *
+     * @return void
+     */
+    public function test_add_tab_to_channel_uses_v1(): void {
+        $this->resetAfterTest();
+        set_config('teams_moodle_tab_name', 'Course tab', 'local_o365');
+        [$unified, $httpclient] = $this->get_unified_with_responses([json_encode(['id' => 'tab1'])]);
+        $httpclient->info = ['http_code' => 201];
+        $configuration = ['entityId' => 'entity1', 'contentUrl' => 'https://moodle.example.com/tab'];
+
+        $unified->add_tab_to_channel('group1', 'channel1', 'app1', $configuration);
+
+        $requests = $httpclient->get_requests();
+        $this->assertCount(1, $requests);
+        $this->assertStringContainsString('/v1.0/teams/group1/channels/channel1/tabs', $requests[0]['url']);
+        $this->assertStringNotContainsString('/beta/', $requests[0]['url']);
+        $body = json_decode($requests[0]['options']['CURLOPT_POSTFIELDS'], true);
+        $this->assertSame('Course tab', $body['displayName']);
+        $this->assertStringEndsWith('/v1.0/appCatalogs/teamsApps/app1', $body['teamsApp@odata.bind']);
+        $this->assertSame($configuration, $body['configuration']);
+    }
+
+    /**
+     * Archiving a Team is asynchronous: the v1.0 archive endpoint answers 202 with no body, which is a success.
+     *
+     * @return void
+     */
+    public function test_archive_team_accepts_async_response_on_v1(): void {
+        [$unified, $httpclient] = $this->get_unified_with_responses([['Content-Length: 0']]);
+        $httpclient->info = ['http_code' => 202];
+        $httpclient->response = ['Content-Length: 0'];
+
+        $this->assertTrue($unified->archive_team('team1'));
+
+        $requests = $httpclient->get_requests();
+        $this->assertCount(1, $requests);
+        $this->assertStringContainsString('/v1.0/teams/team1/archive', $requests[0]['url']);
+        $this->assertStringNotContainsString('/beta/', $requests[0]['url']);
+    }
+
+    /**
+     * Recently deleted groups are listed and restored with the v1.0 directory endpoints.
+     *
+     * @return void
+     */
+    public function test_list_and_restore_deleted_groups_use_v1(): void {
+        [$unified, $httpclient] = $this->get_unified_with_responses([
+            json_encode(['value' => [['id' => 'group1']]]),
+            json_encode(['id' => 'group1']),
+        ]);
+        $httpclient->info = ['http_code' => 200];
+
+        $deleted = $unified->list_deleted_groups();
+        $this->assertSame('group1', $deleted[0]['id']);
+        $restored = $unified->restore_deleted_group('group1');
+        $this->assertSame('group1', $restored['id']);
+
+        $requests = $httpclient->get_requests();
+        $this->assertCount(2, $requests);
+        $this->assertStringContainsString('/v1.0/directory/deletedItems/microsoft.graph.group', $requests[0]['url']);
+        $this->assertStringContainsString('/v1.0/directory/deletedItems/group1/restore', $requests[1]['url']);
+        $this->assertStringNotContainsString('/beta/', $requests[0]['url']);
+        $this->assertStringNotContainsString('/beta/', $requests[1]['url']);
+    }
+
+    /**
+     * Assigning a user to the application uses v1.0 and its documented appRoleId property.
+     *
+     * @return void
+     */
+    public function test_assign_user_uses_v1_and_app_role_id(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+
+        [$unified, $httpclient] = $this->get_unified_with_responses([json_encode(['id' => 'assignment1'])]);
+        $httpclient->info = ['http_code' => 201];
+
+        $this->assertNull($unified->assign_user($user->id, 'userobjectid', 'appobjectid'));
+        $this->assertTrue($DB->record_exists('local_o365_appassign', ['muserid' => $user->id, 'assigned' => 1]));
+
+        $requests = $httpclient->get_requests();
+        $this->assertCount(1, $requests);
+        $this->assertStringContainsString('/v1.0/users/userobjectid/appRoleAssignments', $requests[0]['url']);
+        $this->assertSame([
+            'appRoleId' => '00000000-0000-0000-0000-000000000000',
+            'resourceId' => 'appobjectid',
+            'principalId' => 'userobjectid',
+        ], json_decode($requests[0]['options']['CURLOPT_POSTFIELDS'], true));
+    }
+
+    /**
+     * A failed assignment is not remembered as assigned, and an existing one is.
+     *
+     * @return void
+     */
+    public function test_assign_user_remembers_only_confirmed_assignments(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+
+        $error = json_encode(['error' => ['code' => 'Authorization_RequestDenied', 'message' => 'Insufficient privileges']]);
+        [$unified, $httpclient] = $this->get_unified_with_responses([$error]);
+        $httpclient->info = ['http_code' => 403];
+        $failure = json_decode($unified->assign_user($user->id, 'userobjectid', 'appobjectid'), true);
+        $this->assertSame('Authorization_RequestDenied', $failure['error']['code']);
+        $this->assertSame('Insufficient privileges', $failure['error']['message']);
+        $this->assertFalse($DB->record_exists('local_o365_appassign', ['muserid' => $user->id]));
+
+        [$unified, $httpclient] = $this->get_unified_with_responses(['']);
+        $httpclient->info = ['http_code' => 502];
+        $failure = json_decode($unified->assign_user($user->id, 'userobjectid', 'appobjectid'), true);
+        $this->assertSame('HTTP 502', $failure['error']['code']);
+        $this->assertFalse($DB->record_exists('local_o365_appassign', ['muserid' => $user->id]));
+
+        [$unified, $httpclient] = $this->get_unified_with_responses([json_encode(['error' => 'Bad Gateway'])]);
+        $httpclient->info = ['http_code' => 502];
+        $failure = json_decode($unified->assign_user($user->id, 'userobjectid', 'appobjectid'), true);
+        $this->assertSame('HTTP 502', $failure['error']['code']);
+        $this->assertSame('Bad Gateway', $failure['error']['message']);
+
+        [$unified, $httpclient] = $this->get_unified_with_responses([json_encode(['error' => ['detail' => 'Bad Gateway']])]);
+        $httpclient->info = ['http_code' => 502];
+        $failure = json_decode($unified->assign_user($user->id, 'userobjectid', 'appobjectid'), true);
+        $this->assertSame('HTTP 502', $failure['error']['code']);
+
+        [$unified, $httpclient] = $this->get_unified_with_responses([json_encode(['message' => 'Bad Gateway'])]);
+        $httpclient->info = ['http_code' => 502];
+        $failure = json_decode($unified->assign_user($user->id, 'userobjectid', 'appobjectid'), true);
+        $this->assertSame('HTTP 502', $failure['error']['code']);
+        $this->assertSame('Bad Gateway', $failure['error']['message']);
+
+        [$unified, $httpclient] = $this->get_unified_with_responses([
+            json_encode(['error' => ['message' => 'Insufficient privileges']]),
+        ]);
+        $httpclient->info = ['http_code' => 403];
+        $failure = json_decode($unified->assign_user($user->id, 'userobjectid', 'appobjectid'), true);
+        $this->assertSame('HTTP 403', $failure['error']['code']);
+        $this->assertSame('Insufficient privileges', $failure['error']['message']);
+
+        [$unified, $httpclient] = $this->get_unified_with_responses([
+            json_encode(['error' => ['code' => ['type' => 'upstream']]]),
+        ]);
+        $httpclient->info = ['http_code' => 502];
+        $failure = json_decode($unified->assign_user($user->id, 'userobjectid', 'appobjectid'), true);
+        $this->assertSame('HTTP 502', $failure['error']['code']);
+
+        [$unified, $httpclient] = $this->get_unified_with_responses(['']);
+        $httpclient->info = [];
+        $failure = json_decode($unified->assign_user($user->id, 'userobjectid', 'appobjectid'), true);
+        $this->assertSame('NoHttpResponse', $failure['error']['code']);
+        $this->assertFalse($DB->record_exists('local_o365_appassign', ['muserid' => $user->id]));
+
+        $unrelated = json_encode([
+            'error' => ['code' => 'Request_BadRequest', 'message' => 'The resource already exists elsewhere'],
+        ]);
+        [$unified, $httpclient] = $this->get_unified_with_responses([$unrelated]);
+        $httpclient->info = ['http_code' => 400];
+        $failure = json_decode($unified->assign_user($user->id, 'userobjectid', 'appobjectid'), true);
+        $this->assertSame('Request_BadRequest', $failure['error']['code']);
+        $this->assertSame('The resource already exists elsewhere', $failure['error']['message']);
+        $this->assertFalse($DB->record_exists('local_o365_appassign', ['muserid' => $user->id]));
+
+        $exists = json_encode([
+            'error' => ['code' => 'Request_BadRequest', 'message' => 'Permission being assigned already exists'],
+        ]);
+        [$unified, $httpclient] = $this->get_unified_with_responses([$exists]);
+        $httpclient->info = ['http_code' => 400];
+        $this->assertNull($unified->assign_user($user->id, 'userobjectid', 'appobjectid'));
+        $this->assertTrue($DB->record_exists('local_o365_appassign', ['muserid' => $user->id, 'assigned' => 1]));
+    }
+
+    /**
+     * An existing row created by the photo sync is updated in place once the assignment succeeds.
+     *
+     * @return void
+     */
+    public function test_assign_user_updates_existing_photo_sync_row(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $rowid = $DB->insert_record('local_o365_appassign', (object) [
+            'muserid' => $user->id,
+            'assigned' => 0,
+            'photoid' => 'etag1',
+            'photohash' => 'hash1',
+            'photoupdated' => 123,
+        ]);
+
+        $error = json_encode(['error' => ['code' => 'Authorization_RequestDenied', 'message' => 'Insufficient privileges']]);
+        [$unified, $httpclient] = $this->get_unified_with_responses([$error]);
+        $httpclient->info = ['http_code' => 403];
+        $this->assertNotNull($unified->assign_user($user->id, 'userobjectid', 'appobjectid'));
+        $row = $DB->get_record('local_o365_appassign', ['muserid' => $user->id], '*', MUST_EXIST);
+        $this->assertEquals($rowid, $row->id);
+        $this->assertEquals(0, $row->assigned);
+
+        [$unified, $httpclient] = $this->get_unified_with_responses([json_encode(['id' => 'assignment1'])]);
+        $httpclient->info = ['http_code' => 201];
+        $this->assertNull($unified->assign_user($user->id, 'userobjectid', 'appobjectid'));
+        $this->assertEquals(1, $DB->count_records('local_o365_appassign', ['muserid' => $user->id]));
+        $row = $DB->get_record('local_o365_appassign', ['muserid' => $user->id], '*', MUST_EXIST);
+        $this->assertEquals($rowid, $row->id);
+        $this->assertEquals(1, $row->assigned);
+        $this->assertSame('etag1', $row->photoid);
+        $this->assertSame('hash1', $row->photohash);
+        $this->assertEquals(123, $row->photoupdated);
+    }
+
+    /**
+     * Adding a member or owner to a group returns no content on success, which is not an error.
+     *
+     * @return void
+     */
+    public function test_add_member_and_owner_to_group_accept_no_content(): void {
+        [$unified, $httpclient] = $this->get_unified_with_responses(['']);
+        $httpclient->info = ['http_code' => 204];
+
+        $this->assertNull($unified->add_member_to_group_using_group_api('group1', 'user1'));
+        $this->assertNull($unified->add_owner_to_group_using_group_api('group1', 'user1'));
+        $requests = $httpclient->get_requests();
+        $this->assertCount(2, $requests);
+        $this->assertStringContainsString('/v1.0/groups/group1/members/$ref', $requests[0]['url']);
+        $this->assertStringContainsString('/v1.0/groups/group1/owners/$ref', $requests[1]['url']);
+    }
+
+    /**
+     * Graph errors from adding a member or owner to a group are thrown, so course sync sees a failed write.
+     *
+     * @return void
+     */
+    public function test_add_member_and_owner_to_group_throw_graph_errors(): void {
+        $error = json_encode(['error' => ['code' => 'Authorization_RequestDenied', 'message' => 'Insufficient privileges']]);
+        foreach (['add_member_to_group_using_group_api', 'add_owner_to_group_using_group_api'] as $method) {
+            [$unified, $httpclient] = $this->get_unified_with_responses([$error]);
+            $httpclient->info = ['http_code' => 403];
+
+            try {
+                $unified->$method('group1', 'user1');
+                $this->fail($method . ' did not throw.');
+            } catch (moodle_exception $e) {
+                $this->assertStringContainsString('Insufficient privileges', $e->getMessage(), $method);
+            }
+        }
+    }
+
+    /**
+     * Only a 204 response means a member or owner was added, so any other response is thrown with its HTTP status.
+     *
+     * @return void
+     */
+    public function test_add_member_and_owner_to_group_throw_on_unexpected_response(): void {
+        $cases = [
+            'JSON without a Graph error' => [json_encode(['message' => 'Bad Gateway']), ['http_code' => 502], 'HTTP 502'],
+            'Empty body' => ['', ['http_code' => 503], 'HTTP 503'],
+            // A response that is not a string body, such as the headers returned for an unexpected 202.
+            'Not a string' => [['Content-Length: 0'], ['http_code' => 202], 'HTTP 202'],
+            'No status' => ['', [], 'No HTTP response was received.'],
+            'String error' => [json_encode(['error' => 'Bad Gateway']), ['http_code' => 502], 'HTTP 502'],
+            'Array message value' => [
+                json_encode(['error' => ['message' => ['value' => ['nested']]]]),
+                ['http_code' => 502],
+                'HTTP 502',
+            ],
+            'Legacy error' => [
+                json_encode(['odata.error' => ['message' => ['value' => 'Insufficient privileges']]]),
+                ['http_code' => 403],
+                'Insufficient privileges',
+            ],
+        ];
+        foreach (['add_member_to_group_using_group_api', 'add_owner_to_group_using_group_api'] as $method) {
+            foreach ($cases as $name => [$response, $info, $expected]) {
+                [$unified, $httpclient] = $this->get_unified_with_responses([$response]);
+                $httpclient->info = $info;
+                $httpclient->response = $response;
+
+                try {
+                    $unified->$method('group1', 'user1');
+                    $this->fail($method . ' did not throw: ' . $name);
+                } catch (moodle_exception $e) {
+                    $this->assertSame('erroro365apibadcall_message', $e->errorcode, $method . ': ' . $name);
+                    $this->assertStringContainsString($expected, $e->getMessage(), $method . ': ' . $name);
+                }
+            }
+        }
+    }
+
+    /**
+     * The group members and owners batch asks for the user cast with the count and the consistency level, and the
+     * members that are fetched again page by page are requested with the count too.
+     *
+     * @return void
+     */
+    public function test_get_groups_owners_and_members_batch_sends_consistency_options(): void {
+        $nextlink = 'https://graph.microsoft.com/v1.0/groups/g1/transitiveMembers/microsoft.graph.user?$skiptoken=abc';
+        $batchresponse = json_encode(['responses' => [
+            ['id' => 'members_0', 'status' => 200, 'body' => ['value' => [['id' => 'u1']], '@odata.nextLink' => $nextlink]],
+            ['id' => 'owners_0', 'status' => 200, 'body' => ['value' => []]],
+        ]]);
+        [$unified, $httpclient] = $this->get_unified_with_responses([
+            $batchresponse,
+            json_encode(['value' => [['id' => 'u1'], ['id' => 'u2']]]),
+        ]);
+
+        $results = $unified->get_groups_owners_and_members_batch(['g1']);
+
+        $this->assertCount(2, $results['g1']['members']);
+        $requests = $httpclient->get_requests();
+        $this->assertCount(2, $requests);
+        $batch = json_decode($requests[0]['options']['CURLOPT_POSTFIELDS'], true);
+        $membersrequest = $batch['requests'][0];
+        $this->assertSame(
+            '/groups/g1/transitiveMembers/microsoft.graph.user?$select=id&$top=999&$count=true',
+            $membersrequest['url']
+        );
+        $this->assertSame(['ConsistencyLevel' => 'eventual'], $membersrequest['headers']);
+        $this->assertStringContainsString('/v1.0/$batch', $requests[0]['url']);
+        $this->assertStringContainsString('$count=true', $requests[1]['url']);
+    }
+
+    /**
+     * The standalone lookup of the members of a group sends the count and the consistency level on every page.
+     *
+     * @return void
+     */
+    public function test_get_transitive_group_members_sends_consistency_options_on_every_page(): void {
+        $nextlink = 'https://graph.microsoft.com/v1.0/groups/g1/transitiveMembers/microsoft.graph.user?$skiptoken=abc';
+        $token = self::createMock(token::class);
+        $token->method('is_expired')->willReturn(false);
+        $token->method('get_token')->willReturn('token');
+        $httpclient = new class extends mockhttpclient {
+            /**
+             * The headers set for the current request.
+             *
+             * @var array
+             */
+            public array $currentheaders = [];
+
+            /**
+             * The headers each request was sent with.
+             *
+             * @var array
+             */
+            public array $requestheaders = [];
+
+            /**
+             * Forget the headers.
+             *
+             * @return void
+             */
+            public function resetheader() {
+                $this->currentheaders = [];
+                parent::resetheader();
+            }
+
+            /**
+             * Record the headers, then set them.
+             *
+             * @param mixed $header The headers.
+             * @return void
+             */
+            public function setheader($header) {
+                $this->currentheaders = array_merge($this->currentheaders, (array) $header);
+                parent::setheader($header);
+            }
+
+            /**
+             * Record the headers the request is sent with.
+             *
+             * @param string $url The request URL.
+             * @param array $options Additional curl options.
+             * @return string The set response.
+             */
+            protected function request($url, $options = []) {
+                $this->requestheaders[] = $this->currentheaders;
+                return parent::request($url, $options);
+            }
+        };
+        $httpclient->set_responses([
+            json_encode(['value' => [['id' => 'u1']], '@odata.nextLink' => $nextlink]),
+            json_encode(['value' => [['id' => 'u2']]]),
+        ]);
+        $unified = new unified($token, $httpclient);
+
+        $members = $unified->get_transitive_group_members('g1');
+
+        $this->assertSame(['u1', 'u2'], array_column($members, 'id'));
+        $requests = $httpclient->get_requests();
+        $this->assertCount(2, $requests);
+        $this->assertCount(2, $httpclient->requestheaders);
+        foreach ($requests as $index => $request) {
+            $this->assertStringContainsString('/v1.0/groups/g1/transitiveMembers/microsoft.graph.user', $request['url']);
+            $this->assertStringContainsString('$count=true', $request['url']);
+            $this->assertContains('ConsistencyLevel: eventual', $httpclient->requestheaders[$index]);
+        }
+        $this->assertStringNotContainsString('$skiptoken', $requests[0]['url']);
+        $this->assertStringContainsString('$skiptoken=abc', $requests[1]['url']);
+    }
+
+    /**
+     * Installing a Teams app is successful when Graph answers 200, and uses v1.0.
+     *
+     * @return void
+     */
+    public function test_provision_app_accepts_ok_response(): void {
+        [$unified, $httpclient] = $this->get_unified_with_responses(['']);
+        $httpclient->info = ['http_code' => 200];
+
+        $this->assertTrue($unified->provision_app('group1', 'app1'));
+
+        $requests = $httpclient->get_requests();
+        $this->assertCount(1, $requests);
+        $this->assertStringContainsString('/v1.0/teams/group1/installedApps', $requests[0]['url']);
+        $body = json_decode($requests[0]['options']['CURLOPT_POSTFIELDS'], true);
+        $this->assertStringContainsString('/v1.0/appCatalogs/teamsApps/app1', $body['teamsApp@odata.bind']);
+    }
+
+    /**
+     * A regular member is added to a Team with an empty roles array, using the v1.0 endpoint.
+     *
+     * @return void
+     */
+    public function test_add_member_to_group_using_teams_api_sends_no_roles(): void {
+        [$unified, $httpclient] = $this->get_unified_with_responses([json_encode(['id' => 'member1'])]);
+
+        $this->assertSame(['id' => 'member1'], $unified->add_member_to_group_using_teams_api('group1', 'user1'));
+
+        $requests = $httpclient->get_requests();
+        $this->assertCount(1, $requests);
+        $this->assertStringContainsString('/v1.0/teams/group1/members', $requests[0]['url']);
+        $body = json_decode($requests[0]['options']['CURLOPT_POSTFIELDS']);
+        $this->assertSame([], $body->roles);
     }
 }
