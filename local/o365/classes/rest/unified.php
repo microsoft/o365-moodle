@@ -2482,30 +2482,27 @@ class unified extends o365api {
     }
 
     /**
-     * Get files from trendingAround api.
+     * Get the files trending around the signed in user, using the insights api.
      *
-     * @param string $upn user's userPrincipalName
-     * @param string $skiptoken
+     * Needs the user's own token (delegated permission), the api does not support application permissions. Each item
+     * has a resourceVisualization (title, type, ...) and a resourceReference (webUrl, id, type), where the id is the
+     * path of the drive item, usable with get_file_data().
+     *
+     * @param string $skiptoken Token of the next page, from the previous response's @odata.nextLink.
+     * @param int $skip Number of items to skip, for a next page that is given as $skip instead of a token.
      * @return array|null Returned response, or null if error.
      * @throws moodle_exception
      */
-    public function get_trending_files(string $upn, string $skiptoken = ''): ?array {
-        $endpoint = '/users/' . $upn . '/trendingAround';
+    public function get_trending_files(string $skiptoken = '', int $skip = 0): ?array {
+        $endpoint = '/me/insights/trending';
 
-        $odataqueries = [];
-        if (empty($skiptoken) || !is_string($skiptoken)) {
-            $skiptoken = '';
+        if ($skiptoken !== '') {
+            $endpoint .= '?$skiptoken=' . rawurlencode($skiptoken);
+        } else if ($skip > 0) {
+            $endpoint .= '?$skip=' . $skip;
         }
 
-        if (!empty($skiptoken)) {
-            $odataqueries[] = '$skiptoken=' . $skiptoken;
-        }
-
-        if (!empty($odataqueries)) {
-            $endpoint .= '?' . implode('&', $odataqueries);
-        }
-
-        $response = $this->betaapicall('get', $endpoint);
+        $response = $this->apicall('get', $endpoint);
         $expectedparams = ['value' => null];
 
         return $this->process_apicall_response($response, $expectedparams);
@@ -2522,6 +2519,62 @@ class unified extends o365api {
         $response = $this->apicall('get', "/$fileinfo");
         $expectedparams = ['id' => null];
         return $this->process_apicall_response($response, $expectedparams);
+    }
+
+    /**
+     * Get the data of multiple files by their file information, using batch requests.
+     * Microsoft Graph allows up to 20 requests per batch.
+     *
+     * @param array $fileinfos Array of file information strings, as accepted by get_file_data() (for example
+     *                         "drives/{drive id}/items/{item id}").
+     * @return array Associative array keyed by the requested file information. Each value is the file's data array,
+     *               or null if it could not be read (not found, no access, or the batch request failed).
+     */
+    public function get_files_data_batch(array $fileinfos): array {
+        $results = [];
+        $chunks = array_chunk(array_values(array_unique($fileinfos)), 20); // Max 20 requests per batch.
+
+        foreach ($chunks as $chunk) {
+            $batchrequests = [];
+            $idtofileinfomap = [];
+
+            // Pre-initialise every file to null, so a file missing from the batch response counts as not readable.
+            foreach ($chunk as $index => $fileinfo) {
+                $results[$fileinfo] = null;
+                $requestid = (string) ($index + 1);
+                $idtofileinfomap[$requestid] = $fileinfo;
+                $batchrequests[] = [
+                    'id' => $requestid,
+                    'method' => 'GET',
+                    'url' => '/' . $fileinfo,
+                ];
+            }
+
+            try {
+                $response = $this->apicall('post', '/$batch', json_encode(['requests' => $batchrequests]));
+                $batchresponse = $this->process_apicall_response($response, ['responses' => null]);
+            } catch (moodle_exception $e) {
+                debugging('Batch file request failed: ' . $e->getMessage(), DEBUG_DEVELOPER);
+                continue;
+            }
+
+            if (empty($batchresponse['responses']) || !is_array($batchresponse['responses'])) {
+                continue;
+            }
+
+            foreach ($batchresponse['responses'] as $individualresponse) {
+                $requestid = $individualresponse['id'] ?? null;
+                if ($requestid === null || !isset($idtofileinfomap[$requestid])) {
+                    continue;
+                }
+
+                if (($individualresponse['status'] ?? null) === 200 && !empty($individualresponse['body']['id'])) {
+                    $results[$idtofileinfomap[$requestid]] = $individualresponse['body'];
+                }
+            }
+        }
+
+        return $results;
     }
 
     /**
