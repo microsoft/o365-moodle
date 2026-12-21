@@ -413,6 +413,7 @@ abstract class o365api {
                 'requiredDelegatedPermissionsUsingAppPermissions' => [
                     'Files.ReadWrite.All' => [],
                     'Notes.ReadWrite.All' => [],
+                    'Sites.Read.All' => ['Sites.ReadWrite.All'],
                     'Group.ReadWrite.All' => [],
                     'Calendars.ReadWrite' => [],
                     'Domain.Read.All' => ['Domain.ReadWrite.All', 'Directory.Read.All'],
