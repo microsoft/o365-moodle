@@ -319,6 +319,127 @@ final class unified_test extends advanced_testcase {
     }
 
     /**
+     * Create a unified API client whose HTTP client answers the requests with the given responses, in order.
+     *
+     * @param array $responses The response bodies, one for each expected request.
+     * @return array The unified API client and the HTTP client.
+     */
+    protected function get_unified_with_responses(array $responses): array {
+        $token = self::createMock(token::class);
+        $token->method('is_expired')->willReturn(false);
+        $token->method('get_token')->willReturn('token');
+
+        $httpclient = new mockhttpclient();
+        $httpclient->set_responses($responses);
+
+        return [new unified($token, $httpclient), $httpclient];
+    }
+
+    /**
+     * Build the response of a batch request for files.
+     *
+     * @param array $fileinfos The file information of the requested files, in request order (request ids are 1, 2, ...).
+     * @param array $failedrequestids The ids of the requests that fail, with their status.
+     * @param bool $reverse Whether to return the responses in reverse order.
+     * @return string The response body.
+     */
+    protected function build_files_batch_response(array $fileinfos, array $failedrequestids = [], bool $reverse = false): string {
+        $responses = [];
+        foreach (array_values($fileinfos) as $index => $fileinfo) {
+            $requestid = (string) ($index + 1);
+            if (isset($failedrequestids[$requestid])) {
+                $responses[] = ['id' => $requestid, 'status' => $failedrequestids[$requestid], 'body' => ['error' => []]];
+            } else {
+                $body = ['id' => 'id-' . $fileinfo, 'name' => 'name-' . $fileinfo];
+                $responses[] = ['id' => $requestid, 'status' => 200, 'body' => $body];
+            }
+        }
+
+        return json_encode(['responses' => $reverse ? array_reverse($responses) : $responses]);
+    }
+
+    /**
+     * More than 20 files are read in several batch requests, and each answer is mapped to its file even when the
+     * responses are not in the order of the requests.
+     *
+     * @return void
+     */
+    public function test_get_files_data_batch_splits_into_batches_and_maps_responses(): void {
+        $fileinfos = [];
+        for ($i = 1; $i <= 21; $i++) {
+            $fileinfos[] = 'drives/d/items/' . $i;
+        }
+
+        [$unified, $httpclient] = $this->get_unified_with_responses([
+            $this->build_files_batch_response(array_slice($fileinfos, 0, 20), [], true),
+            $this->build_files_batch_response(array_slice($fileinfos, 20)),
+        ]);
+
+        $results = $unified->get_files_data_batch($fileinfos);
+
+        $this->assertCount(2, $httpclient->get_requests());
+        $this->assertCount(21, $results);
+        foreach ($fileinfos as $fileinfo) {
+            $this->assertSame('name-' . $fileinfo, $results[$fileinfo]['name']);
+        }
+    }
+
+    /**
+     * Files that are given more than once are only requested once.
+     *
+     * @return void
+     */
+    public function test_get_files_data_batch_removes_duplicates(): void {
+        $fileinfos = [];
+        for ($i = 1; $i <= 20; $i++) {
+            $fileinfos[] = 'drives/d/items/' . $i;
+        }
+
+        [$unified, $httpclient] = $this->get_unified_with_responses([$this->build_files_batch_response($fileinfos)]);
+
+        $results = $unified->get_files_data_batch(array_merge($fileinfos, $fileinfos));
+
+        // Twenty unique files fit in one batch request, which would be two if the duplicates were kept.
+        $this->assertCount(1, $httpclient->get_requests());
+        $this->assertCount(20, $results);
+    }
+
+    /**
+     * A file whose request failed, or that is missing from the response, is null.
+     *
+     * @return void
+     */
+    public function test_get_files_data_batch_failed_and_missing_responses_are_null(): void {
+        $fileinfos = ['drives/d/items/1', 'drives/d/items/2', 'drives/d/items/3', 'drives/d/items/4'];
+
+        // Request 2 is not found, request 3 is throttled, and request 4 is not in the response at all.
+        $response = json_decode($this->build_files_batch_response($fileinfos, ['2' => 404, '3' => 429]), true);
+        array_pop($response['responses']);
+        [$unified] = $this->get_unified_with_responses([json_encode($response)]);
+
+        $results = $unified->get_files_data_batch($fileinfos);
+
+        $this->assertSame('name-drives/d/items/1', $results['drives/d/items/1']['name']);
+        $this->assertNull($results['drives/d/items/2']);
+        $this->assertNull($results['drives/d/items/3']);
+        $this->assertNull($results['drives/d/items/4']);
+    }
+
+    /**
+     * When a batch request fails as a whole, its files are null and no exception is thrown.
+     *
+     * @return void
+     */
+    public function test_get_files_data_batch_failed_batch_gives_null(): void {
+        [$unified] = $this->get_unified_with_responses([json_encode(['unexpected' => true])]);
+
+        $results = $unified->get_files_data_batch(['drives/d/items/1']);
+
+        $this->assertDebuggingCalled();
+        $this->assertSame(['drives/d/items/1' => null], $results);
+    }
+
+    /**
      * Create a unified API client whose HTTP client answers every request with the given response.
      *
      * @param string $response The response body.
