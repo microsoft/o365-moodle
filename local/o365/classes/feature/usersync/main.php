@@ -202,7 +202,8 @@ class main {
      *
      * @param int $muserid The Moodle user ID.
      * @param string $userobjectid Object ID of user.
-     * @return array|null Array of user information, or null if failure.
+     * @return array|null Null when the user was assigned, or when the assignment was skipped before any request was made;
+     *                    otherwise the decoded response with the details of the assignment error.
      */
     public function assign_user($muserid, $userobjectid) {
         // Not supported in unit tests at the moment.
@@ -226,25 +227,21 @@ class main {
         }
 
         $apiclient = $this->construct_user_api();
-        $result = $apiclient->assign_user($muserid, $userobjectid, $appobjectid);
-        if (!empty($result['odata.error'])) {
-            $error = '';
-            $code = '';
-            if (!empty($result['odata.error']['code'])) {
-                $code = $result['odata.error']['code'];
-            }
-
-            if (!empty($result['odata.error']['message']['value'])) {
-                $error = $result['odata.error']['message']['value'];
-            }
-
-            $user = core_user::get_user($muserid);
-            $this->mtrace('Error assigning users "' . $user->username . '" Reason: ' . $code . ' ' . $error);
-        } else {
+        $response = $apiclient->assign_user($muserid, $userobjectid, $appobjectid);
+        if ($response === null) {
             $this->mtrace('User assigned to application.');
+            return null;
         }
 
-        return $result;
+        // Any response means the assignment failed, and unified::assign_user() describes it with error.code and error.message.
+        $result = json_decode($response, true);
+        $code = $result['error']['code'] ?? '';
+        $error = $result['error']['message'] ?? '';
+
+        $user = core_user::get_user($muserid);
+        $this->mtrace('Error assigning users "' . $user->username . '" Reason: ' . $code . ' ' . $error);
+
+        return is_array($result) ? $result : null;
     }
 
     /**
