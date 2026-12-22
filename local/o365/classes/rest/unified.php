@@ -402,7 +402,9 @@ class unified extends o365api {
      * @param int $muserid
      * @param string $userobjectid
      * @param string $appobjectid
-     * @return string|null
+     * @return string|null Null when the user is assigned. When the assignment failed, a JSON string of the form
+     *                     {"error":{"code":"...","message":"..."}}, which is built even when Graph returned no body.
+     * @throws moodle_exception When the request cannot be made, for example when an expired token cannot be refreshed.
      */
     public function assign_user(int $muserid, string $userobjectid, string $appobjectid): ?string {
         global $DB;
@@ -410,8 +412,42 @@ class unified extends o365api {
         if (empty($record) || $record->assigned == 0) {
             $roleid = '00000000-0000-0000-0000-000000000000';
             $endpoint = '/users/' . $userobjectid . '/appRoleAssignments/';
-            $params = ['id' => $roleid, 'resourceId' => $appobjectid, 'principalId' => $userobjectid];
-            $response = $this->betaapicall('post', $endpoint, json_encode($params));
+            $params = ['appRoleId' => $roleid, 'resourceId' => $appobjectid, 'principalId' => $userobjectid];
+            $response = $this->apicall('post', $endpoint, json_encode($params));
+
+            // Only remember the assignment when Graph created it, or reports that it already exists.
+            [$decoded, $grapherror, $message] = $this->parse_graph_error($response);
+
+            $alreadyassigned = $this->check_expected_http_code(['400'])
+                && stripos($message, 'permission being assigned already exists') !== false;
+            if (!$this->check_expected_http_code(['201']) && !$alreadyassigned) {
+                // Keep the structured Graph error, which can hold a request ID, in the debug log.
+                if (!empty($grapherror)) {
+                    \local_o365\utils::debug('Error response received.', __METHOD__, $grapherror);
+                }
+
+                // Describe the failure with the Graph error when there is one, and otherwise with what is known.
+                $httpinfo = (array) $this->httpclient->info;
+                $status = (int) ($httpinfo['http_code'] ?? 0);
+                $code = (isset($grapherror['code']) && is_string($grapherror['code']) && trim($grapherror['code']) !== '')
+                    ? $grapherror['code']
+                    : ($status ? 'HTTP ' . $status : 'NoHttpResponse');
+                if ($message === '' && $decoded !== null) {
+                    // Take a nonblank string from the error, or from the top level of the body.
+                    foreach ([$decoded['error'] ?? null, $decoded['message'] ?? null] as $candidate) {
+                        if (is_string($candidate) && trim($candidate) !== '') {
+                            $message = trim($candidate);
+                            break;
+                        }
+                    }
+                }
+                if ($message === '') {
+                    $message = $status ? 'No error details were returned.' : 'No HTTP response was received.';
+                }
+
+                return json_encode(['error' => ['code' => $code, 'message' => $message]]);
+            }
+
             if (empty($record)) {
                 $record = new stdClass();
                 $record->muserid = $muserid;
@@ -421,8 +457,6 @@ class unified extends o365api {
                 $record->assigned = 1;
                 $DB->update_record('local_o365_appassign', $record);
             }
-
-            return $response;
         }
 
         return null;
@@ -597,7 +631,7 @@ class unified extends o365api {
             }
 
             $batchpayload = ['requests' => $batchrequests];
-            $response = $this->betaapicall('post', '/$batch', json_encode($batchpayload));
+            $response = $this->apicall('post', '/$batch', json_encode($batchpayload));
             $batchresponse = $this->process_apicall_response($response, ['responses' => null]);
 
             if (!empty($batchresponse['responses']) && is_array($batchresponse['responses'])) {
@@ -736,9 +770,9 @@ class unified extends o365api {
      * @throws moodle_exception
      */
     public function list_deleted_groups(): array {
-        $endpoint = '/directory/deleteditems/Microsoft.Graph.Group';
+        $endpoint = '/directory/deletedItems/microsoft.graph.group';
 
-        return $this->paginatedapicall('get', $endpoint, [], ['value' => null], true);
+        return $this->paginatedapicall('get', $endpoint, [], ['value' => null]);
     }
 
     /**
@@ -749,7 +783,7 @@ class unified extends o365api {
      * @throws moodle_exception
      */
     public function restore_deleted_group(string $objectid): array {
-        $response = $this->betaapicall('post', '/directory/deleteditems/' . $objectid . '/restore');
+        $response = $this->apicall('post', '/directory/deletedItems/' . $objectid . '/restore');
         return $this->process_apicall_response($response);
     }
 
@@ -777,9 +811,10 @@ class unified extends o365api {
      */
     public function get_transitive_group_members(string $groupobjectid): array {
         $endpoint = '/groups/' . $groupobjectid . '/transitiveMembers/microsoft.graph.user';
-        $odataqueries = ['$select' => 'id'];
+        $odataqueries = ['$select' => 'id', '$count' => 'true'];
+        $options = ['headers' => self::GROUP_MEMBER_QUERY_HEADERS];
 
-        return $this->paginatedapicall('get', $endpoint, $odataqueries);
+        return $this->paginatedapicall('get', $endpoint, $odataqueries, ['value' => null], false, '', $options);
     }
 
     /**
@@ -873,18 +908,67 @@ class unified extends o365api {
     }
 
     /**
+     * Read the error of a response from Graph, which can be in the error or the odata.error property.
+     *
+     * @param string|array $response The response of the request.
+     * @return array The decoded body or null when it is not JSON, the error as an array (empty when there is none), and the
+     *               message of the error as a trimmed string (empty when there is none).
+     */
+    private function parse_graph_error($response): array {
+        $decoded = is_string($response) ? json_decode($response, true) : null;
+        $decoded = is_array($decoded) ? $decoded : null;
+        $error = $decoded !== null ? ($decoded['error'] ?? $decoded['odata.error'] ?? null) : null;
+        $error = is_array($error) ? $error : [];
+        $message = $error['message'] ?? null;
+        if (is_array($message)) {
+            $message = $message['value'] ?? null;
+        }
+
+        return [$decoded, $error, is_string($message) ? trim($message) : ''];
+    }
+
+    /**
+     * Check the response of adding a member or an owner to a group, which succeeds only with 204 (no content).
+     *
+     * @param string|array $response The response of the request.
+     * @return null Always null, because a failed add throws.
+     * @throws moodle_exception
+     */
+    private function process_group_add_response($response) {
+        if ($this->check_expected_http_code(['204'])) {
+            return null;
+        }
+
+        // Use the Graph error message when it is a nonblank string.
+        [, $grapherror, $message] = $this->parse_graph_error($response);
+        if (!empty($grapherror)) {
+            \local_o365\utils::debug('Error response received.', __METHOD__, $grapherror);
+        } else if (is_string($response) && trim($response) !== '') {
+            \local_o365\utils::debug('Unexpected response received.', __METHOD__, $response);
+        }
+
+        if ($message === '') {
+            // Otherwise report the status, so that a gateway failure can be told from an unexpected success.
+            $status = (int) (((array) $this->httpclient->info)['http_code'] ?? 0);
+            $message = $status ? 'HTTP ' . $status : 'No HTTP response was received.';
+        }
+
+        throw new moodle_exception('erroro365apibadcall_message', 'local_o365', '', htmlentities($message));
+    }
+
+    /**
      * Add member to a Microsoft 365 group using group API.
      *
      * @param string $groupobjectid The object ID of the group to add to.
      * @param string $memberobjectid The object ID of the item to add (can be group object id or user object id).
-     * @return array|null
+     * @return null Always null, because a failed add throws.
      * @throws moodle_exception
      */
     public function add_member_to_group_using_group_api(string $groupobjectid, string $memberobjectid) {
         $endpoint = '/groups/' . $groupobjectid . '/members/$ref';
         $data = ['@odata.id' => $this->get_apiuri() . '/v1.0/directoryObjects/' . $memberobjectid];
-        $response = $this->betaapicall('post', $endpoint, json_encode($data));
-        return $this->process_apicall_response($response);
+        $response = $this->apicall('post', $endpoint, json_encode($data));
+        return $this->process_group_add_response($response);
     }
 
     /**
@@ -892,14 +976,14 @@ class unified extends o365api {
      *
      * @param string $groupobjectid The object ID of the group to add to.
      * @param string $memberobjectid The object ID of the item to add (user object id).
-     * @return array|null
+     * @return null Always null, because a failed add throws.
      * @throws moodle_exception
      */
     public function add_owner_to_group_using_group_api(string $groupobjectid, string $memberobjectid) {
         $endpoint = '/groups/' . $groupobjectid . '/owners/$ref';
         $data = ['@odata.id' => $this->get_apiuri() . '/v1.0/users/' . $memberobjectid];
-        $response = $this->betaapicall('post', $endpoint, json_encode($data));
-        return $this->process_apicall_response($response);
+        $response = $this->apicall('post', $endpoint, json_encode($data));
+        return $this->process_group_add_response($response);
     }
 
     /**
@@ -911,7 +995,7 @@ class unified extends o365api {
      */
     public function remove_member_from_group_using_group_api(string $groupobjectid, string $memberobjectid): bool {
         $endpoint = '/groups/' . $groupobjectid . '/members/' . $memberobjectid . '/$ref';
-        $this->betaapicall('delete', $endpoint);
+        $this->apicall('delete', $endpoint);
         if ($this->check_expected_http_code(['204'])) {
             return true;
         } else {
@@ -928,7 +1012,7 @@ class unified extends o365api {
      */
     public function remove_owner_from_group_using_group_api(string $groupobjectid, string $ownerobjectid): bool {
         $endpoint = '/groups/' . $groupobjectid . '/owners/' . $ownerobjectid . '/$ref';
-        $this->betaapicall('delete', $endpoint);
+        $this->apicall('delete', $endpoint);
         if ($this->check_expected_http_code(['204'])) {
             return true;
         } else {
@@ -948,10 +1032,10 @@ class unified extends o365api {
         $endpoint = '/teams/' . $groupobjectid . '/members';
         $data = [
             '@odata.type' => '#microsoft.graph.aadUserConversationMember',
-            'roles' => ['member'],
+            'roles' => [],
             'user@odata.bind' => "https://graph.microsoft.com/v1.0/users('$userobjectid')",
         ];
-        $response = $this->betaapicall('post', $endpoint, json_encode($data));
+        $response = $this->apicall('post', $endpoint, json_encode($data));
 
         return $this->process_apicall_response($response, ['id' => null]);
     }
@@ -971,7 +1055,7 @@ class unified extends o365api {
             'roles' => ['owner'],
             'user@odata.bind' => "https://graph.microsoft.com/v1.0/users('$userobjectid')",
         ];
-        $response = $this->betaapicall('post', $endpoint, json_encode($data));
+        $response = $this->apicall('post', $endpoint, json_encode($data));
 
         return $this->process_apicall_response($response, ['id' => null]);
     }
@@ -2645,7 +2729,7 @@ class unified extends o365api {
     public function get_application_info(): ?array {
         $oidcconfig = get_config('auth_oidc');
         $endpoint = '/applications/?$filter=appId%20eq%20\'' . $oidcconfig->clientid . '\'';
-        $response = $this->betaapicall('get', $endpoint);
+        $response = $this->apicall('get', $endpoint);
         $expectedparams = ['value' => null];
         return $this->process_apicall_response($response, $expectedparams);
     }
@@ -2659,7 +2743,7 @@ class unified extends o365api {
     public function get_application_serviceprincipal_info(): ?array {
         $oidcconfig = get_config('auth_oidc');
         $endpoint = '/servicePrincipals/?$filter=appId%20eq%20\'' . $oidcconfig->clientid . '\'';
-        $response = $this->betaapicall('get', $endpoint);
+        $response = $this->apicall('get', $endpoint);
         $expectedparams = ['value' => null];
         return $this->process_apicall_response($response, $expectedparams);
     }
@@ -2675,7 +2759,7 @@ class unified extends o365api {
         if (empty($response)) {
             $graphperms = $this->get_required_permissions('graph');
             $endpoint = '/servicePrincipals?$filter=appId%20eq%20\'' . $graphperms['appId'] . '\'';
-            $response = $this->betaapicall('get', $endpoint);
+            $response = $this->apicall('get', $endpoint);
             $expectedparams = ['value' => null];
             $response = $this->process_apicall_response($response, $expectedparams);
         }
@@ -2698,7 +2782,9 @@ class unified extends o365api {
             return null;
         }
 
-        if (isset($svc['value'][0]['oauth2Permissions'])) {
+        if (isset($svc['value'][0]['oauth2PermissionScopes'])) {
+            return $svc['value'][0]['oauth2PermissionScopes'];
+        } else if (isset($svc['value'][0]['oauth2Permissions'])) {
             return $svc['value'][0]['oauth2Permissions'];
         } else if (isset($svc['value'][0]['publishedPermissionScopes'])) {
             return $svc['value'][0]['publishedPermissionScopes'];
@@ -2792,7 +2878,7 @@ class unified extends o365api {
             $endpoint .= '%20and%20resourceId%20eq%20\'' . $resourceid . '\'';
         }
 
-        $response = $this->betaapicall('get', $endpoint);
+        $response = $this->apicall('get', $endpoint);
         return $this->process_apicall_response($response);
     }
 
@@ -3315,12 +3401,12 @@ class unified extends o365api {
      */
     public function provision_app(string $groupobjectid, string $appid): bool {
         $endpoint = '/teams/' . $groupobjectid . '/installedApps';
-        $data = ['teamsApp@odata.bind' => $this->get_apiuri() . '/beta/appCatalogs/teamsApps/' . $appid];
-        $this->betaapicall('post', $endpoint, json_encode($data));
+        $data = ['teamsApp@odata.bind' => $this->get_apiuri() . '/v1.0/appCatalogs/teamsApps/' . $appid];
+        $this->apicall('post', $endpoint, json_encode($data));
 
-        // If the request was successful, it would return 201; otherwise, if the request failed with "duplicate",
+        // If the request was successful, it would return 200 or 201; otherwise, if the request failed with "duplicate",
         // it would return 409, and it means the app has already been provisioned.
-        if ($this->check_expected_http_code(['201', '409'])) {
+        if ($this->check_expected_http_code(['200', '201', '409'])) {
             return true;
         } else {
             throw new moodle_exception('errorprovisioningapp', 'local_o365');
@@ -3338,7 +3424,7 @@ class unified extends o365api {
         $moodleappid = null;
 
         $endpoint = '/appCatalogs/teamsApps?$filter=externalId' . rawurlencode(' eq \'' . $externalappid . '\'');
-        $response = $this->betaapicall('get', $endpoint);
+        $response = $this->apicall('get', $endpoint);
         $expectedparams = ['value' => null];
         $response = $this->process_apicall_response($response, $expectedparams);
         if (count($response['value']) > 0) {
@@ -3360,7 +3446,7 @@ class unified extends o365api {
         $generalchannelid = null;
 
         $endpoint = '/teams/' . $groupobjectid . '/channels?$filter=displayName' . rawurlencode(' eq \'General\'');
-        $response = $this->betaapicall('get', $endpoint);
+        $response = $this->apicall('get', $endpoint);
         $expectedparams = ['value' => null];
         $response = $this->process_apicall_response($response, $expectedparams);
         if (count($response['value']) > 0) {
@@ -3388,11 +3474,11 @@ class unified extends o365api {
         }
 
         $requestparams = ['displayName' => $tabname,
-            'teamsApp@odata.bind' => $this->get_apiuri() . '/beta/appCatalogs/teamsApps/' . $appid,
+            'teamsApp@odata.bind' => $this->get_apiuri() . '/v1.0/appCatalogs/teamsApps/' . $appid,
             'configuration' => $tabconfiguration,
         ];
 
-        return $this->betaapicall('post', $endpoint, json_encode($requestparams));
+        return $this->apicall('post', $endpoint, json_encode($requestparams));
     }
 
     /**
@@ -3528,7 +3614,7 @@ class unified extends o365api {
 
         $teamdata = ['displayName' => $displayname];
 
-        return $this->betaapicall('patch', $endpoint, json_encode($teamdata));
+        return $this->apicall('patch', $endpoint, json_encode($teamdata));
     }
 
     /**
@@ -3541,7 +3627,7 @@ class unified extends o365api {
     public function archive_team(string $objectid) {
         $endpoint = '/teams/' . $objectid . '/archive';
 
-        $result = $this->betaapicall('post', $endpoint);
+        $result = $this->apicall('post', $endpoint);
         if ($this->check_expected_http_code(['202'])) {
             return true;
         } else {
@@ -3558,7 +3644,7 @@ class unified extends o365api {
     public function get_timezone(string $upn) {
         $endpoint = '/users/' . $upn . '/mailboxSettings/timeZone';
         try {
-            $response = $this->betaapicall('get', $endpoint);
+            $response = $this->apicall('get', $endpoint);
             $expectedparams = ['value' => null];
             return $this->process_apicall_response($response, $expectedparams, true);
         } catch (moodle_exception $e) {
@@ -3606,7 +3692,7 @@ class unified extends o365api {
             // Make batch request.
             try {
                 $batchpayload = ['requests' => $batchrequests];
-                $response = $this->betaapicall('post', '/$batch', json_encode($batchpayload));
+                $response = $this->apicall('post', '/$batch', json_encode($batchpayload));
                 $batchresponse = $this->process_apicall_response($response, ['responses' => null]);
 
                 if (!empty($batchresponse['responses']) && is_array($batchresponse['responses'])) {
@@ -3684,7 +3770,7 @@ class unified extends o365api {
             // Make batch request.
             try {
                 $batchpayload = ['requests' => $batchrequests];
-                $response = $this->betaapicall('post', '/$batch', json_encode($batchpayload));
+                $response = $this->apicall('post', '/$batch', json_encode($batchpayload));
                 $batchresponse = $this->process_apicall_response($response, ['responses' => null]);
 
                 if (!empty($batchresponse['responses']) && is_array($batchresponse['responses'])) {
@@ -3776,7 +3862,8 @@ class unified extends o365api {
                 $batchrequests[] = [
                     'id' => $membersrequestid,
                     'method' => 'GET',
-                    'url' => '/groups/' . $groupoid . '/transitiveMembers/microsoft.graph.user?$select=id&$top=999',
+                    'url' => '/groups/' . $groupoid . '/transitiveMembers/microsoft.graph.user?$select=id&$top=999&$count=true',
+                    'headers' => ['ConsistencyLevel' => 'eventual'],
                 ];
                 $batchrequests[] = [
                     'id' => $ownersrequestid,
@@ -3788,7 +3875,7 @@ class unified extends o365api {
             // Make batch request.
             try {
                 $batchpayload = ['requests' => $batchrequests];
-                $response = $this->betaapicall('post', '/$batch', json_encode($batchpayload));
+                $response = $this->apicall('post', '/$batch', json_encode($batchpayload));
                 $batchresponse = $this->process_apicall_response($response, ['responses' => null]);
 
                 if (!empty($batchresponse['responses']) && is_array($batchresponse['responses'])) {
@@ -3851,7 +3938,7 @@ class unified extends o365api {
             '$filter' => 'resourceProvisioningOptions/Any(x:x%20eq%20\'Team\')',
         ];
 
-        return $this->paginatedapicall('get', $endpoint, $odataqueries, ['value' => null], true);
+        return $this->paginatedapicall('get', $endpoint, $odataqueries, ['value' => null]);
     }
 
     /**
@@ -4340,7 +4427,7 @@ class unified extends o365api {
     private function check_expected_http_code(array $expectedhttpcodes): bool {
         $httpclientinfo = (array) $this->httpclient->info;
 
-        return in_array($httpclientinfo['http_code'], $expectedhttpcodes);
+        return isset($httpclientinfo['http_code']) && in_array($httpclientinfo['http_code'], $expectedhttpcodes);
     }
 
     /**
