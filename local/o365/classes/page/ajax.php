@@ -290,10 +290,11 @@ class ajax extends base {
             }
         }
 
-        if (isset($appinfo['value'][0]['homepage'])) {
+        $homepage = $appinfo['value'][0]['web']['homePageUrl'] ?? $appinfo['value'][0]['homepage'] ?? null;
+        if ($homepage !== null) {
             $appdata->signonurl = new stdClass();
-            $appdata->signonurl->correct = ($appinfo['value'][0]['homepage'] === $correctredirecturl) ? true : false;
-            $appdata->signonurl->detected = $appinfo['value'][0]['homepage'];
+            $appdata->signonurl->correct = ($homepage === $correctredirecturl) ? true : false;
+            $appdata->signonurl->detected = $homepage;
             $appdata->signonurl->intended = $correctredirecturl;
         }
 
