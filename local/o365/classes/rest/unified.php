@@ -862,21 +862,6 @@ class unified extends o365api {
     }
 
     /**
-     * Create a readonly sharing link for a group file.
-     *
-     * @param string $groupid
-     * @param string $fileid OneDrive file id.
-     * @return string Sharing link url.
-     * @throws moodle_exception
-     */
-    public function get_group_file_sharing_link(string $groupid, string $fileid): string {
-        $params = ['type' => 'view', 'scope' => 'organization'];
-        $apiresponse = $this->apicall('post', "/groups/$groupid/drive/items/$fileid/createLink", json_encode($params));
-        $response = $this->process_apicall_response($apiresponse);
-        return $response['link']['webUrl'];
-    }
-
-    /**
      * Get a file's content by its file id.
      *
      * @param string $groupid
@@ -2021,18 +2006,6 @@ class unified extends o365api {
     }
 
     /**
-     * Get a list of recently deleted users in the last 30 days.
-     *
-     * @return array Array of returned information.
-     * @throws moodle_exception
-     */
-    public function list_deleted_users(): array {
-        $endpoint = '/directory/deleteditems/Microsoft.Graph.User';
-
-        return $this->paginatedapicall('get', $endpoint, [], ['value' => null], true);
-    }
-
-    /**
      * Process recently deleted users with a callback, streaming to avoid memory overhead.
      *
      * Calls the callback for each batch of deleted users from the API, allowing processing
@@ -2575,17 +2548,6 @@ class unified extends o365api {
         }
 
         return $results;
-    }
-
-    /**
-     * Get a file's content by its file URL.
-     *
-     * @param string $url The file's URL.
-     * @return string The file's content.
-     * @deprecated Use get_file_by_url_unauthenticated() instead for Microsoft Graph download URLs.
-     */
-    public function get_file_by_url(string $url): string {
-        return $this->httpclient->download_file($url);
     }
 
     /**
@@ -4284,26 +4246,6 @@ class unified extends o365api {
     }
 
     /**
-     * Get the status of a team creation async operation.
-     *
-     * @param string $operationid The operation ID.
-     * @return array|null Operation status array with 'id', 'status', 'targetResourceId' keys, or null on error.
-     * @throws moodle_exception
-     */
-    public function get_async_operation_status(string $operationid): ?array {
-        try {
-            $endpoint = "/teams/operations/{$operationid}";
-            utils::debug("Getting operation status from endpoint: {$endpoint}", __METHOD__);
-            $response = $this->apicall('get', $endpoint);
-            utils::debug("Operation status response: " . substr($response, 0, 200), __METHOD__);
-            return $this->process_apicall_response($response);
-        } catch (moodle_exception $e) {
-            utils::debug("Failed to get async operation status: " . $e->getMessage(), __METHOD__);
-            return null;
-        }
-    }
-
-    /**
      * Wait for a team creation async operation to complete using the operation URL, with timeout.
      *
      * Polls the operation status up to 20 times with 2-second intervals (~40 seconds maximum wait).
@@ -4387,56 +4329,6 @@ class unified extends o365api {
             }
             return null;
         }
-    }
-
-    /**
-     * Wait for a team creation async operation to complete, with timeout.
-     *
-     * Polls the operation status every 2 seconds up to a maximum of 5 minutes.
-     *
-     * @param string $operationid The async operation ID.
-     * @return string|null The target resource ID (group/team ID) on success, null on timeout.
-     * @throws moodle_exception
-     */
-    public function wait_for_async_operation(string $operationid): ?string {
-        $maxwait = 300; // 5 minutes.
-        $pollinterval = 2;
-        $elapsed = 0;
-        $pollcount = 0;
-
-        while ($elapsed < $maxwait) {
-            $pollcount++;
-            $status = $this->get_async_operation_status($operationid);
-            if (!$status) {
-                utils::debug("Poll #{$pollcount}: Failed to get operation status", __METHOD__);
-                // Don't return null immediately - keep polling, the API might be temporarily unavailable.
-                sleep($pollinterval);
-                $elapsed += $pollinterval;
-                continue;
-            }
-
-            $state = $status['status'] ?? null;
-            utils::debug("Poll #{$pollcount}: Operation state = {$state}", __METHOD__);
-
-            if ($state === 'succeeded') {
-                $targetid = $status['targetResourceId'] ?? null;
-                utils::debug("Poll #{$pollcount}: Operation succeeded with target ID: {$targetid}", __METHOD__);
-                return $targetid;
-            } else if ($state === 'failed') {
-                $error = $status['error'] ?? 'Unknown error';
-                throw new moodle_exception('teamsasyncfailed', 'local_o365', '', $error);
-            } else if ($state === 'notStarted' || $state === 'inProgress') {
-                sleep($pollinterval);
-                $elapsed += $pollinterval;
-                continue;
-            } else {
-                throw new moodle_exception('unknownasyncstate', 'local_o365', '', $state);
-            }
-        }
-
-        // Timeout.
-        utils::debug("Poll timeout after {$pollcount} polls ({$elapsed}s)", __METHOD__);
-        return null;
     }
 
     /**
