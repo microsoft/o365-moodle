@@ -26,6 +26,7 @@
 namespace local_o365\adminsetting;
 
 use core\url;
+use local_o365\permissions\feature_map;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -71,6 +72,24 @@ class verifysetup extends \admin_setting {
     }
 
     /**
+     * Whether a stored Verify setup result checked the permissions of the given features.
+     *
+     * @param \stdClass $result The stored result.
+     * @param array $features The features whose permissions have to be checked.
+     * @return bool
+     */
+    public static function result_matches_features(\stdClass $result, array $features): bool {
+        if (!isset($result->features) || !is_array($result->features)) {
+            return false;
+        }
+        $checked = $result->features;
+        sort($checked);
+        sort($features);
+
+        return $checked === $features;
+    }
+
+    /**
      * Return an XHTML string for the setting.
      *
      * @param mixed $data
@@ -86,7 +105,41 @@ class verifysetup extends \admin_setting {
             ['class' => 'refreshperms', 'style' => 'margin: 0 0 0.75rem']
         );
         $results = \html_writer::tag('div', '', ['class' => 'results']);
-        $settinghtml = $button . $results;
+
+        // The permissions that are checked depend on the features, so say which ones, as a list that is laid out in columns in
+        // styles.css, and where to change them.
+        $featurestocheck = feature_map::get_features_to_check();
+        $features = '';
+        foreach ($featurestocheck as $feature) {
+            $features .= \html_writer::tag('li', s(feature_map::get_feature_name($feature)));
+        }
+        $featuresnote = \html_writer::tag('p', get_string(
+            'settings_verifysetup_featuresnote',
+            'local_o365',
+            (object) ['url' => (new url('/local/o365/permissions.php'))->out()]
+        ));
+        $checked = get_string('settings_verifysetup_featureschecked', 'local_o365');
+        $featuresnote .= \html_writer::tag('p', $checked, ['class' => 'mb-1']);
+        $featuresnote .= \html_writer::tag('ul', $features, ['class' => 'mb-0']);
+        $featuresnote = \html_writer::div($featuresnote, 'alert alert-info local_o365_verifysetup_features');
+
+        // Features can come into use without a setting change, for example when an assignment uses OneNote, so a stored result
+        // that checked other features than the ones in use now is not shown, and the setup has to be verified again.
+        $lastresults = get_config('local_o365', 'verifysetupresult');
+        $stale = false;
+        if (!empty($lastresults)) {
+            $stored = preg_match('/^O:8:"stdClass":/', $lastresults) ? unserialize_object($lastresults) : false;
+            $stale = !empty($stored) && is_object($stored) && !self::result_matches_features($stored, $featurestocheck);
+        }
+        $stalenote = '';
+        if ($stale) {
+            $stalenote = \html_writer::div(
+                get_string('settings_verifysetup_featureschanged', 'local_o365'),
+                'alert alert-warning local_o365_verifysetup_featureschanged'
+            );
+        }
+
+        $settinghtml = $button . $featuresnote . $stalenote . $results;
 
         if (\local_o365\adminsetting\detectoidc::setup_step_complete() === true) {
             $existingsetting = $this->config_read($this->name);
@@ -107,8 +160,9 @@ class verifysetup extends \admin_setting {
         $scripturl = new url('/local/o365/classes/adminsetting/verifysetup.js');
         $settinghtml .= '<script src="' . $scripturl->out() . '"></script>';
 
-        $lastresults = get_config('local_o365', 'verifysetupresult');
-        if (!empty($lastresults)) {
+        if ($stale) {
+            $lastresults = json_encode(false);
+        } else if (!empty($lastresults)) {
             // The stored result is a serialized stdClass; anything else is treated as no result.
             $lastresults = preg_match('/^O:8:"stdClass":/', $lastresults) ? unserialize_object($lastresults) : false;
             $lastresults = (!empty($lastresults) && is_object($lastresults)) ? $lastresults : false;
