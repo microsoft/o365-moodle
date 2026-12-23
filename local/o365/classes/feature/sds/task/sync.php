@@ -362,6 +362,9 @@ class sync extends scheduled_task {
                         $groupobjectrec['timemodified'] = $now;
                         $groupobjectrec['id'] = $DB->insert_record('local_o365_objects', (object) $groupobjectrec);
                         \local_o365\feature\coursesync\utils::set_course_sync_enabled($course->id);
+                        // The groups of School Data Sync classes are education class groups, whose membership is hidden, and
+                        // course sync now reads their members.
+                        \local_o365\permissions\feature_map::record_education_class_use();
                         static::mtrace('Enabled two-way sync for course ' . $course->id, 4);
 
                         if ($teamsyncenabled) {

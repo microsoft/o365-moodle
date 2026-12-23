@@ -45,9 +45,9 @@ $(function() {
             strappdatareplyurlcorrect: 'Reply URL Correct',
             strappdatareplyurlincorrect: 'Reply URL Incorrect',
             strappdatareplyurlgeneralerror: 'Could not check reply url.',
-            strappdatasignonurlcorrect: 'Sign-on URL Correct.',
-            strappdatasignonurlincorrect: 'Sign-on URL Incorrect',
-            strappdatasignonurlgeneralerror: 'Could not check sign-on url.',
+            strappdatasignonurlcorrect: 'Home page URL correct.',
+            strappdatasignonurlincorrect: 'Home page URL incorrect',
+            strappdatasignonurlgeneralerror: 'Could not check the home page URL.',
             strdetectedval: 'Detected Value:',
             strcorrectval: 'Correct Value:',
 
@@ -341,6 +341,14 @@ $(function() {
                 dataType: 'json',
                 success: function(resp) {
                     main.refreshbutton.html(opts.strupdate);
+                    // The new result checked the features in use now.
+                    $('.local_o365_verifysetup_featureschanged').remove();
+                    if (resp && resp.data && $.isArray(resp.data.featurenames)) {
+                        var list = $('.local_o365_verifysetup_features ul').empty();
+                        $.each(resp.data.featurenames, function(i, name) {
+                            list.append($('<li>').text(name));
+                        });
+                    }
                     main.renderresults(resp);
                 },
                 error: function(data, errorThrown, textStatus) {

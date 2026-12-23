@@ -26,6 +26,7 @@
 namespace local_o365;
 
 use advanced_testcase;
+use local_o365\permissions\feature_map;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -93,8 +94,14 @@ final class observers_test extends advanced_testcase {
         $settings['local_o365 entratenant'] = ['local_o365', 'entratenant', true];
         $settings['local_o365 entratenantid'] = ['local_o365', 'entratenantid', true];
 
-        // Only the verify setup results are cleared for this, because the application token is still valid.
-        $settings['local_o365 coursesyncgroupchannels'] = ['local_o365', 'coursesyncgroupchannels', false];
+        // Only the verify setup results are cleared for the settings that turn features on or off, as they change the
+        // permissions to check, but the application token is still valid.
+        foreach (feature_map::FEATURE_SETTINGS as $name) {
+            $settings['local_o365 ' . $name] = ['local_o365', $name, false];
+        }
+
+        // Course requests from Teams need a permission of their own, and are on only when course requests are enabled.
+        $settings['core enablecourserequests'] = ['', 'enablecourserequests', false];
 
         return $settings;
     }
@@ -134,7 +141,7 @@ final class observers_test extends advanced_testcase {
             'auth_oidc customclaims' => ['auth_oidc', 'customclaims'],
             'auth_oidc secretexpiryrecipients' => ['auth_oidc', 'secretexpiryrecipients'],
             'local_o365 odburl' => ['local_o365', 'odburl'],
-            'local_o365 usersync' => ['local_o365', 'usersync'],
+            'local_o365 sdsteamsenabled' => ['local_o365', 'sdsteamsenabled'],
         ];
     }
 
@@ -152,6 +159,60 @@ final class observers_test extends advanced_testcase {
 
         $this->assertNotEmpty(get_config('local_o365', 'verifysetupresult'));
         $this->assertNotEmpty(get_config('local_o365', 'apptokens'));
+    }
+
+    /**
+     * Data provider for test_verifysetup_results_for_field_mapping_update().
+     *
+     * @return array
+     */
+    public static function field_mapping_update_provider(): array {
+        return [
+            'mapped to the teams' => ['mail', 'teams', true],
+            'no longer mapped to the teams' => ['teams', 'department', true],
+            'teams not involved' => ['mail', 'department', false],
+        ];
+    }
+
+    /**
+     * Test the verify setup results are cleared when a field mapping to the teams of the user is added or removed, as the
+     * teams need their own permission, and are kept for other field mapping changes.
+     *
+     * @param string $oldvalue The old remote field.
+     * @param string $value The new remote field.
+     * @param bool $cleared Whether the verify setup results are cleared.
+     */
+    #[DataProvider('field_mapping_update_provider')]
+    public function test_verifysetup_results_for_field_mapping_update(string $oldvalue, string $value, bool $cleared): void {
+        $this->set_connected();
+
+        add_to_config_log('field_map_department', $oldvalue, $value, 'auth_oidc');
+
+        if ($cleared) {
+            $this->assertEmpty(get_config('local_o365', 'verifysetupresult'));
+        } else {
+            $this->assertNotEmpty(get_config('local_o365', 'verifysetupresult'));
+        }
+        $this->assertNotEmpty(get_config('local_o365', 'apptokens'));
+    }
+
+    /**
+     * Test the user sync groups are checked for hidden membership when the setup is first verified, as they can't be checked
+     * before the site is connected to Microsoft Graph.
+     */
+    public function test_hidden_groups_checked_when_setup_first_verified(): void {
+        $this->resetAfterTest();
+        $tasks = fn() => \core\task\manager::get_adhoc_tasks(\local_o365\task\detecthiddengroups::class);
+
+        add_to_config_log('verifysetupresult', '', 'result', 'local_o365');
+        $this->assertEmpty($tasks());
+
+        set_config('usersyncgroupfilter', '11111111-2222-3333-4444-555555555555', 'local_o365');
+        add_to_config_log('verifysetupresult', 'result', 'result2', 'local_o365');
+        $this->assertEmpty($tasks());
+
+        add_to_config_log('verifysetupresult', '', 'result', 'local_o365');
+        $this->assertCount(1, $tasks());
     }
 
     /**

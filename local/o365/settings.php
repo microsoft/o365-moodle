@@ -145,6 +145,10 @@ if ($hassiteconfig) {
     $desc = new lang_string('settings_setup_step1_desc', 'local_o365', $CFG->wwwroot);
     $settings->add(new admin_setting_heading('local_o365_setup_step1', $label, $desc));
 
+    $permissionsurl = new url('/local/o365/permissions.php');
+    $configdesc = new lang_string('settings_setup_step1_permissions', 'local_o365', $permissionsurl->out());
+    $settings->add(new admin_setting_heading('local_o365_setup_step1permissions', '', $configdesc));
+
     $configdesc = new lang_string('settings_setup_step1clientcreds', 'local_o365', $oidcconfigpageurl->out());
     $settings->add(new admin_setting_heading('local_o365_setup_step1clientcreds', '', $configdesc));
 
@@ -223,6 +227,15 @@ if ($hassiteconfig) {
 
     // Remaining pages are only registered outside of install mode.
     if (empty($install)) {
+        // PERMISSIONS PAGE.
+        // Shown before an IdP type is chosen too, as it helps to register the app with only the permissions needed.
+        $ADMIN->add('local_o365_folder', new admin_externalpage(
+            'local_o365_permissions',
+            get_string('settings_header_permissions', 'local_o365'),
+            new url('/local/o365/permissions.php'),
+            'moodle/site:config'
+        ));
+
         // USER SYNC SETTINGS PAGE.
         $usersyncsettings = new \auth_oidc\adminsetting\auth_oidc_admin_settingpage(
             'local_o365_usersync',
