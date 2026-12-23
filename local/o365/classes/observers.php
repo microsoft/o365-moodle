@@ -54,6 +54,7 @@ use local_o365\feature\coursesync\main;
 use local_o365\oauth2\clientdata;
 use local_o365\oauth2\token;
 use local_o365\obj\o365user;
+use local_o365\permissions\feature_map;
 use local_o365\rest\unified;
 use local_o365\task\groupmembershipsync;
 use local_o365\task\processcourserequestapproval;
@@ -955,6 +956,21 @@ class observers {
                     // If client ID, IdP type, or authentication method has changed, Azure admin needs to provide consent again.
                     unset_config('adminconsent', 'local_o365');
             }
+
+            // Mapping a profile field to the teams of the user, or no longer doing so, changes the permissions that Verify setup
+            // checks.
+            if (
+                strpos($eventdata['other']['name'], 'field_map_') === 0 &&
+                ($eventdata['other']['value'] === 'teams' || $eventdata['other']['oldvalue'] === 'teams')
+            ) {
+                $clearverifysetupresult = true;
+            }
+        }
+
+        // Course requests from Teams need their own permission, and are turned on and off by this setting.
+        $plugin = $eventdata['other']['plugin'] ?? null;
+        if (empty($plugin) && $eventdata['other']['name'] === 'enablecourserequests') {
+            $clearverifysetupresult = true;
         }
 
         if ($eventdata['other']['plugin'] == 'local_o365') {
@@ -975,10 +991,24 @@ class observers {
                     // would be reused if it is not expired yet.
                     $clearapptokens = true;
 
-                    // No call to "break;" on purpose.
-                case 'coursesyncgroupchannels':
-                    // The verify setup results are for the previous tenant, or for the permissions required before the change.
+                    // The verify setup results are for the previous tenant.
                     $clearverifysetupresult = true;
+            }
+
+            // The verify setup results are for the permissions that the features used before the change need.
+            if (in_array($eventdata['other']['name'], feature_map::FEATURE_SETTINGS, true)) {
+                $clearverifysetupresult = true;
+            }
+
+            // The user sync groups can't be checked for hidden membership before the site is connected to Microsoft Graph, so
+            // check them when the setup is first verified.
+            if (
+                $eventdata['other']['name'] === 'verifysetupresult' &&
+                empty($eventdata['other']['oldvalue']) && !empty($eventdata['other']['value']) &&
+                (!empty(get_config('local_o365', 'usersyncgroupfilter')) ||
+                    !empty(get_config('local_o365', 'usersynccreationrestriction')))
+            ) {
+                \local_o365\task\detecthiddengroups::queue();
             }
         }
 

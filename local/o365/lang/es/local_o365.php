@@ -40,6 +40,7 @@ $string['settings_header_advanced'] = 'Avanzado';
 $string['settings_header_sds'] = 'Sincronización de SDS';
 $string['settings_header_teams'] = 'Configuración de Teams';
 $string['settings_header_moodle_app'] = 'Aplicación de Moodle para Teams';
+$string['settings_header_permissions'] = 'Permisos de la aplicación';
 
 // Setting sections in the "Setup" tab.
 $string['settings_setup_step1'] = 'Paso 1/2: Registrar Moodle en Microsoft Entra ID';
@@ -49,6 +50,7 @@ $string['settings_setup_step1_desc'] = 'Registre una nueva aplicación de Micros
 
 <p style="margin-top:10px"><a href="{$a}/local/o365/scripts/README.md" target="_blank">Haga clic aquí</a> para leer las instrucciones de ejecución del script.</p>
 <p>Cuando se le solicite, utilice el siguiente enlace como URL de Moodle:</p><h5><b>{$a}</b></h5>';
+$string['settings_setup_step1_permissions'] = '<p>Para registrar la aplicación solo con los permisos de Microsoft Graph que necesitan las funciones que usa, elija las funciones en la <a href="{$a}">página Permisos de la aplicación</a> y descargue allí el script.</p>';
 $string['settings_setup_step1clientcreds'] = '<br />Una vez que el script se haya ejecutado correctamente, copie el ID de aplicación y el secreto devueltos por el script en la <a href="{$a}">página de configuración del complemento de autenticación OpenID Connect</a>.';
 $string['settings_setup_step1_credentials_end'] = 'Si no puede configurar la aplicación de Microsoft Entra ID mediante PowerShell, <a href="{$a}" target="_blank">haga clic aquí</a> para ver las instrucciones de configuración manual.';
 $string['settings_setup_step1_continue'] = '<b>Una vez que haya introducido el ID de aplicación y el secreto, haga clic en "Guardar cambios" en la parte inferior de la página para continuar.</b><br /><br /><br /><br /><br />';
@@ -91,11 +93,14 @@ $string['settings_verifysetup_appdatadesc'] = 'Verifica que los parámetros corr
 $string['settings_verifysetup_appdatareplyurlcorrect'] = 'URL de respuesta correcta';
 $string['settings_verifysetup_appdatareplyurlincorrect'] = 'URL de respuesta incorrecta';
 $string['settings_verifysetup_appdatareplyurlgeneralerror'] = 'No se pudo comprobar la URL de respuesta.';
-$string['settings_verifysetup_appdatasignonurlcorrect'] = 'URL de inicio de sesión correcta.';
-$string['settings_verifysetup_appdatasignonurlincorrect'] = 'URL de inicio de sesión incorrecta';
-$string['settings_verifysetup_appdatasignonurlgeneralerror'] = 'No se pudo comprobar la URL de inicio de sesión.';
+$string['settings_verifysetup_appdatasignonurlcorrect'] = 'URL de la página principal correcta.';
+$string['settings_verifysetup_appdatasignonurlincorrect'] = 'URL de la página principal incorrecta';
+$string['settings_verifysetup_appdatasignonurlgeneralerror'] = 'No se pudo comprobar la URL de la página principal.';
 $string['settings_verifysetup_apppermscorrect'] = 'Los permisos de aplicación son correctos.';
 $string['settings_verifysetup_details'] = 'Esta herramienta consulta Microsoft Entra ID para asegurarse de que todo esté configurado correctamente. <br /><b>Nota:</b> Los cambios en la aplicación de Microsoft Entra ID pueden tardar un momento en aparecer aquí. Si ha realizado un cambio en la aplicación de Microsoft Entra ID y no lo ve reflejado aquí, espere un momento y vuelva a intentarlo.';
+$string['settings_verifysetup_featuresnote'] = 'Verificar la configuración solo comprueba los permisos de Microsoft Graph que necesitan las funciones que usa este sitio: las funciones detectadas a partir de su configuración y las funciones guardadas en la <a href="{$a->url}">página Permisos de la aplicación</a>. Para comprobar los permisos de otras funciones, guárdelas en la página Permisos de la aplicación.';
+$string['settings_verifysetup_featureschecked'] = 'Funciones comprobadas:';
+$string['settings_verifysetup_featureschanged'] = 'Las funciones en uso han cambiado desde la última verificación de la configuración, por lo que no se muestra el resultado anterior. Haga clic en Actualizar para comprobar los permisos que necesitan.';
 $string['settings_verifysetup_correctval'] = 'Valor correcto:';
 $string['settings_verifysetup_detectedval'] = 'Valor detectado:';
 $string['settings_verifysetup_update'] = 'Actualizar';
@@ -1185,6 +1190,64 @@ $string['settings_rolesync_revoke_details'] = 'Si se activa, los roles asignados
 $string['settings_rolesync_error_format'] = 'Línea de asignación no válida «{$a}». Use el formato origen=nombrecortorol[,nombrecortorol].';
 $string['settings_rolesync_error_group'] = 'ID de objeto de grupo no válido «{$a}». Debe ser un GUID.';
 $string['settings_rolesync_error_role'] = 'Nombre corto de rol desconocido o no admitido «{$a}». Solo se pueden usar roles que puedan asignarse en el contexto del sistema.';
+
+$string['permissions_alternatives'] = 'También se acepta';
+$string['permissions_alwayson'] = 'Siempre necesario';
+$string['permissions_application'] = 'Permisos de aplicación';
+$string['permissions_delegated'] = 'Permisos delegados';
+$string['permissions_download'] = 'Descargar script de PowerShell';
+$string['permissions_download_desc'] = 'El script registra una nueva aplicación de Microsoft Entra ID con los permisos indicados arriba y concede el consentimiento de administrador para ellos. El archivo README.md de la descarga explica cómo ejecutarlo. Si ya tiene una aplicación, compare sus permisos de API con los indicados arriba.';
+$string['permissions_download_help'] = 'Descarga un script que registra una aplicación con los permisos de las funciones marcadas. No se guarda nada.';
+$string['permissions_downloaderror'] = 'No se pudo crear el script de PowerShell.';
+$string['permissions_feature_appassign'] = 'Asignar usuarios a la aplicación';
+$string['permissions_feature_appassign_desc'] = 'Asigna a la aplicación de Microsoft Entra ID los usuarios que conecta la sincronización de usuarios.';
+$string['permissions_feature_calendarsync'] = 'Sincronización del calendario';
+$string['permissions_feature_calendarsync_desc'] = 'Sincroniza eventos entre los calendarios de Moodle y los de Outlook, incluidos los calendarios de los grupos de Microsoft 365 de los cursos.';
+$string['permissions_feature_cohortsync'] = 'Sincronización de cohortes y de roles del sistema';
+$string['permissions_feature_cohortsync_desc'] = 'Mantiene los miembros de las cohortes de Moodle al día con los grupos de Microsoft 365, y asigna roles del sistema de Moodle a los miembros de los grupos de Microsoft 365.';
+$string['permissions_feature_courserequest'] = 'Solicitudes de curso desde Teams';
+$string['permissions_feature_courserequest_desc'] = 'Permite a los profesores solicitar, desde el bloque Microsoft, un curso de Moodle para un equipo al que pertenecen, cuando las solicitudes de curso están habilitadas en Moodle. Los permisos de la sincronización de cursos cubren la lista de equipos, pero no la lectura de los miembros de un equipo de clase de Education solicitado, cuya pertenencia está oculta.';
+$string['permissions_feature_coursesync'] = 'Sincronización de cursos (grupos de Microsoft 365 y Teams)';
+$string['permissions_feature_coursesync_desc'] = 'Crea un grupo de Microsoft 365 o un equipo para los cursos de Moodle y mantiene sus propietarios y miembros al día con los profesores y estudiantes del curso.';
+$string['permissions_feature_educationclass'] = 'Equipos de clase de Education';
+$string['permissions_feature_educationclass_desc'] = 'Crea los equipos de los cursos como equipos de clase de Education, con tareas y un bloc de notas de clase. Se usa de forma predeterminada en inquilinos con una licencia de Education.';
+$string['permissions_feature_groupchannels'] = 'Un canal para cada grupo de Moodle';
+$string['permissions_feature_groupchannels_desc'] = 'Crea un canal en el equipo del curso para cada grupo del curso de Moodle, con los miembros del grupo.';
+$string['permissions_feature_hiddengroups'] = 'Grupos con pertenencia oculta';
+$string['permissions_feature_hiddengroups_desc'] = 'Permite que la integración de Microsoft 365 lea los miembros de los grupos cuya pertenencia está oculta: los grupos usados como filtro de grupo de la sincronización de usuarios, en la restricción de creación de usuarios o para suspender a los usuarios quitados del grupo, y los equipos de clase de Education que ha creado la sincronización de cursos. Sin esto, estos grupos parecen vacíos. Se detecta a partir de los grupos de Microsoft 365 al guardar la configuración de la sincronización de usuarios, y se registra cuando la sincronización de cursos crea un equipo de clase de Education.';
+$string['permissions_feature_integration'] = 'Integración de Microsoft 365';
+$string['permissions_feature_integration_desc'] = 'Conecta Moodle a Microsoft 365 mediante Microsoft Graph, en la página Configuración inicial de este plugin. Todas las funciones siguientes necesitan esta conexión.';
+$string['permissions_feature_onenote'] = 'Tareas de OneNote';
+$string['permissions_feature_onenote_desc'] = 'Permite a los estudiantes entregar tareas en OneNote, y a los profesores dar retroalimentación en OneNote.';
+$string['permissions_feature_repository'] = 'Repositorio de Microsoft 365';
+$string['permissions_feature_repository_desc'] = 'Permite a los usuarios añadir archivos de OneDrive y SharePoint en el selector de archivos de Moodle.';
+$string['permissions_feature_sds'] = 'School Data Sync';
+$string['permissions_feature_sds_desc'] = 'Crea cursos y matriculaciones de Moodle a partir de las clases de School Data Sync, y sincroniza campos del perfil de usuario desde School Data Sync.';
+$string['permissions_feature_sso'] = 'Inicio de sesión (SSO)';
+$string['permissions_feature_sso_desc'] = 'Los usuarios inician sesión en Moodle con su cuenta de Microsoft, a través del plugin de autenticación OpenID Connect. Todos los sitios lo necesitan.';
+$string['permissions_feature_teamsapp'] = 'Aplicación de Moodle en los equipos de los cursos';
+$string['permissions_feature_teamsapp_desc'] = 'Instala la aplicación de Moodle en los equipos de los cursos y añade una pestaña de Moodle a su canal General.';
+$string['permissions_feature_teamsfield'] = 'Equipos en un campo del perfil';
+$string['permissions_feature_teamsfield_desc'] = 'Rellena un campo del perfil de Moodle con los equipos de los que el usuario es miembro, cuando el campo está asignado a «Teams» en las Asignaciones de campos del plugin OpenID Connect. Lo usan la sincronización de usuarios y el inicio de sesión. Los permisos de la sincronización de cursos también lo cubren.';
+$string['permissions_feature_teamtemplate'] = 'Plantilla de equipo personalizada';
+$string['permissions_feature_teamtemplate_desc'] = 'Crea los equipos de los cursos a partir de una plantilla de equipo personalizada de su inquilino.';
+$string['permissions_feature_timezonesync'] = 'Sincronización de la zona horaria';
+$string['permissions_feature_timezonesync_desc'] = 'Establece la zona horaria de los usuarios de Moodle a partir de la configuración de su buzón de Outlook.';
+$string['permissions_feature_usersync'] = 'Sincronización de usuarios';
+$string['permissions_feature_usersync_desc'] = 'Crea, actualiza, suspende y elimina usuarios de Moodle según los usuarios de Microsoft Entra ID, y les asocia los usuarios de Moodle existentes.';
+$string['permissions_features'] = 'Funciones';
+$string['permissions_intro'] = 'Elija las funciones que usa para ver los permisos de Microsoft Graph que la aplicación de Microsoft Entra ID necesita para ellas. Verificar la configuración, en la página Configuración, comprueba los permisos de las funciones que usa este sitio, que se detectan a partir de su configuración, y de las funciones guardadas aquí. Las funciones detectadas o guardadas aparecen marcadas al principio.';
+$string['permissions_inuse'] = 'Usada por este sitio';
+$string['permissions_neededby'] = 'Necesario para';
+$string['permissions_neededfor'] = '{$a->description} (necesario para: {$a->features})';
+$string['permissions_none'] = 'Ninguno';
+$string['permissions_permission'] = 'Permiso';
+$string['permissions_requires'] = 'Necesita: {$a}';
+$string['permissions_save'] = 'Guardar para Verificar la configuración';
+$string['permissions_save_help'] = 'Guarda las funciones marcadas, para que Verificar la configuración también compruebe sus permisos, y muestra los permisos abajo.';
+$string['permissions_saved'] = 'Se guardaron las funciones elegidas. Verificar la configuración ahora también comprueba sus permisos. Vuelva a ejecutar Verificar la configuración en la página Configuración.';
+$string['permissions_show'] = 'Vista previa de los permisos';
+$string['permissions_show_help'] = 'Muestra abajo los permisos de Microsoft Graph de las funciones marcadas. No se guarda nada y Verificar la configuración no cambia.';
 
 // phpcs:enable moodle.Files.LangFilesOrdering.IncorrectOrder
 // phpcs:enable moodle.Files.LangFilesOrdering.UnexpectedComment

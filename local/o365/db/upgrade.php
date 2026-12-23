@@ -1754,5 +1754,38 @@ function xmldb_local_o365_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026042002.02, 'local', 'o365');
     }
 
+    if ($oldversion < 2026042004.01) {
+        // Verify setup now only checks the permissions that the features the site uses need. The stored result was checked
+        // against the permissions of all features, so it is cleared, and the Setup page asks for the setup to be verified again.
+        unset_config('verifysetupresult', 'local_o365');
+
+        // Course sync reads the members of the education class teams it created, which have hidden membership, whatever team
+        // template is chosen later. Record that they are used on sites whose course sync creates them.
+        // Without a template chosen, or with a custom template whose ID is empty, they are created when the tenant has an
+        // education licence.
+        $teamtype = (string) get_config('local_o365', 'team_type');
+        $default = $teamtype === '' ||
+            ($teamtype === 'custom' && trim((string) get_config('local_o365', 'team_type_custom_id')) === '');
+        if (
+            in_array(get_config('local_o365', 'coursesync'), ['onall', 'oncustom'], true) &&
+            ($teamtype === 'educationClass' || ($default && !empty(get_config('local_o365', 'education_license_cached'))))
+        ) {
+            set_config('educationclassused', 1, 'local_o365');
+        }
+
+        // School Data Sync links the education class groups of its classes to course sync when two-way sync is on.
+        if (!empty(get_config('local_o365', 'sdsenablecoursesync')) && !empty(get_config('local_o365', 'sdsschools'))) {
+            set_config('educationclassused', 1, 'local_o365');
+        }
+
+        // Groups with hidden membership need their own permission. Whether the user sync group settings use such a group is
+        // found when they are saved, so find it for the groups that are already set, from Microsoft Graph, outside the upgrade.
+        \local_o365\task\detecthiddengroups::queue();
+        mtrace('Queued adhoc task to find whether the user sync groups have hidden membership.');
+
+        // O365 savepoint reached.
+        upgrade_plugin_savepoint(true, 2026042004.01, 'local', 'o365');
+    }
+
     return true;
 }

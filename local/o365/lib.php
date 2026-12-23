@@ -484,8 +484,9 @@ function local_o365_get_duplicate_emails() {
  * tag hiding the surrounding Moodle breadcrumb and default page heading (which the plugin-wide heading and tab
  * bar replace).
  *
- * Renders a row of tab links to each settings sub-page, with the current page marked as active. The Moodle App
- * tab is included only when its feature is enabled.
+ * Renders a row of tab links to each settings sub-page, with the current page marked as active. Until an IdP type is
+ * chosen, only the Setup and App permissions tabs are included. The Moodle App tab is included only when its feature is
+ * enabled.
  *
  * @param string $currentpage Section ID of the currently active page.
  * @param string|null $subtitle Page-specific subtitle to print below the tab navigation, for a page nested under
@@ -496,6 +497,7 @@ function local_o365_get_duplicate_emails() {
 function local_o365_get_settings_nav_html(string $currentpage, ?string $subtitle = null): string {
     $pages = [
         'local_o365' => get_string('settings_header_setup', 'local_o365'),
+        'local_o365_permissions' => get_string('settings_header_permissions', 'local_o365'),
         'local_o365_usersync' => get_string('settings_header_usersync', 'local_o365'),
         'local_o365_rolesync' => get_string('settings_header_rolesync', 'local_o365'),
         'local_o365_coursesync' => get_string('settings_header_coursesync', 'local_o365'),
@@ -504,8 +506,8 @@ function local_o365_get_settings_nav_html(string $currentpage, ?string $subtitle
         'local_o365_teams' => get_string('settings_header_teams', 'local_o365'),
     ];
     if (!auth_oidc_is_idp_type_configured()) {
-        // Only the Setup page is useful until an IdP type is chosen.
-        $pages = array_slice($pages, 0, 1, true);
+        // Only the Setup and App permissions pages are useful until an IdP type is chosen.
+        $pages = array_slice($pages, 0, 2, true);
     } else {
         if (!local_o365_show_sds_tab()) {
             unset($pages['local_o365_sds']);
@@ -522,9 +524,14 @@ function local_o365_get_settings_nav_html(string $currentpage, ?string $subtitle
     $pageheading = get_string('settings_pageheading', 'local_o365', get_string('pluginname', 'local_o365'));
     $html .= html_writer::tag('h2', $pageheading);
 
+    // Tabs for admin_externalpage pages, which can't be opened through /admin/settings.php?section=.
+    $externalpageurls = [
+        'local_o365_permissions' => new moodle_url('/local/o365/permissions.php'),
+    ];
+
     $html .= html_writer::start_tag('ul', ['class' => 'nav nav-tabs mb-3']);
     foreach ($pages as $section => $label) {
-        $url = new moodle_url('/admin/settings.php', ['section' => $section]);
+        $url = $externalpageurls[$section] ?? new moodle_url('/admin/settings.php', ['section' => $section]);
         $linkattrs = ['class' => 'nav-link' . ($section === $currentpage ? ' active' : '')];
         $html .= html_writer::tag('li', html_writer::link($url, $label, $linkattrs), ['class' => 'nav-item']);
     }

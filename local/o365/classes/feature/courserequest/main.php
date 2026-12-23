@@ -30,6 +30,7 @@ use core_user;
 use course_request;
 use local_o365\httpclient;
 use local_o365\oauth2\clientdata;
+use local_o365\permissions\feature_map;
 use local_o365\rest\unified;
 use local_o365\utils;
 use moodle_exception;
@@ -128,6 +129,8 @@ class main {
     public function get_unmatched_teams_by_user_oid(string $userobjectid) {
         global $DB;
 
+        // Listing the teams needs a permission of its own, so record that the feature is used before they are listed.
+        feature_map::record_course_request_use();
         $userteams = $this->get_user_teams_by_user_oid($userobjectid);
 
         if ($userteams === false) {
