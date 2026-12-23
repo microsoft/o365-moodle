@@ -25,6 +25,7 @@
 
 use auth_oidc\form\application;
 use core\context\system;
+use core\output\notification;
 use core\url;
 
 require_once(dirname(__FILE__) . '/../../config.php');
@@ -220,6 +221,25 @@ if ($form->is_cancelled()) {
 
 echo $OUTPUT->header();
 echo auth_oidc_get_settings_nav_html('authsettingoidc', get_string('settings_page_application_wizard', 'auth_oidc'));
+
+// Point to the App permissions page of local_o365 to register the app in Microsoft Entra ID, when local_o365 is installed and
+// the IdP type is, or is not yet, Microsoft Entra ID. Other IdP types have no app in Microsoft Entra ID that local_o365 uses.
+$registerappidptypes = [
+    AUTH_OIDC_IDP_TYPE_NOT_CONNECTED,
+    AUTH_OIDC_IDP_TYPE_MICROSOFT_ENTRA_ID,
+    AUTH_OIDC_IDP_TYPE_MICROSOFT_IDENTITY_PLATFORM,
+];
+if (
+    auth_oidc_is_local_365_installed() &&
+    file_exists($CFG->dirroot . '/local/o365/permissions.php') &&
+    in_array((int) get_config('auth_oidc', 'idptype'), $registerappidptypes, true)
+) {
+    $registerapp = get_string('application_registerapp', 'auth_oidc', (object) [
+        'permissionsurl' => (new url('/local/o365/permissions.php'))->out(),
+        'docsurl' => get_docs_url('Microsoft_365#Option_B:_Manual_registration'),
+    ]);
+    echo $OUTPUT->notification($registerapp, notification::NOTIFY_INFO, false);
+}
 
 $form->display();
 

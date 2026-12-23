@@ -73,6 +73,9 @@ class ucp extends base {
             throw new moodle_exception('ucp_notconnected', 'local_o365');
         }
 
+        // Listing the Outlook calendars needs a permission, so Verify setup checks it from now on, even if listing them fails.
+        \local_o365\permissions\feature_map::record_calendar_sync_use();
+
         $calsync = new \local_o365\feature\calsync\main();
         $o365calendars = $calsync->get_calendars();
 

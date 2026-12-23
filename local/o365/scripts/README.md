@@ -16,6 +16,8 @@ This PowerShell script automates the process of creating and configuring a Micro
     - `Json/EntraIDOptionalClaims.json`
     - `Assets/moodle-logo.jpg`
 
+`Json/permissions.json` lists the Microsoft Graph permissions the app gets, by name. The script looks up their IDs in your tenant. The zip file shipped with the plugin has the permissions of all features. To give the app only the permissions of the features you use, download the zip file from the App permissions page of the Microsoft 365 integration settings in Moodle (Site administration > Plugins > Local plugins > Microsoft 365 integration > Permissions) instead.
+
 ## Usage
 1. Open PowerShell 7
 2. Navigate to the directory containing the script

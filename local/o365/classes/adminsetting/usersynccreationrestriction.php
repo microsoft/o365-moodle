@@ -27,6 +27,8 @@ namespace local_o365\adminsetting;
 
 use admin_setting;
 use local_o365\feature\usersync\main as usersync;
+use local_o365\permissions\feature_map;
+use local_o365\task\detecthiddengroups;
 use moodle_exception;
 
 defined('MOODLE_INTERNAL') || die();
@@ -108,7 +110,7 @@ class usersynccreationrestriction extends admin_setting {
      *
      * Extracted into its own method so tests can override it to inject a stub API client.
      *
-     * @return object An API client exposing get_groups_batch().
+     * @return object An API client exposing get_groups_batch() and get_group_by_name().
      * @throws moodle_exception
      */
     protected function get_group_api_client() {
@@ -129,8 +131,13 @@ class usersynccreationrestriction extends admin_setting {
         if (!isset($data['remotefield']) || !isset($data['value'])) {
             // Broken data, wipe setting.
             $this->config_write($this->name, serialize($newconfig));
+            feature_map::set_hidden_groups('usersynccreationrestrictionhidden', false);
             return '';
         }
+
+        // Whether a group of the restriction has hidden membership, as its members can only be read with an extra permission.
+        // It is null when this can't be found, and then the previous value is kept.
+        $hidden = false;
 
         if ($data['remotefield'] === 'o365groupid' && trim($data['value']) !== '') {
             $rawgroupids = array_filter(array_map('trim', explode(',', $data['value'])));
@@ -159,12 +166,21 @@ class usersynccreationrestriction extends admin_setting {
                         return get_string('settings_usersynccreationrestriction_invalidgroupid', 'local_o365', $groupid);
                     }
                 }
+                $hidden = feature_map::has_hidden_membership($foundgroups);
             } catch (moodle_exception $e) {
                 return get_string('settings_usersynccreationrestriction_groupvalidationerror', 'local_o365');
             }
 
             // Store a predictable comma-separated value after trimming and removing duplicates.
             $data['value'] = implode(', ', $groupids);
+        } else if ($data['remotefield'] === 'o365group' && trim($data['value']) !== '') {
+            // The group name is not checked when it is saved, so a group that can't be found doesn't stop the save.
+            try {
+                $group = $this->get_group_api_client()->get_group_by_name($data['value']);
+                $hidden = feature_map::has_hidden_membership([$group]);
+            } catch (moodle_exception $e) {
+                $hidden = null;
+            }
         }
 
         $newconfig = [
@@ -173,6 +189,12 @@ class usersynccreationrestriction extends admin_setting {
             'useregex' => (!empty($data['useregex'])) ? true : false,
         ];
         $this->config_write($this->name, serialize($newconfig));
+        if ($hidden !== null) {
+            feature_map::set_hidden_groups('usersynccreationrestrictionhidden', $hidden);
+        } else {
+            // Whether the group has hidden membership is found once Microsoft Graph can be reached.
+            detecthiddengroups::queue();
+        }
         return '';
     }
 

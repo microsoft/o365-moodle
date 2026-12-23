@@ -742,6 +742,8 @@ class unified extends o365api {
      * @throws moodle_exception
      */
     public function get_group_by_name(string $name): ?array {
+        // An apostrophe in an OData string literal is escaped by doubling it.
+        $name = str_replace("'", "''", $name);
         $response = $this->apicall('get', '/groups?$filter=displayName' . rawurlencode(' eq \'' . $name . '\''));
         $expectedparams = ['value' => null];
         $groups = $this->process_apicall_response($response, $expectedparams);

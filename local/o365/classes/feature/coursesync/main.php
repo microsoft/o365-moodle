@@ -29,6 +29,7 @@ namespace local_o365\feature\coursesync;
 use core\context\course;
 use core\lock\lock_config;
 use core\task\manager;
+use local_o365\permissions\feature_map;
 use local_o365\rest\unified;
 use moodle_exception;
 use stdClass;
@@ -300,6 +301,9 @@ class main {
         }
 
         $this->mtrace('Created education group ' . $response['id'] . ' for course #' . $course->id, $baselevel + 1);
+        // Education groups have hidden membership, so syncing their members needs a permission of its own as long as they are
+        // connected, even if the team template is changed later.
+        feature_map::record_education_class_use();
 
         $objectrecord = ['type' => 'group', 'subtype' => 'course', 'objectid' => $response['id'], 'moodleid' => $course->id,
             'o365name' => $displayname, 'timecreated' => $now, 'timemodified' => $now];
