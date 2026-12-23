@@ -40,6 +40,7 @@ $string['settings_header_advanced'] = 'Pokročilé';
 $string['settings_header_sds'] = 'Synchronizace SDS';
 $string['settings_header_teams'] = 'Nastavení Teams';
 $string['settings_header_moodle_app'] = 'Aplikace Moodle pro Teams';
+$string['settings_header_permissions'] = 'Oprávnění aplikace';
 
 // Setting sections in the "Setup" tab.
 $string['settings_setup_step1'] = 'Krok 1/2: Registrace Moodlu v Microsoft Entra ID';
@@ -49,6 +50,7 @@ $string['settings_setup_step1_desc'] = 'Zaregistrujte novou aplikaci Microsoft E
 
 <p style="margin-top:10px"><a href="{$a}/local/o365/scripts/README.md" target="_blank">Klikněte sem</a> a přečtěte si pokyny ke spuštění skriptu.</p>
 <p>Až budete vyzváni, použijte jako URL Moodlu následující odkaz:</p><h5><b>{$a}</b></h5>';
+$string['settings_setup_step1_permissions'] = '<p>Chcete-li aplikaci zaregistrovat jen s oprávněními Microsoft Graph, která potřebují používané funkce, vyberte funkce na <a href="{$a}">stránce Oprávnění aplikace</a> a stáhněte skript tam.</p>';
 $string['settings_setup_step1clientcreds'] = '<br />Po úspěšném provedení skriptu zkopírujte ID aplikace a tajný klíč vrácené skriptem na <a href="{$a}">stránku konfigurace ověřovacího modulu OpenID Connect</a>.';
 $string['settings_setup_step1_credentials_end'] = 'Pokud nemůžete nastavit aplikaci Microsoft Entra ID pomocí PowerShellu, <a href="{$a}" target="_blank">klikněte sem</a> pro pokyny k ručnímu nastavení.';
 $string['settings_setup_step1_continue'] = '<b>Po zadání ID aplikace a tajného klíče pokračujte kliknutím na „Uložit změny“ v dolní části stránky.</b><br /><br /><br /><br /><br />';
@@ -91,11 +93,14 @@ $string['settings_verifysetup_appdatadesc'] = 'Ověřuje, zda jsou v aplikaci En
 $string['settings_verifysetup_appdatareplyurlcorrect'] = 'Adresa URL odpovědi je správná';
 $string['settings_verifysetup_appdatareplyurlincorrect'] = 'Adresa URL odpovědi je nesprávná';
 $string['settings_verifysetup_appdatareplyurlgeneralerror'] = 'Nepodařilo se zkontrolovat adresu URL odpovědi.';
-$string['settings_verifysetup_appdatasignonurlcorrect'] = 'Adresa URL přihlášení je správná.';
-$string['settings_verifysetup_appdatasignonurlincorrect'] = 'Adresa URL přihlášení je nesprávná';
-$string['settings_verifysetup_appdatasignonurlgeneralerror'] = 'Nepodařilo se zkontrolovat adresu URL přihlášení.';
+$string['settings_verifysetup_appdatasignonurlcorrect'] = 'Adresa URL domovské stránky je správná.';
+$string['settings_verifysetup_appdatasignonurlincorrect'] = 'Adresa URL domovské stránky je nesprávná';
+$string['settings_verifysetup_appdatasignonurlgeneralerror'] = 'Nepodařilo se zkontrolovat adresu URL domovské stránky.';
 $string['settings_verifysetup_apppermscorrect'] = 'Oprávnění aplikace jsou správná.';
 $string['settings_verifysetup_details'] = 'Tento nástroj kontroluje v Microsoft Entra ID, zda je vše nastaveno správně. <br /><b>Poznámka:</b> Změny v aplikaci Microsoft Entra ID se zde mohou projevit až po chvíli. Pokud jste v aplikaci Microsoft Entra ID provedli změnu a nevidíte ji zde, chvíli počkejte a zkuste to znovu.';
+$string['settings_verifysetup_featuresnote'] = 'Ověření nastavení kontroluje jen oprávnění Microsoft Graph, která potřebují funkce používané tímto webem: funkce zjištěné z jeho nastavení a funkce uložené na <a href="{$a->url}">stránce Oprávnění aplikace</a>. Chcete-li kontrolovat oprávnění dalších funkcí, uložte je na stránce Oprávnění aplikace.';
+$string['settings_verifysetup_featureschecked'] = 'Kontrolované funkce:';
+$string['settings_verifysetup_featureschanged'] = 'Používané funkce se od posledního ověření nastavení změnily, proto se předchozí výsledek nezobrazuje. Kliknutím na Aktualizovat zkontrolujte oprávnění, která potřebují.';
 $string['settings_verifysetup_correctval'] = 'Správná hodnota:';
 $string['settings_verifysetup_detectedval'] = 'Zjištěná hodnota:';
 $string['settings_verifysetup_update'] = 'Aktualizovat';
@@ -1185,6 +1190,64 @@ $string['settings_rolesync_revoke_details'] = 'Je-li povoleno, role dříve při
 $string['settings_rolesync_error_format'] = 'Neplatný řádek mapování „{$a}“. Použijte formát zdroj=krátkýnázev[,krátkýnázev].';
 $string['settings_rolesync_error_group'] = 'Neplatné ID objektu skupiny „{$a}“. Musí jít o identifikátor GUID.';
 $string['settings_rolesync_error_role'] = 'Neznámý nebo nepodporovaný krátký název role „{$a}“. Lze použít pouze role, které lze přiřadit v systémovém kontextu.';
+
+$string['permissions_alternatives'] = 'Také přijímáno';
+$string['permissions_alwayson'] = 'Vždy potřeba';
+$string['permissions_application'] = 'Oprávnění aplikace';
+$string['permissions_delegated'] = 'Delegovaná oprávnění';
+$string['permissions_download'] = 'Stáhnout skript PowerShellu';
+$string['permissions_download_desc'] = 'Skript zaregistruje novou aplikaci Microsoft Entra ID s výše uvedenými oprávněními a udělí k nim souhlas správce. Soubor README.md ve stažené složce vysvětluje, jak skript spustit. Pokud už aplikaci máte, porovnejte její oprávnění API s výše uvedenými.';
+$string['permissions_download_help'] = 'Stáhne skript, který zaregistruje aplikaci s oprávněními zaškrtnutých funkcí. Nic se neuloží.';
+$string['permissions_downloaderror'] = 'Skript PowerShellu nelze vytvořit.';
+$string['permissions_feature_appassign'] = 'Přiřazení uživatelů k aplikaci';
+$string['permissions_feature_appassign_desc'] = 'Přiřadí uživatele, které propojí synchronizace uživatelů, k aplikaci v Microsoft Entra ID.';
+$string['permissions_feature_calendarsync'] = 'Synchronizace kalendáře';
+$string['permissions_feature_calendarsync_desc'] = 'Synchronizuje události mezi kalendáři Moodlu a kalendáři Outlooku, včetně kalendářů skupin Microsoft 365 kurzů.';
+$string['permissions_feature_cohortsync'] = 'Synchronizace kohort a synchronizace systémových rolí';
+$string['permissions_feature_cohortsync_desc'] = 'Udržuje členy kohort Moodlu v souladu se skupinami Microsoft 365 a přiřazuje systémové role Moodlu členům skupin Microsoft 365.';
+$string['permissions_feature_courserequest'] = 'Žádosti o kurz z Teams';
+$string['permissions_feature_courserequest_desc'] = 'Umožní učitelům z bloku Microsoft požádat o kurz Moodle pro tým, jehož jsou členy, pokud jsou v Moodle povoleny žádosti o kurz. Oprávnění synchronizace kurzů pokrývají výpis týmů, ale ne čtení členů požadovaného týmu třídy pro vzdělávání, jehož členství je skryté.';
+$string['permissions_feature_coursesync'] = 'Synchronizace kurzů (skupiny Microsoft 365 a týmy)';
+$string['permissions_feature_coursesync_desc'] = 'Vytvoří pro kurzy Moodlu skupinu Microsoft 365 nebo tým a udržuje jejich vlastníky a členy v souladu s učiteli a studenty kurzu.';
+$string['permissions_feature_educationclass'] = 'Týmy tříd pro vzdělávání';
+$string['permissions_feature_educationclass_desc'] = 'Vytváří týmy kurzů jako týmy tříd pro vzdělávání, s úkoly a poznámkovým blokem předmětu. Ve výchozím nastavení se používá u tenantů s licencí pro vzdělávání.';
+$string['permissions_feature_groupchannels'] = 'Kanál pro každou skupinu Moodle';
+$string['permissions_feature_groupchannels_desc'] = 'Vytvoří v týmu kurzu kanál pro každou skupinu v kurzu Moodlu, se členy skupiny.';
+$string['permissions_feature_hiddengroups'] = 'Skupiny se skrytým členstvím';
+$string['permissions_feature_hiddengroups_desc'] = 'Umožní integraci Microsoft 365 číst členy skupin se skrytým členstvím: skupin používaných jako filtr skupin synchronizace uživatelů, v omezení vytváření uživatelů nebo k pozastavení uživatelů odebraných ze skupiny, a týmů tříd pro vzdělávání, které vytvořila synchronizace kurzů. Bez toho se tyto skupiny jeví jako prázdné. Zjistí se ze skupin v Microsoft 365 při uložení nastavení synchronizace uživatelů a zaznamená se, když synchronizace kurzů vytvoří tým třídy pro vzdělávání.';
+$string['permissions_feature_integration'] = 'Integrace Microsoft 365';
+$string['permissions_feature_integration_desc'] = 'Propojí Moodle s Microsoft 365 přes Microsoft Graph, na stránce Nastavení tohoto modulu. Všechny níže uvedené funkce toto propojení potřebují.';
+$string['permissions_feature_onenote'] = 'Úkoly OneNote';
+$string['permissions_feature_onenote_desc'] = 'Umožňuje studentům odevzdávat úkoly ve OneNotu a učitelům dávat zpětnou vazbu ve OneNotu.';
+$string['permissions_feature_repository'] = 'Úložiště Microsoft 365';
+$string['permissions_feature_repository_desc'] = 'Umožňuje uživatelům přidávat soubory z OneDrivu a SharePointu ve výběru souborů Moodlu.';
+$string['permissions_feature_sds'] = 'School Data Sync';
+$string['permissions_feature_sds_desc'] = 'Vytváří kurzy a zápisy v Moodlu z tříd School Data Sync a synchronizuje pole uživatelských profilů ze School Data Sync.';
+$string['permissions_feature_sso'] = 'Přihlášení (SSO)';
+$string['permissions_feature_sso_desc'] = 'Uživatelé se do Moodlu přihlašují svým účtem Microsoft prostřednictvím ověřovacího modulu OpenID Connect. Každý web to potřebuje.';
+$string['permissions_feature_teamsapp'] = 'Aplikace Moodle v týmech kurzů';
+$string['permissions_feature_teamsapp_desc'] = 'Nainstaluje aplikaci Moodle do týmů kurzů a přidá kartu Moodle do jejich kanálu Obecné.';
+$string['permissions_feature_teamsfield'] = 'Týmy v poli profilu';
+$string['permissions_feature_teamsfield_desc'] = 'Vyplní pole profilu Moodle týmy, jejichž je uživatel členem, pokud je pole v Mapování polí pluginu OpenID Connect namapováno na „Teams“. Používá se při synchronizaci uživatelů a při přihlášení uživatelů. Pokrývají ho i oprávnění synchronizace kurzů.';
+$string['permissions_feature_teamtemplate'] = 'Vlastní šablona týmu';
+$string['permissions_feature_teamtemplate_desc'] = 'Vytváří týmy kurzů z vlastní šablony týmu vašeho tenanta.';
+$string['permissions_feature_timezonesync'] = 'Synchronizace časového pásma';
+$string['permissions_feature_timezonesync_desc'] = 'Nastaví časové pásmo uživatelů Moodlu podle nastavení jejich poštovní schránky Outlook.';
+$string['permissions_feature_usersync'] = 'Synchronizace uživatelů';
+$string['permissions_feature_usersync_desc'] = 'Vytváří, aktualizuje, pozastavuje a odstraňuje uživatele Moodlu podle uživatelů v Microsoft Entra ID a páruje s nimi existující uživatele Moodlu.';
+$string['permissions_features'] = 'Funkce';
+$string['permissions_intro'] = 'Vyberte funkce, které používáte, a zobrazí se oprávnění Microsoft Graph, která pro ně aplikace v Microsoft Entra ID potřebuje. Ověření nastavení na stránce Nastavení kontroluje oprávnění funkcí, které tento web používá a které se zjistí z jeho nastavení, a funkcí uložených zde. Zjištěné nebo uložené funkce jsou na začátku zaškrtnuté.';
+$string['permissions_inuse'] = 'Používá tento web';
+$string['permissions_neededby'] = 'Potřeba pro';
+$string['permissions_neededfor'] = '{$a->description} (potřeba pro: {$a->features})';
+$string['permissions_none'] = 'Žádná';
+$string['permissions_permission'] = 'Oprávnění';
+$string['permissions_requires'] = 'Vyžaduje: {$a}';
+$string['permissions_save'] = 'Uložit pro ověření nastavení';
+$string['permissions_save_help'] = 'Uloží zaškrtnuté funkce, aby ověření nastavení kontrolovalo i jejich oprávnění, a níže zobrazí oprávnění.';
+$string['permissions_saved'] = 'Vybrané funkce byly uloženy. Ověření nastavení nyní kontroluje i jejich oprávnění. Spusťte znovu ověření nastavení na stránce Nastavení.';
+$string['permissions_show'] = 'Náhled oprávnění';
+$string['permissions_show_help'] = 'Níže zobrazí oprávnění Microsoft Graph zaškrtnutých funkcí. Nic se neuloží a ověření nastavení se nezmění.';
 
 // phpcs:enable moodle.Files.LangFilesOrdering.IncorrectOrder
 // phpcs:enable moodle.Files.LangFilesOrdering.UnexpectedComment

@@ -311,3 +311,36 @@ button.local_o365_manual_login_button.enabled {
     color: #6c757d;
     list-style: none;
 }
+
+/* App permissions page: the features are a full-width list of checkboxes, each with its name and description, without labels. */
+.local_o365_permissions_form [id^="fitem_id_feature_"] > .col-md-3,
+.local_o365_permissions_form #fgroup_id_buttons > .col-md-3,
+.local_o365_permissions_form #fitem_id_buttonshelp > .col-md-3 {
+    display: none;
+}
+
+.local_o365_permissions_form [id^="fitem_id_feature_"] > .col-md-9,
+.local_o365_permissions_form #fgroup_id_buttons > .col-md-9,
+.local_o365_permissions_form #fitem_id_buttonshelp > .col-md-9 {
+    flex: 0 0 100%;
+    max-width: 100%;
+}
+
+/* App permissions page: sub-features are indented under the features they need. */
+.local_o365_permissions_form div.fitem.local_o365_feature_level1 {
+    margin-left: 2rem;
+}
+
+.local_o365_permissions_form div.fitem.local_o365_feature_level2 {
+    margin-left: 4rem;
+}
+
+.local_o365_permissions_form div.fitem.local_o365_feature_level3 {
+    margin-left: 6rem;
+}
+
+/* Verify setup: the features whose permissions are checked, in up to three columns. */
+.local_o365_verifysetup_features ul {
+    columns: 16rem 3;
+    column-gap: 2rem;
+}

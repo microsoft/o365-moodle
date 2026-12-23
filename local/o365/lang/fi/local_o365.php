@@ -40,6 +40,7 @@ $string['settings_header_advanced'] = 'Lisäasetukset';
 $string['settings_header_sds'] = 'SDS-synkronointi';
 $string['settings_header_teams'] = 'Teams-asetukset';
 $string['settings_header_moodle_app'] = 'Teams Moodle -sovellus';
+$string['settings_header_permissions'] = 'Sovelluksen käyttöoikeudet';
 
 // Setting sections in the "Setup" tab.
 $string['settings_setup_step1'] = 'Vaihe 1/2: Rekisteröi Moodle Microsoft Entra ID:ssä';
@@ -49,6 +50,7 @@ $string['settings_setup_step1_desc'] = 'Rekisteröi uusi Microsoft Entra ID -sov
 
 <p style="margin-top:10px"><a href="{$a}/local/o365/scripts/README.md" target="_blank">Napsauta tästä</a> lukeaksesi ohjeet komentosarjan suorittamiseen.</p>
 <p>Kun sinua pyydetään, käytä seuraavaa linkkiä Moodlen URL-osoitteena:</p><h5><b>{$a}</b></h5>';
+$string['settings_setup_step1_permissions'] = '<p>Jos haluat rekisteröidä sovelluksen vain niillä Microsoft Graph -käyttöoikeuksilla, joita käyttämäsi ominaisuudet tarvitsevat, valitse ominaisuudet <a href="{$a}">Sovelluksen käyttöoikeudet -sivulla</a> ja lataa komentosarja sieltä.</p>';
 $string['settings_setup_step1clientcreds'] = '<br />Kun komentosarja on suoritettu onnistuneesti, kopioi sen palauttamat sovellustunnus (Application ID) ja salaisuus (Secret) <a href="{$a}">OpenID Connect -todennuslisäosan asetussivulle</a>.';
 $string['settings_setup_step1_credentials_end'] = 'Jos et pysty määrittämään Microsoft Entra ID -sovellusta PowerShellin avulla, <a href="{$a}" target="_blank">napsauta tästä</a> saadaksesi ohjeet manuaaliseen määritykseen.';
 $string['settings_setup_step1_continue'] = '<b>Kun olet antanut sovellustunnuksen ja salaisuuden, jatka valitsemalla sivun alareunasta "Tallenna muutokset".</b><br /><br /><br /><br /><br />';
@@ -91,11 +93,14 @@ $string['settings_verifysetup_appdatadesc'] = 'Tarkistaa, että Entra ID -sovell
 $string['settings_verifysetup_appdatareplyurlcorrect'] = 'Vastauksen URL-osoite on oikein';
 $string['settings_verifysetup_appdatareplyurlincorrect'] = 'Vastauksen URL-osoite on virheellinen';
 $string['settings_verifysetup_appdatareplyurlgeneralerror'] = 'Vastauksen URL-osoitetta ei voitu tarkistaa.';
-$string['settings_verifysetup_appdatasignonurlcorrect'] = 'Kirjautumisen URL-osoite on oikein.';
-$string['settings_verifysetup_appdatasignonurlincorrect'] = 'Kirjautumisen URL-osoite on virheellinen';
-$string['settings_verifysetup_appdatasignonurlgeneralerror'] = 'Kirjautumisen URL-osoitetta ei voitu tarkistaa.';
+$string['settings_verifysetup_appdatasignonurlcorrect'] = 'Kotisivun URL-osoite on oikein.';
+$string['settings_verifysetup_appdatasignonurlincorrect'] = 'Kotisivun URL-osoite on virheellinen';
+$string['settings_verifysetup_appdatasignonurlgeneralerror'] = 'Kotisivun URL-osoitetta ei voitu tarkistaa.';
 $string['settings_verifysetup_apppermscorrect'] = 'Sovelluksen käyttöoikeudet ovat oikein.';
 $string['settings_verifysetup_details'] = 'Tämä työkalu tarkistaa Microsoft Entra ID:stä, että kaikki on määritetty oikein. <br /><b>Huomautus:</b> Microsoft Entra ID -sovellukseen tehdyt muutokset voivat näkyä täällä pienellä viiveellä. Jos olet tehnyt muutoksen Microsoft Entra ID -sovellukseen etkä näe sitä täällä, odota hetki ja yritä uudelleen.';
+$string['settings_verifysetup_featuresnote'] = 'Asetusten tarkistus tarkistaa vain ne Microsoft Graph -käyttöoikeudet, joita tämän sivuston käyttämät ominaisuudet tarvitsevat: sen asetuksista tunnistetut ominaisuudet ja <a href="{$a->url}">Sovelluksen käyttöoikeudet -sivulle</a> tallennetut ominaisuudet. Jos haluat tarkistaa muiden ominaisuuksien käyttöoikeudet, tallenna ne Sovelluksen käyttöoikeudet -sivulla.';
+$string['settings_verifysetup_featureschecked'] = 'Tarkistetut ominaisuudet:';
+$string['settings_verifysetup_featureschanged'] = 'Käytössä olevat ominaisuudet ovat muuttuneet asetusten edellisen tarkistuksen jälkeen, joten edellistä tulosta ei näytetä. Tarkista niiden tarvitsemat käyttöoikeudet valitsemalla Päivitä.';
 $string['settings_verifysetup_correctval'] = 'Oikea arvo:';
 $string['settings_verifysetup_detectedval'] = 'Tunnistettu arvo:';
 $string['settings_verifysetup_update'] = 'Päivitä';
@@ -1185,6 +1190,64 @@ $string['settings_rolesync_revoke_details'] = 'Kun asetus on käytössä, ryhmie
 $string['settings_rolesync_error_format'] = 'Virheellinen yhdistämisrivi "{$a}". Käytä muotoa lähde=lyhytnimi[,lyhytnimi].';
 $string['settings_rolesync_error_group'] = 'Virheellinen ryhmän objektitunnus "{$a}". Sen on oltava GUID.';
 $string['settings_rolesync_error_role'] = 'Tuntematon tai ei-tuettu roolin lyhyt nimi "{$a}". Vain järjestelmäkontekstissa määritettävissä olevia rooleja voi käyttää.';
+
+$string['permissions_alternatives'] = 'Hyväksytään myös';
+$string['permissions_alwayson'] = 'Tarvitaan aina';
+$string['permissions_application'] = 'Sovelluksen käyttöoikeudet';
+$string['permissions_delegated'] = 'Delegoidut käyttöoikeudet';
+$string['permissions_download'] = 'Lataa PowerShell-komentosarja';
+$string['permissions_download_desc'] = 'Komentosarja rekisteröi uuden Microsoft Entra ID -sovelluksen yllä luetelluilla käyttöoikeuksilla ja myöntää niille järjestelmänvalvojan suostumuksen. Latauksen README.md-tiedosto kertoo, miten se suoritetaan. Jos sinulla on jo sovellus, vertaa sen API-käyttöoikeuksia yllä lueteltuihin.';
+$string['permissions_download_help'] = 'Lataa komentosarjan, joka rekisteröi sovelluksen valittujen ominaisuuksien käyttöoikeuksilla. Mitään ei tallenneta.';
+$string['permissions_downloaderror'] = 'PowerShell-komentosarjaa ei voitu luoda.';
+$string['permissions_feature_appassign'] = 'Käyttäjien määrittäminen sovellukseen';
+$string['permissions_feature_appassign_desc'] = 'Määrittää käyttäjien synkronoinnin yhdistämät käyttäjät Microsoft Entra ID:n sovellukseen.';
+$string['permissions_feature_calendarsync'] = 'Kalenterin synkronointi';
+$string['permissions_feature_calendarsync_desc'] = 'Synkronoi tapahtumat Moodlen kalentereiden ja Outlook-kalentereiden välillä, mukaan lukien kurssien Microsoft 365 -ryhmien kalenterit.';
+$string['permissions_feature_cohortsync'] = 'Kohorttien ja järjestelmäroolien synkronointi';
+$string['permissions_feature_cohortsync_desc'] = 'Pitää Moodlen kohorttien jäsenet ajan tasalla Microsoft 365 -ryhmien kanssa ja määrittää Moodlen järjestelmäroolit Microsoft 365 -ryhmien jäsenille.';
+$string['permissions_feature_courserequest'] = 'Kurssipyynnöt Teamsista';
+$string['permissions_feature_courserequest_desc'] = 'Antaa opettajien pyytää Microsoft-lohkosta Moodle-kurssia tiimille, jonka jäseniä he ovat, kun kurssipyynnöt ovat käytössä Moodlessa. Kurssien synkronoinnin käyttöoikeudet kattavat tiimien luetteloinnin, mutta eivät pyydetyn Education-luokkatiimin jäsenten lukemista, koska sen jäsenyys on piilotettu.';
+$string['permissions_feature_coursesync'] = 'Kurssien synkronointi (Microsoft 365 -ryhmät ja Teams)';
+$string['permissions_feature_coursesync_desc'] = 'Luo Moodle-kursseille Microsoft 365 -ryhmän tai tiimin ja pitää sen omistajat ja jäsenet ajan tasalla kurssin opettajien ja opiskelijoiden kanssa.';
+$string['permissions_feature_educationclass'] = 'Education-luokkatiimit';
+$string['permissions_feature_educationclass_desc'] = 'Luo kurssien tiimit Education-luokkatiimeinä tehtävineen ja luokan muistikirjoineen. Käytetään oletuksena vuokraajissa, joilla on Education-käyttöoikeus.';
+$string['permissions_feature_groupchannels'] = 'Kanava kullekin Moodle-ryhmälle';
+$string['permissions_feature_groupchannels_desc'] = 'Luo kurssin tiimiin kanavan jokaiselle Moodle-kurssin ryhmälle ryhmän jäsenineen.';
+$string['permissions_feature_hiddengroups'] = 'Ryhmät, joiden jäsenyys on piilotettu';
+$string['permissions_feature_hiddengroups_desc'] = 'Antaa Microsoft 365 -integroinnin lukea niiden ryhmien jäsenet, joiden jäsenyys on piilotettu: käyttäjien synkronoinnin ryhmäsuodattimena, käyttäjien luonnin rajoituksessa tai ryhmästä poistettujen käyttäjien jäädyttämiseen käytetyt ryhmät sekä kurssien synkronoinnin luomat Education-luokkatiimit. Ilman tätä nämä ryhmät näyttävät tyhjiltä. Tunnistetaan Microsoft 365:n ryhmistä, kun käyttäjien synkronoinnin asetukset tallennetaan, ja kirjataan, kun kurssien synkronointi luo Education-luokkatiimin.';
+$string['permissions_feature_integration'] = 'Microsoft 365 -integrointi';
+$string['permissions_feature_integration_desc'] = 'Yhdistää Moodlen Microsoft 365:een Microsoft Graphin kautta tämän lisäosan Määritys-sivulla. Kaikki alla olevat ominaisuudet tarvitsevat tämän yhteyden.';
+$string['permissions_feature_onenote'] = 'OneNote-tehtävät';
+$string['permissions_feature_onenote_desc'] = 'Antaa opiskelijoiden palauttaa tehtäviä OneNotessa ja opettajien antaa palautetta OneNotessa.';
+$string['permissions_feature_repository'] = 'Microsoft 365 -tietovarasto';
+$string['permissions_feature_repository_desc'] = 'Antaa käyttäjien lisätä tiedostoja OneDrivesta ja SharePointista Moodlen tiedostovalitsimessa.';
+$string['permissions_feature_sds'] = 'School Data Sync';
+$string['permissions_feature_sds_desc'] = 'Luo Moodle-kurssit ja kurssirekisteröinnit School Data Syncin luokista ja synkronoi käyttäjäprofiilin kentät School Data Syncistä.';
+$string['permissions_feature_sso'] = 'Kirjautuminen (SSO)';
+$string['permissions_feature_sso_desc'] = 'Käyttäjät kirjautuvat Moodleen Microsoft-tilillään OpenID Connect -todennuslisäosan kautta. Jokainen sivusto tarvitsee tämän.';
+$string['permissions_feature_teamsapp'] = 'Moodle-sovellus kurssien tiimeissä';
+$string['permissions_feature_teamsapp_desc'] = 'Asentaa Moodle-sovelluksen kurssien tiimeihin ja lisää Moodle-välilehden niiden Yleinen-kanavalle.';
+$string['permissions_feature_teamsfield'] = 'Tiimit profiilikentässä';
+$string['permissions_feature_teamsfield_desc'] = 'Täyttää Moodlen profiilikenttään tiimit, joiden jäsen käyttäjä on, kun kenttä on yhdistetty kohteeseen ”Teams” OpenID Connect -lisäosan Kenttien vastaavuuksissa. Käytetään käyttäjien synkronoinnissa ja kirjautumisen yhteydessä. Kurssien synkronoinnin käyttöoikeudet kattavat myös tämän.';
+$string['permissions_feature_teamtemplate'] = 'Mukautettu tiimimalli';
+$string['permissions_feature_teamtemplate_desc'] = 'Luo kurssien tiimit vuokraajasi mukautetusta tiimimallista.';
+$string['permissions_feature_timezonesync'] = 'Aikavyöhykkeen synkronointi';
+$string['permissions_feature_timezonesync_desc'] = 'Asettaa Moodle-käyttäjien aikavyöhykkeen heidän Outlook-postilaatikkonsa asetuksista.';
+$string['permissions_feature_usersync'] = 'Käyttäjien synkronointi';
+$string['permissions_feature_usersync_desc'] = 'Luo, päivittää, jäädyttää ja poistaa Moodle-käyttäjiä Microsoft Entra ID:n käyttäjien perusteella ja yhdistää olemassa olevat Moodle-käyttäjät heihin.';
+$string['permissions_features'] = 'Ominaisuudet';
+$string['permissions_intro'] = 'Valitse käyttämäsi ominaisuudet, niin näet Microsoft Graph -käyttöoikeudet, joita Microsoft Entra ID:n sovellus tarvitsee niitä varten. Asetusten tarkistus Asetukset-sivulla tarkistaa niiden ominaisuuksien käyttöoikeudet, joita tämä sivusto käyttää ja jotka tunnistetaan sen asetuksista, sekä tähän tallennettujen ominaisuuksien käyttöoikeudet. Tunnistetut tai tallennetut ominaisuudet ovat aluksi valittuina.';
+$string['permissions_inuse'] = 'Tämä sivusto käyttää';
+$string['permissions_neededby'] = 'Tarvitaan kohteelle';
+$string['permissions_neededfor'] = '{$a->description} (tarvitaan kohteelle: {$a->features})';
+$string['permissions_none'] = 'Ei mitään';
+$string['permissions_permission'] = 'Käyttöoikeus';
+$string['permissions_requires'] = 'Tarvitsee: {$a}';
+$string['permissions_save'] = 'Tallenna asetusten tarkistusta varten';
+$string['permissions_save_help'] = 'Tallentaa valitut ominaisuudet, jotta asetusten tarkistus tarkistaa myös niiden käyttöoikeudet, ja näyttää käyttöoikeudet alla.';
+$string['permissions_saved'] = 'Valitut ominaisuudet tallennettiin. Asetusten tarkistus tarkistaa nyt myös niiden käyttöoikeudet. Suorita asetusten tarkistus uudelleen Asetukset-sivulla.';
+$string['permissions_show'] = 'Esikatsele käyttöoikeuksia';
+$string['permissions_show_help'] = 'Näyttää alla valittujen ominaisuuksien Microsoft Graph -käyttöoikeudet. Mitään ei tallenneta, eikä asetusten tarkistus muutu.';
 
 // phpcs:enable moodle.Files.LangFilesOrdering.IncorrectOrder
 // phpcs:enable moodle.Files.LangFilesOrdering.UnexpectedComment

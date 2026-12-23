@@ -249,6 +249,7 @@ $string['settings_section_authentication'] = 'Uwierzytelnianie';
 $string['settings_section_endpoints'] = 'Punkty końcowe';
 $string['settings_section_other_params'] = 'Pozostałe parametry';
 $string['settings_section_secret_expiry_notification'] = 'Powiadomienie o wygaśnięciu klucza tajnego';
+$string['application_registerapp'] = 'Aby zarejestrować Moodle w Microsoft Entra ID, użyj <a href="{$a->permissionsurl}">strony Uprawnienia aplikacji</a> wtyczki Integracja pakietu Microsoft 365: wybierz funkcje, których zamierzasz używać, a następnie pobierz i uruchom skrypt PowerShell. Skrypt tworzy aplikację tylko z uprawnieniami Microsoft Graph potrzebnymi tym funkcjom i wyświetla jej identyfikator aplikacji oraz klucz tajny, które następnie wpisujesz na tej stronie. Aby zarejestrować aplikację ręcznie, wykonaj <a href="{$a->docsurl}">kroki rejestracji ręcznej</a>.';
 $string['application_updated'] = 'Ustawienia aplikacji OpenID Connect zostały zaktualizowane.';
 $string['application_updated_microsoft'] = 'Ustawienie aplikacji OpenID Connect zostało zaktualizowane.<br/>
 <span class="warning" style="color: red;">Jeśli zaktualizowano ustawienia „Typ dostawcy tożsamości (IdP)” lub „Metoda uwierzytelniania klienta”, administrator Microsoft Entra ID będzie musiał ponownie <b>Udziel zgody administratora</b> i <b>Sprawdź konfigurację</b> na stronie konfiguracji integracji z Microsoft 365.</span>';

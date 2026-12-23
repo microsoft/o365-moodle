@@ -249,6 +249,7 @@ $string['settings_section_authentication'] = '認証';
 $string['settings_section_endpoints'] = 'エンドポイント';
 $string['settings_section_other_params'] = 'その他のパラメータ';
 $string['settings_section_secret_expiry_notification'] = 'シークレット有効期限通知';
+$string['application_registerapp'] = 'Microsoft Entra ID に Moodle を登録するには、Microsoft 365の統合プラグインの<a href="{$a->permissionsurl}">アプリのアクセス許可ページ</a>を使用してください。使用する予定の機能を選択し、PowerShell スクリプトをダウンロードして実行します。スクリプトは、それらの機能に必要な Microsoft Graph のアクセス許可だけを持つアプリを作成し、そのアプリケーション ID とシークレットを表示します。これらをこのページに入力してください。アプリを手動で登録する場合は、<a href="{$a->docsurl}">手動登録の手順</a>に従ってください。';
 $string['application_updated'] = 'OpenID Connectアプリケーション設定が更新されました。';
 $string['application_updated_microsoft'] = 'OpenID Connectアプリケーション設定が更新されました。<br/>
 <span class="warning" style="color: red;">「IDプロバイダ (IdP) タイプ」または「クライアント認証方法」の設定が更新された場合、Microsoft Entra IDの管理者がMicrosoft 365統合の設定ページで再度<b>管理者の同意を与える</b>および<b>設定を確認する</b>を実行する必要があります。</span>';

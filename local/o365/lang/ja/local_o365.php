@@ -40,6 +40,7 @@ $string['settings_header_advanced'] = '詳細';
 $string['settings_header_sds'] = 'SDS同期';
 $string['settings_header_teams'] = 'Teams設定';
 $string['settings_header_moodle_app'] = 'Teams Moodleアプリ';
+$string['settings_header_permissions'] = 'アプリのアクセス許可';
 
 // Setting sections in the "Setup" tab.
 $string['settings_setup_step1'] = 'ステップ 1/2: MoodleをMicrosoft Entra IDに登録する';
@@ -49,6 +50,7 @@ $string['settings_setup_step1_desc'] = 'PowerShellを使用して、Moodle統合
 
 <p style="margin-top:10px">スクリプトの実行手順については、<a href="{$a}/local/o365/scripts/README.md" target="_blank">こちらをクリック</a>してください。</p>
 <p>入力を求められた場合、MoodleのURLとして次のリンクを使用してください:</p><h5><b>{$a}</b></h5>';
+$string['settings_setup_step1_permissions'] = '<p>使用する機能に必要な Microsoft Graph のアクセス許可だけでアプリを登録するには、<a href="{$a}">アプリのアクセス許可ページ</a>で機能を選択し、そこからスクリプトをダウンロードしてください。</p>';
 $string['settings_setup_step1clientcreds'] = '<br />スクリプトが正常に実行された後、スクリプトが返したアプリケーションIDとシークレットを<a href="{$a}">OpenID Connect認証プラグイン設定ページ</a>にコピーしてください。';
 $string['settings_setup_step1_credentials_end'] = 'PowerShellでMicrosoft Entra IDアプリを設定できない場合、手動設定の手順について<a href="{$a}" target="_blank">こちらをクリック</a>してください。';
 $string['settings_setup_step1_continue'] = '<b>アプリケーションIDとシークレットを入力した後、続けるにはページ下部の「変更を保存する」をクリックしてください。</b><br /><br /><br /><br /><br />';
@@ -91,11 +93,14 @@ $string['settings_verifysetup_appdatadesc'] = 'Entra IDアプリに正しいパ�
 $string['settings_verifysetup_appdatareplyurlcorrect'] = '応答URLは正しいです';
 $string['settings_verifysetup_appdatareplyurlincorrect'] = '応答URLが正しくありません';
 $string['settings_verifysetup_appdatareplyurlgeneralerror'] = '応答URLを確認できませんでした。';
-$string['settings_verifysetup_appdatasignonurlcorrect'] = 'サインオンURLは正しいです。';
-$string['settings_verifysetup_appdatasignonurlincorrect'] = 'サインオンURLが正しくありません';
-$string['settings_verifysetup_appdatasignonurlgeneralerror'] = 'サインオンURLを確認できませんでした。';
+$string['settings_verifysetup_appdatasignonurlcorrect'] = 'ホームページ URL は正しいです。';
+$string['settings_verifysetup_appdatasignonurlincorrect'] = 'ホームページ URL が正しくありません';
+$string['settings_verifysetup_appdatasignonurlgeneralerror'] = 'ホームページ URL を確認できませんでした。';
 $string['settings_verifysetup_apppermscorrect'] = 'アプリケーションアクセス権は正しいです。';
 $string['settings_verifysetup_details'] = 'このツールは、Microsoft Entra IDですべてが正しく設定されているかどうかを確認します。<br /><b>注:</b> Microsoft Entra IDアプリでの変更がここに反映されるまでに時間がかかる場合があります。Microsoft Entra IDアプリで変更を行ったにもかかわらずここに反映されない場合は、しばらく待ってから再度お試しください。';
+$string['settings_verifysetup_featuresnote'] = 'セットアップ確認では、このサイトが使用している機能に必要な Microsoft Graph のアクセス許可のみを確認します。対象は、設定から検出された機能と、<a href="{$a->url}">アプリのアクセス許可ページ</a>で保存した機能です。ほかの機能のアクセス許可を確認するには、アプリのアクセス許可ページで保存してください。';
+$string['settings_verifysetup_featureschecked'] = '確認する機能:';
+$string['settings_verifysetup_featureschanged'] = '前回セットアップを確認した後に使用中の機能が変わったため、前回の結果は表示されません。[更新] をクリックして、必要なアクセス許可を確認してください。';
 $string['settings_verifysetup_correctval'] = '正しい値:';
 $string['settings_verifysetup_detectedval'] = '検出された値:';
 $string['settings_verifysetup_update'] = '更新';
@@ -1185,6 +1190,64 @@ $string['settings_rolesync_revoke_details'] = 'ユーザーがマッピングさ
 $string['settings_rolesync_error_format'] = 'マッピング行 "{$a}" が無効です。ソース=ロール短縮名[,ロール短縮名] の形式を使用してください。';
 $string['settings_rolesync_error_group'] = 'グループのオブジェクト ID "{$a}" が無効です。GUID である必要があります。';
 $string['settings_rolesync_error_role'] = 'ロールの短縮名 "{$a}" は不明、またはサポートされていません。システムコンテキストで割り当て可能なロールのみ使用できます。';
+
+$string['permissions_alternatives'] = '代わりに使用可能';
+$string['permissions_alwayson'] = '常に必要';
+$string['permissions_application'] = 'アプリケーションのアクセス許可';
+$string['permissions_delegated'] = '委任されたアクセス許可';
+$string['permissions_download'] = 'PowerShellスクリプトをダウンロードする';
+$string['permissions_download_desc'] = 'スクリプトは上記のアクセス許可を持つ新しい Microsoft Entra ID アプリを登録し、それらに対する管理者の同意を付与します。実行方法はダウンロードに含まれる README.md ファイルで説明しています。既存のアプリがある場合は、その API のアクセス許可を上記と比較してください。';
+$string['permissions_download_help'] = 'チェックを入れた機能のアクセス許可でアプリを登録するスクリプトをダウンロードします。何も保存されません。';
+$string['permissions_downloaderror'] = 'PowerShellスクリプトを作成できませんでした。';
+$string['permissions_feature_appassign'] = 'ユーザーをアプリに割り当てる';
+$string['permissions_feature_appassign_desc'] = 'ユーザ同期で接続されたユーザを Microsoft Entra ID のアプリに割り当てます。';
+$string['permissions_feature_calendarsync'] = 'カレンダー同期';
+$string['permissions_feature_calendarsync_desc'] = 'コースの Microsoft 365 グループのカレンダーを含め、Moodle カレンダーと Outlook カレンダーの間でイベントを同期します。';
+$string['permissions_feature_cohortsync'] = 'コホート同期とシステムロール同期';
+$string['permissions_feature_cohortsync_desc'] = 'Moodle コホートのメンバーを Microsoft 365 グループに合わせて維持し、Microsoft 365 グループのメンバーに Moodle のシステムロールを割り当てます。';
+$string['permissions_feature_courserequest'] = 'Teams からのコースリクエスト';
+$string['permissions_feature_courserequest_desc'] = 'Moodle でコースリクエストが有効な場合に、教師が Microsoft ブロックから、所属するチームの Moodle コースをリクエストできるようにします。コース同期のアクセス許可はチームの一覧表示をカバーしますが、リクエストされた Education のクラスチームはメンバーシップが非表示のため、そのメンバーの読み取りはカバーしません。';
+$string['permissions_feature_coursesync'] = 'コース同期 (Microsoft 365 グループと Teams)';
+$string['permissions_feature_coursesync_desc'] = 'Moodle コースの Microsoft 365 グループまたはチームを作成し、その所有者とメンバーをコースの教師と学生に合わせて維持します。';
+$string['permissions_feature_educationclass'] = 'Education のクラスチーム';
+$string['permissions_feature_educationclass_desc'] = '課題とクラスノートブックを備えた Education のクラスチームとしてコースのチームを作成します。Education ライセンスのあるテナントでは既定で使用されます。';
+$string['permissions_feature_groupchannels'] = 'Moodle グループごとのチャネル';
+$string['permissions_feature_groupchannels_desc'] = 'Moodle コースの各グループについて、グループのメンバーを含むチャネルをコースのチームに作成します。';
+$string['permissions_feature_hiddengroups'] = 'メンバーシップが非表示のグループ';
+$string['permissions_feature_hiddengroups_desc'] = 'メンバーシップが非表示のグループのメンバーを Microsoft 365の統合が読み取れるようにします。対象は、ユーザ同期のグループフィルタ、ユーザ作成の制限、またはグループから削除されたユーザの停止に使われるグループと、コース同期が作成した Education のクラスチームです。これがないと、これらのグループは空に見えます。ユーザ同期の設定を保存するときに Microsoft 365 のグループから検出され、コース同期がEducation のクラスチームを作成したときに記録されます。';
+$string['permissions_feature_integration'] = 'Microsoft 365の統合';
+$string['permissions_feature_integration_desc'] = 'このプラグインの設定ページで、Microsoft Graph を通じて Moodle を Microsoft 365 に接続します。以下のすべての機能にこの接続が必要です。';
+$string['permissions_feature_onenote'] = 'OneNote 課題';
+$string['permissions_feature_onenote_desc'] = '学生が OneNote で課題を提出し、教師が OneNote でフィードバックを返せるようにします。';
+$string['permissions_feature_repository'] = 'Microsoft 365 リポジトリ';
+$string['permissions_feature_repository_desc'] = 'Moodle のファイルピッカーで OneDrive と SharePoint のファイルを追加できるようにします。';
+$string['permissions_feature_sds'] = 'School Data Sync';
+$string['permissions_feature_sds_desc'] = 'School Data Sync のクラスから Moodle のコースと登録を作成し、School Data Sync からユーザプロファイルのフィールドを同期します。';
+$string['permissions_feature_sso'] = 'サインイン (SSO)';
+$string['permissions_feature_sso_desc'] = 'ユーザは OpenID Connect 認証プラグインを通じて、Microsoft アカウントで Moodle にサインインします。すべてのサイトで必要です。';
+$string['permissions_feature_teamsapp'] = 'コースのチームの Moodle アプリ';
+$string['permissions_feature_teamsapp_desc'] = 'コースのチームに Moodle アプリをインストールし、一般チャネルに Moodle タブを追加します。';
+$string['permissions_feature_teamsfield'] = 'プロフィールフィールドのチーム';
+$string['permissions_feature_teamsfield_desc'] = 'OpenID Connect プラグインのフィールドマッピングでフィールドが「Teams」にマッピングされている場合に、ユーザが所属するチームを Moodle のプロフィールフィールドに設定します。ユーザ同期とサインイン時に使われます。コース同期のアクセス許可でもカバーされます。';
+$string['permissions_feature_teamtemplate'] = 'カスタムチームテンプレート';
+$string['permissions_feature_teamtemplate_desc'] = 'テナントのカスタムチームテンプレートからコースのチームを作成します。';
+$string['permissions_feature_timezonesync'] = 'タイムゾーン同期';
+$string['permissions_feature_timezonesync_desc'] = 'Outlook のメールボックス設定から Moodle ユーザのタイムゾーンを設定します。';
+$string['permissions_feature_usersync'] = 'ユーザ同期';
+$string['permissions_feature_usersync_desc'] = 'Microsoft Entra ID のユーザに基づいて Moodle ユーザを作成、更新、停止、削除し、既存の Moodle ユーザをそれらに照合します。';
+$string['permissions_features'] = '機能';
+$string['permissions_intro'] = '使用する機能を選択すると、Microsoft Entra ID のアプリがそれらの機能に必要な Microsoft Graph のアクセス許可を確認できます。セットアップページのセットアップ確認は、このサイトが使用している機能 (設定から検出されます) と、ここで保存した機能のアクセス許可を確認します。検出された機能と保存された機能には、最初からチェックが入っています。';
+$string['permissions_inuse'] = 'このサイトで使用中';
+$string['permissions_neededby'] = '必要とする機能';
+$string['permissions_neededfor'] = '{$a->description} (必要とする機能: {$a->features})';
+$string['permissions_none'] = 'なし';
+$string['permissions_permission'] = 'アクセス許可';
+$string['permissions_requires'] = '必要な機能: {$a}';
+$string['permissions_save'] = 'セットアップ確認用に保存';
+$string['permissions_save_help'] = 'チェックを入れた機能を保存して、セットアップ確認でそれらのアクセス許可も確認されるようにし、アクセス許可を下に表示します。';
+$string['permissions_saved'] = '選択した機能を保存しました。セットアップ確認は、これらの機能のアクセス許可も確認するようになりました。セットアップページでセットアップ確認を再度実行してください。';
+$string['permissions_show'] = 'アクセス許可をプレビュー';
+$string['permissions_show_help'] = 'チェックを入れた機能の Microsoft Graph のアクセス許可を下に表示します。何も保存されず、セットアップ確認も変わりません。';
 
 // phpcs:enable moodle.Files.LangFilesOrdering.IncorrectOrder
 // phpcs:enable moodle.Files.LangFilesOrdering.UnexpectedComment

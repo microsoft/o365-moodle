@@ -71,10 +71,11 @@ final class usersynccreationrestriction_test extends advanced_testcase {
      *
      * @param array $validgroupids Object IDs that should validate successfully.
      * @param bool $throw Whether get_groups_batch() should throw a moodle_exception.
+     * @param array $hiddengroups Object IDs or names of the groups whose membership is hidden.
      * @return object
      */
-    private function get_stub_group_api(array $validgroupids = [], bool $throw = false): object {
-        return new class ($validgroupids, $throw) {
+    private function get_stub_group_api(array $validgroupids = [], bool $throw = false, array $hiddengroups = []): object {
+        return new class ($validgroupids, $throw, $hiddengroups) {
             /** @var array Object IDs passed to each call to get_groups_batch(). */
             public array $calls = [];
 
@@ -84,17 +85,38 @@ final class usersynccreationrestriction_test extends advanced_testcase {
             /** @var bool Whether get_groups_batch() should throw. */
             private bool $throw;
 
+            /** @var array Object IDs or names of the groups whose membership is hidden. */
+            private array $hiddengroups;
+
             /**
              * Constructor.
              *
              * @param array $validgroupids Object IDs that should validate successfully.
              * @param bool $throw Whether get_groups_batch() should throw a moodle_exception.
+             * @param array $hiddengroups Object IDs or names of the groups whose membership is hidden.
              */
-            public function __construct(array $validgroupids, bool $throw) {
+            public function __construct(array $validgroupids, bool $throw, array $hiddengroups) {
                 // Object IDs are case-insensitive GUIDs in Microsoft Graph, so match
                 // regardless of the casing the caller passes to get_groups_batch().
                 $this->validgroupids = array_map('strtolower', $validgroupids);
                 $this->throw = $throw;
+                $this->hiddengroups = array_map('strtolower', $hiddengroups);
+            }
+
+            /**
+             * Stub group lookup by name.
+             *
+             * @param string $name The group name.
+             * @return array|null
+             * @throws moodle_exception
+             */
+            public function get_group_by_name(string $name): ?array {
+                if ($this->throw) {
+                    throw new moodle_exception('erroro365apibadcall', 'local_o365');
+                }
+
+                $hidden = in_array(strtolower($name), $this->hiddengroups, true);
+                return ['id' => 'id-' . $name, 'displayName' => $name, 'visibility' => $hidden ? 'HiddenMembership' : 'Public'];
             }
 
             /**
@@ -113,7 +135,9 @@ final class usersynccreationrestriction_test extends advanced_testcase {
                 $results = [];
                 foreach ($objectids as $objectid) {
                     $isvalid = in_array(strtolower($objectid), $this->validgroupids, true);
-                    $results[$objectid] = $isvalid ? ['id' => $objectid] : null;
+                    $hidden = in_array(strtolower($objectid), $this->hiddengroups, true);
+                    $visibility = $hidden ? 'HiddenMembership' : null;
+                    $results[$objectid] = $isvalid ? ['id' => $objectid, 'visibility' => $visibility] : null;
                 }
 
                 return $results;
@@ -230,5 +254,43 @@ final class usersynccreationrestriction_test extends advanced_testcase {
         $this->assertCount(1, $apiclient->calls);
         $this->assertCount(1, $apiclient->calls[0]);
         $this->assertSame(strtoupper($id), $setting->get_setting()['value']);
+    }
+
+    /**
+     * The setting records whether a group of the restriction has hidden membership, for group IDs and for a group name, and
+     * keeps what it recorded when the group name can't be looked up.
+     *
+     * @covers ::write_setting
+     */
+    public function test_write_setting_records_hidden_membership(): void {
+        $this->resetAfterTest();
+
+        $id1 = '11111111-1111-1111-1111-111111111111';
+        $id2 = '22222222-2222-2222-2222-222222222222';
+        $setting = $this->get_test_setting($this->get_stub_group_api([$id1, $id2], false, [$id2, 'Hidden group']));
+
+        $setting->write_setting(['remotefield' => 'o365groupid', 'value' => $id1, 'useregex' => 0]);
+        $this->assertEmpty(get_config('local_o365', 'usersynccreationrestrictionhidden'));
+
+        $setting->write_setting(['remotefield' => 'o365groupid', 'value' => "$id1, $id2", 'useregex' => 0]);
+        $this->assertSame('1', get_config('local_o365', 'usersynccreationrestrictionhidden'));
+
+        $setting->write_setting(['remotefield' => 'o365group', 'value' => 'Visible group', 'useregex' => 0]);
+        $this->assertSame('0', get_config('local_o365', 'usersynccreationrestrictionhidden'));
+
+        $setting->write_setting(['remotefield' => 'o365group', 'value' => 'Hidden group', 'useregex' => 0]);
+        $this->assertSame('1', get_config('local_o365', 'usersynccreationrestrictionhidden'));
+
+        // The group name is saved even when it can't be looked up, and what was recorded is kept.
+        $failing = $this->get_test_setting($this->get_stub_group_api([], true));
+        $this->assertSame('', $failing->write_setting(['remotefield' => 'o365group', 'value' => 'Other group', 'useregex' => 0]));
+        $this->assertSame('Other group', $failing->get_setting()['value']);
+        $this->assertSame('1', get_config('local_o365', 'usersynccreationrestrictionhidden'));
+        // The group is checked again later.
+        $this->assertCount(1, \core\task\manager::get_adhoc_tasks(\local_o365\task\detecthiddengroups::class));
+
+        // A restriction that is not by group uses no group.
+        $setting->write_setting(['remotefield' => 'department', 'value' => 'IT', 'useregex' => 0]);
+        $this->assertSame('0', get_config('local_o365', 'usersynccreationrestrictionhidden'));
     }
 }

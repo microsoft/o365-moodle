@@ -249,6 +249,7 @@ $string['settings_section_authentication'] = 'Ověřování';
 $string['settings_section_endpoints'] = 'Koncové body';
 $string['settings_section_other_params'] = 'Další parametry';
 $string['settings_section_secret_expiry_notification'] = 'Upozornění na vypršení tajného klíče';
+$string['application_registerapp'] = 'Chcete-li zaregistrovat Moodle v Microsoft Entra ID, použijte <a href="{$a->permissionsurl}">stránku Oprávnění aplikace</a> pluginu Integrace Microsoft 365: vyberte funkce, které plánujete používat, a pak stáhněte a spusťte skript PowerShell. Skript vytvoří aplikaci jen s oprávněními Microsoft Graph, která tyto funkce potřebují, a zobrazí její ID aplikace a tajný klíč, které pak zadáte na této stránce. Chcete-li aplikaci zaregistrovat ručně, postupujte podle <a href="{$a->docsurl}">kroků ruční registrace</a>.';
 $string['application_updated'] = 'Nastavení aplikace OpenID Connect byla aktualizována.';
 $string['application_updated_microsoft'] = 'Nastavení aplikace OpenID Connect bylo aktualizováno.<br/>
 <span class="warning" style="color: red;">Pokud byla změněna nastavení „Typ poskytovatele identity (IdP)“ nebo „Metoda ověřování klienta“, bude muset správce Microsoft Entra ID znovu provést <b>Udělit souhlas správce</b> a <b>Ověření nastavení</b> na stránce konfigurace integrace Microsoft 365.</span>';

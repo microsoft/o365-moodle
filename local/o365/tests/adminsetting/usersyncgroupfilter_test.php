@@ -113,10 +113,11 @@ final class usersyncgroupfilter_test extends advanced_testcase {
      * Build a stub API client that knows the given group IDs.
      *
      * @param array $existing Group IDs that exist.
+     * @param array $hidden Group IDs of the existing groups whose membership is hidden.
      * @return object
      */
-    private function get_stub_client(array $existing): object {
-        return new class ($existing) {
+    private function get_stub_client(array $existing, array $hidden = []): object {
+        return new class ($existing, $hidden) {
             /**
              * Group IDs that exist.
              *
@@ -125,12 +126,21 @@ final class usersyncgroupfilter_test extends advanced_testcase {
             private array $existing;
 
             /**
+             * Group IDs whose membership is hidden.
+             *
+             * @var array
+             */
+            private array $hidden;
+
+            /**
              * Constructor.
              *
              * @param array $existing Group IDs that exist.
+             * @param array $hidden Group IDs whose membership is hidden.
              */
-            public function __construct(array $existing) {
+            public function __construct(array $existing, array $hidden) {
                 $this->existing = $existing;
+                $this->hidden = $hidden;
             }
 
             /**
@@ -142,7 +152,11 @@ final class usersyncgroupfilter_test extends advanced_testcase {
             public function get_groups_batch(array $objectids): array {
                 $result = [];
                 foreach ($objectids as $id) {
-                    $result[$id] = in_array($id, $this->existing) ? ['id' => $id] : null;
+                    if (!in_array($id, $this->existing)) {
+                        $result[$id] = null;
+                        continue;
+                    }
+                    $result[$id] = ['id' => $id, 'visibility' => in_array($id, $this->hidden) ? 'HiddenMembership' : 'Private'];
                 }
                 return $result;
             }
@@ -222,5 +236,36 @@ final class usersyncgroupfilter_test extends advanced_testcase {
 
         $this->assertSame('', $setting->write_setting($a));
         $this->assertSame($a, get_config('local_o365', 'usersyncgroupfilter'));
+    }
+
+    /**
+     * Test that the setting records whether any of the groups has hidden membership, and keeps what it recorded when Microsoft
+     * Graph cannot be used to check the groups.
+     *
+     * @covers ::write_setting
+     */
+    public function test_write_setting_records_hidden_membership(): void {
+        $this->resetAfterTest();
+
+        $a = '11111111-1111-1111-1111-111111111111';
+        $b = '22222222-2222-2222-2222-222222222222';
+        $setting = $this->get_test_setting($this->get_stub_client([$a, $b], [$b]));
+
+        $this->assertSame('', $setting->write_setting($a));
+        $this->assertEmpty(get_config('local_o365', 'usersyncgroupfilterhidden'));
+
+        $this->assertSame('', $setting->write_setting("$a,$b"));
+        $this->assertSame('1', get_config('local_o365', 'usersyncgroupfilterhidden'));
+
+        // Without Microsoft Graph, the groups are not checked, so what was recorded is kept.
+        $this->assertEmpty(\core\task\manager::get_adhoc_tasks(\local_o365\task\detecthiddengroups::class));
+        $this->assertSame('', $this->get_test_setting(null)->write_setting($a));
+        $this->assertSame('1', get_config('local_o365', 'usersyncgroupfilterhidden'));
+        // The groups are checked again later.
+        $this->assertCount(1, \core\task\manager::get_adhoc_tasks(\local_o365\task\detecthiddengroups::class));
+
+        // Without groups, no group has hidden membership.
+        $this->assertSame('', $setting->write_setting(''));
+        $this->assertSame('0', get_config('local_o365', 'usersyncgroupfilterhidden'));
     }
 }
