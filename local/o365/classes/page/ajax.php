@@ -31,6 +31,7 @@ use core_plugin_manager;
 use local_o365\httpclient;
 use local_o365\oauth2\apptoken;
 use local_o365\oauth2\clientdata;
+use local_o365\permissions\feature_map;
 use local_o365\rest\unified;
 use local_o365\utils;
 use moodle_exception;
@@ -199,6 +200,8 @@ class ajax extends base {
      * @throws moodle_exception
      */
     public function mode_checksetup() {
+        global $CFG;
+
         $data = new stdClass();
 
         $entratenant = required_param('entratenant', PARAM_TEXT);
@@ -228,6 +231,9 @@ class ajax extends base {
         $unifiedresource = unified::get_tokenresource();
         $correctredirecturl = \auth_oidc\utils::get_redirecturl();
 
+        // The features whose permissions are checked. They are found again once the education licence is known.
+        $features = feature_map::get_features_to_check();
+
         // Microsoft Graph API.
         try {
             $token = utils::get_application_token($unifiedresource, $clientdata, $httpclient, true);
@@ -246,9 +252,14 @@ class ajax extends base {
                 utils::debug('Could not determine education license status: ' . $e->getMessage(), __METHOD__);
             }
 
+            // Check the permissions of the same features throughout, and record them with the result, even if a feature is
+            // turned on or off meanwhile.
+            $features = feature_map::get_features_to_check();
+            $unifiedapiclient->set_features($features);
+
             // Check app-only perms.
             $missingappperms = $unifiedapiclient->check_graph_apponly_permissions();
-            $unifiedapi->missingappperms = $missingappperms;
+            $unifiedapi->missingappperms = feature_map::describe_missing_permissions($missingappperms, 'application', $features);
             $unifiedapi->apptoken = ($token instanceof apptoken) ? true : false;
 
             // Check delegated (user) perms.
@@ -257,7 +268,11 @@ class ajax extends base {
                 $unifiedapi->active = false;
             } else {
                 $unifiedapi->active = true;
-                $unifiedapi->missingperms = $missingdelegatedperms;
+                $unifiedapi->missingperms = feature_map::describe_missing_permissions(
+                    $missingdelegatedperms,
+                    'delegated',
+                    $features
+                );
             }
 
             $appinfo = $unifiedapiclient->get_application_info();
@@ -290,16 +305,23 @@ class ajax extends base {
             }
         }
 
+        // Check the home page URL of the app, the page that its tile in Microsoft My Apps opens. It is the Moodle site, as set
+        // by the PowerShell script, with or without the trailing slash.
         $homepage = $appinfo['value'][0]['web']['homePageUrl'] ?? $appinfo['value'][0]['homepage'] ?? null;
         if ($homepage !== null) {
+            $correcthomepage = rtrim($CFG->wwwroot, '/') . '/';
             $appdata->signonurl = new stdClass();
-            $appdata->signonurl->correct = ($homepage === $correctredirecturl) ? true : false;
+            $appdata->signonurl->correct = rtrim($homepage, '/') . '/' === $correcthomepage;
             $appdata->signonurl->detected = $homepage;
-            $appdata->signonurl->intended = $correctredirecturl;
+            $appdata->signonurl->intended = $correcthomepage;
         }
 
         $data->appdata = $appdata;
         $data->unifiedapi = $unifiedapi;
+        // The features whose permissions were checked, so that the result is not shown as current once they change.
+        $data->features = $features;
+        // Their names, to refresh the list of the features checked on the page, as a check can find an Education licence.
+        $data->featurenames = array_map([feature_map::class, 'get_feature_name'], $data->features);
         $existingunifiedapiactivesetting = get_config('local_o365', 'unifiedapiactive');
         if ($existingunifiedapiactivesetting != (int)$unifiedapi->active) {
             add_to_config_log('unifiedapiactive', $existingunifiedapiactivesetting, (int)$unifiedapi->active, 'local_o365');

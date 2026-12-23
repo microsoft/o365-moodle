@@ -40,6 +40,7 @@ $string['settings_header_advanced'] = 'Erweitert';
 $string['settings_header_sds'] = 'SDS-Synchronisierung';
 $string['settings_header_teams'] = 'Teams-Einstellungen';
 $string['settings_header_moodle_app'] = 'Teams-Moodle-App';
+$string['settings_header_permissions'] = 'App-Berechtigungen';
 
 // Setting sections in the "Setup" tab.
 $string['settings_setup_step1'] = 'Schritt 1/2: Moodle bei Microsoft Entra ID registrieren';
@@ -49,6 +50,7 @@ $string['settings_setup_step1_desc'] = 'Registrieren Sie mit PowerShell eine neu
 
 <p style="margin-top:10px"><a href="{$a}/local/o365/scripts/README.md" target="_blank">Klicken Sie hier</a>, um die Anleitung zum Ausführen des Skripts zu lesen.</p>
 <p>Wenn Sie dazu aufgefordert werden, verwenden Sie den folgenden Link als Moodle-URL:</p><h5><b>{$a}</b></h5>';
+$string['settings_setup_step1_permissions'] = '<p>Um die App nur mit den Microsoft Graph-Berechtigungen zu registrieren, die die genutzten Funktionen benötigen, wählen Sie die Funktionen auf der <a href="{$a}">Seite „App-Berechtigungen“</a> und laden Sie das Skript stattdessen dort herunter.</p>';
 $string['settings_setup_step1clientcreds'] = '<br />Nachdem das Skript erfolgreich ausgeführt wurde, kopieren Sie die vom Skript zurückgegebene Anwendungs-ID und den geheimen Clientschlüssel in die <a href="{$a}">Konfigurationsseite des OpenID Connect-Authentifizierungsplugins</a>.';
 $string['settings_setup_step1_credentials_end'] = 'Wenn Sie die Microsoft Entra ID-App nicht über PowerShell einrichten können, <a href="{$a}" target="_blank">klicken Sie hier</a>, um die Anleitung zur manuellen Einrichtung aufzurufen.';
 $string['settings_setup_step1_continue'] = '<b>Nachdem Sie Anwendungs-ID und geheimen Clientschlüssel eingegeben haben, klicken Sie unten auf der Seite auf "Änderungen speichern", um fortzufahren.</b><br /><br /><br /><br /><br />';
@@ -91,11 +93,14 @@ $string['settings_verifysetup_appdatadesc'] = 'Überprüft, ob in der Entra ID-A
 $string['settings_verifysetup_appdatareplyurlcorrect'] = 'Antwort-URL korrekt';
 $string['settings_verifysetup_appdatareplyurlincorrect'] = 'Antwort-URL nicht korrekt';
 $string['settings_verifysetup_appdatareplyurlgeneralerror'] = 'Die Antwort-URL konnte nicht überprüft werden.';
-$string['settings_verifysetup_appdatasignonurlcorrect'] = 'Anmelde-URL korrekt.';
-$string['settings_verifysetup_appdatasignonurlincorrect'] = 'Anmelde-URL nicht korrekt';
-$string['settings_verifysetup_appdatasignonurlgeneralerror'] = 'Die Anmelde-URL konnte nicht überprüft werden.';
+$string['settings_verifysetup_appdatasignonurlcorrect'] = 'Startseiten-URL korrekt.';
+$string['settings_verifysetup_appdatasignonurlincorrect'] = 'Startseiten-URL nicht korrekt';
+$string['settings_verifysetup_appdatasignonurlgeneralerror'] = 'Die Startseiten-URL konnte nicht überprüft werden.';
 $string['settings_verifysetup_apppermscorrect'] = 'Die Anwendungsberechtigungen sind korrekt.';
 $string['settings_verifysetup_details'] = 'Dieses Tool prüft bei Microsoft Entra ID, ob alles korrekt eingerichtet ist. <br /><b>Hinweis:</b> Änderungen an der Microsoft Entra ID-App können einen Moment dauern, bis sie hier angezeigt werden. Wenn Sie eine Änderung an der Microsoft Entra ID-App vorgenommen haben und sie hier nicht sehen, warten Sie einen Moment und versuchen Sie es erneut.';
+$string['settings_verifysetup_featuresnote'] = '„Setup überprüfen“ prüft nur die Microsoft Graph-Berechtigungen, die die von dieser Website genutzten Funktionen benötigen: die aus ihren Einstellungen ermittelten Funktionen und die auf der <a href="{$a->url}">Seite „App-Berechtigungen“</a> gespeicherten Funktionen. Um die Berechtigungen weiterer Funktionen zu prüfen, speichern Sie sie auf der Seite „App-Berechtigungen“.';
+$string['settings_verifysetup_featureschecked'] = 'Geprüfte Funktionen:';
+$string['settings_verifysetup_featureschanged'] = 'Die verwendeten Funktionen haben sich seit der letzten Überprüfung der Einrichtung geändert, daher wird das vorherige Ergebnis nicht angezeigt. Klicken Sie auf Aktualisieren, um die benötigten Berechtigungen zu prüfen.';
 $string['settings_verifysetup_correctval'] = 'Korrekter Wert:';
 $string['settings_verifysetup_detectedval'] = 'Erkannter Wert:';
 $string['settings_verifysetup_update'] = 'Aktualisieren';
@@ -1185,6 +1190,64 @@ $string['settings_rolesync_revoke_details'] = 'Wenn aktiviert, werden durch die 
 $string['settings_rolesync_error_format'] = 'Ungültige Zuordnungszeile „{$a}“. Verwenden Sie das Format quelle=rollenkurzname[,rollenkurzname].';
 $string['settings_rolesync_error_group'] = 'Ungültige Gruppenobjekt-ID „{$a}“. Sie muss eine GUID sein.';
 $string['settings_rolesync_error_role'] = 'Unbekannter oder nicht unterstützter Rollenkurzname „{$a}“. Es können nur Rollen verwendet werden, die im Systemkontext zugewiesen werden können.';
+
+$string['permissions_alternatives'] = 'Ebenfalls akzeptiert';
+$string['permissions_alwayson'] = 'Immer benötigt';
+$string['permissions_application'] = 'Anwendungsberechtigungen';
+$string['permissions_delegated'] = 'Delegierte Berechtigungen';
+$string['permissions_download'] = 'PowerShell-Skript herunterladen';
+$string['permissions_download_desc'] = 'Das Skript registriert eine neue Microsoft Entra ID-App mit den oben aufgeführten Berechtigungen und erteilt die Administratorzustimmung dafür. Die Datei README.md im Download erklärt, wie es ausgeführt wird. Wenn Sie bereits eine App haben, vergleichen Sie deren API-Berechtigungen mit den oben aufgeführten.';
+$string['permissions_download_help'] = 'Lädt ein Skript herunter, das eine App mit den Berechtigungen der markierten Funktionen registriert. Es wird nichts gespeichert.';
+$string['permissions_downloaderror'] = 'Das PowerShell-Skript konnte nicht erstellt werden.';
+$string['permissions_feature_appassign'] = 'Benutzer der App zuweisen';
+$string['permissions_feature_appassign_desc'] = 'Weist die Benutzer/innen, die die Nutzersynchronisierung verbindet, der App in Microsoft Entra ID zu.';
+$string['permissions_feature_calendarsync'] = 'Kalendersynchronisierung';
+$string['permissions_feature_calendarsync_desc'] = 'Synchronisiert Termine zwischen Moodle-Kalendern und Outlook-Kalendern, einschließlich der Kalender der Microsoft 365-Gruppen von Kursen.';
+$string['permissions_feature_cohortsync'] = 'Globale-Gruppen-Synchronisierung und Systemrollen-Synchronisierung';
+$string['permissions_feature_cohortsync_desc'] = 'Gleicht die Mitglieder globaler Gruppen in Moodle mit Microsoft 365-Gruppen ab und weist den Mitgliedern von Microsoft 365-Gruppen Moodle-Systemrollen zu.';
+$string['permissions_feature_courserequest'] = 'Kursanfragen aus Teams';
+$string['permissions_feature_courserequest_desc'] = 'Ermöglicht Lehrenden, im Microsoft-Block einen Moodle-Kurs für ein Team zu beantragen, dem sie angehören, wenn Kursanfragen in Moodle aktiviert sind. Die Berechtigungen der Kurssynchronisierung decken das Auflisten der Teams ab, aber nicht das Lesen der Mitglieder eines beantragten Education-Klassenteams, dessen Mitgliedschaft ausgeblendet ist.';
+$string['permissions_feature_coursesync'] = 'Kurssynchronisierung (Microsoft 365-Gruppen und Teams)';
+$string['permissions_feature_coursesync_desc'] = 'Erstellt eine Microsoft 365-Gruppe oder ein Team für Moodle-Kurse und gleicht deren Besitzer/innen und Mitglieder mit den Trainer/innen und Teilnehmer/innen des Kurses ab.';
+$string['permissions_feature_educationclass'] = 'Education-Klassenteams';
+$string['permissions_feature_educationclass_desc'] = 'Erstellt Kurs-Teams als Education-Klassenteams mit Aufgaben und einem Kursnotizbuch. Wird in Mandanten mit einer Education-Lizenz standardmäßig verwendet.';
+$string['permissions_feature_groupchannels'] = 'Ein Kanal für jede Moodle-Gruppe';
+$string['permissions_feature_groupchannels_desc'] = 'Erstellt im Kurs-Team für jede Gruppe im Moodle-Kurs einen Kanal mit den Mitgliedern der Gruppe.';
+$string['permissions_feature_hiddengroups'] = 'Gruppen mit ausgeblendeter Mitgliedschaft';
+$string['permissions_feature_hiddengroups_desc'] = 'Ermöglicht der Microsoft 365-Integration, die Mitglieder von Gruppen mit ausgeblendeter Mitgliedschaft zu lesen: Gruppen, die als Gruppenfilter der Nutzersynchronisierung, in der Einschränkung der Nutzererstellung oder zum Sperren von aus der Gruppe entfernten Nutzer/innen verwendet werden, und die Education-Klassenteams, die die Kurssynchronisierung erstellt hat. Ohne dies erscheinen diese Gruppen leer. Wird beim Speichern der Einstellungen der Nutzersynchronisierung aus den Gruppen in Microsoft 365 ermittelt und erfasst, wenn die Kurssynchronisierung ein Education-Klassenteam erstellt.';
+$string['permissions_feature_integration'] = 'Microsoft 365-Integration';
+$string['permissions_feature_integration_desc'] = 'Verbindet Moodle über Microsoft Graph mit Microsoft 365, auf der Seite Einrichtung dieses Plugins. Alle folgenden Funktionen benötigen diese Verbindung.';
+$string['permissions_feature_onenote'] = 'OneNote-Aufgaben';
+$string['permissions_feature_onenote_desc'] = 'Ermöglicht es Teilnehmer/innen, Aufgaben in OneNote abzugeben, und Trainer/innen, in OneNote Feedback zu geben.';
+$string['permissions_feature_repository'] = 'Microsoft 365-Repository';
+$string['permissions_feature_repository_desc'] = 'Ermöglicht es Nutzer/innen, in der Moodle-Dateiauswahl Dateien aus OneDrive und SharePoint hinzuzufügen.';
+$string['permissions_feature_sds'] = 'School Data Sync';
+$string['permissions_feature_sds_desc'] = 'Erstellt Moodle-Kurse und Einschreibungen aus School Data Sync-Klassen und synchronisiert Profilfelder aus School Data Sync.';
+$string['permissions_feature_sso'] = 'Anmeldung (SSO)';
+$string['permissions_feature_sso_desc'] = 'Benutzer/innen melden sich über das OpenID Connect-Authentifizierungsplugin mit ihrem Microsoft-Konto bei Moodle an. Jede Website benötigt dies.';
+$string['permissions_feature_teamsapp'] = 'Moodle-App in Kurs-Teams';
+$string['permissions_feature_teamsapp_desc'] = 'Installiert die Moodle-App in Kurs-Teams und fügt ihrem Kanal „Allgemein“ eine Moodle-Registerkarte hinzu.';
+$string['permissions_feature_teamsfield'] = 'Teams in einem Profilfeld';
+$string['permissions_feature_teamsfield_desc'] = 'Füllt ein Moodle-Profilfeld mit den Teams, in denen die Person Mitglied ist, wenn das Feld in den Feldzuordnungen des OpenID Connect-Plugins „Teams“ zugeordnet ist. Wird von der Nutzersynchronisierung und bei der Anmeldung verwendet. Die Berechtigungen der Kurssynchronisierung decken es ebenfalls ab.';
+$string['permissions_feature_teamtemplate'] = 'Benutzerdefinierte Teamvorlage';
+$string['permissions_feature_teamtemplate_desc'] = 'Erstellt Kurs-Teams aus einer benutzerdefinierten Teamvorlage Ihres Mandanten.';
+$string['permissions_feature_timezonesync'] = 'Zeitzonensynchronisierung';
+$string['permissions_feature_timezonesync_desc'] = 'Setzt die Zeitzone von Moodle-Nutzer/innen anhand ihrer Outlook-Postfacheinstellungen.';
+$string['permissions_feature_usersync'] = 'Nutzersynchronisierung';
+$string['permissions_feature_usersync_desc'] = 'Erstellt, aktualisiert, sperrt und löscht Moodle-Nutzer/innen anhand der Benutzer/innen in Microsoft Entra ID und ordnet ihnen bestehende Moodle-Nutzer/innen zu.';
+$string['permissions_features'] = 'Funktionen';
+$string['permissions_intro'] = 'Wählen Sie die Funktionen, die Sie nutzen, um die Microsoft Graph-Berechtigungen zu sehen, die die App in Microsoft Entra ID dafür benötigt. „Setup überprüfen“ auf der Seite „Setup“ prüft die Berechtigungen der Funktionen, die diese Website nutzt und die aus ihren Einstellungen ermittelt werden, sowie der hier gespeicherten Funktionen. Die ermittelten oder gespeicherten Funktionen sind zu Beginn markiert.';
+$string['permissions_inuse'] = 'Von dieser Website genutzt';
+$string['permissions_neededby'] = 'Benötigt für';
+$string['permissions_neededfor'] = '{$a->description} (benötigt für: {$a->features})';
+$string['permissions_none'] = 'Keine';
+$string['permissions_permission'] = 'Berechtigung';
+$string['permissions_requires'] = 'Benötigt: {$a}';
+$string['permissions_save'] = 'Für „Setup überprüfen“ speichern';
+$string['permissions_save_help'] = 'Speichert die markierten Funktionen, damit „Setup überprüfen“ auch ihre Berechtigungen prüft, und zeigt die Berechtigungen unten an.';
+$string['permissions_saved'] = 'Die gewählten Funktionen wurden gespeichert. „Setup überprüfen“ prüft jetzt auch ihre Berechtigungen. Führen Sie „Setup überprüfen“ auf der Seite „Setup“ erneut aus.';
+$string['permissions_show'] = 'Berechtigungen in der Vorschau anzeigen';
+$string['permissions_show_help'] = 'Zeigt unten die Microsoft Graph-Berechtigungen der markierten Funktionen an. Es wird nichts gespeichert, und „Setup überprüfen“ ändert sich nicht.';
 
 // phpcs:enable moodle.Files.LangFilesOrdering.IncorrectOrder
 // phpcs:enable moodle.Files.LangFilesOrdering.UnexpectedComment

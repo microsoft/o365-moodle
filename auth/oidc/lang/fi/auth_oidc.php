@@ -249,6 +249,7 @@ $string['settings_section_authentication'] = 'Tunnistautuminen';
 $string['settings_section_endpoints'] = 'Päätepisteet';
 $string['settings_section_other_params'] = 'Muut parametrit';
 $string['settings_section_secret_expiry_notification'] = 'Salaisuuden vanhenemisilmoitus';
+$string['application_registerapp'] = 'Jos haluat rekisteröidä Moodlen Microsoft Entra ID:hen, käytä Microsoft 365 -integrointi-lisäosan <a href="{$a->permissionsurl}">Sovelluksen käyttöoikeudet -sivua</a>: valitse ominaisuudet, joita aiot käyttää, ja lataa ja suorita sitten PowerShell-komentosarja. Komentosarja luo sovelluksen vain niillä Microsoft Graph -käyttöoikeuksilla, joita nämä ominaisuudet tarvitsevat, ja näyttää sen sovellustunnuksen ja salaisuuden, jotka syötät sitten tälle sivulle. Jos haluat rekisteröidä sovelluksen käsin, noudata <a href="{$a->docsurl}">manuaalisen rekisteröinnin ohjeita</a>.';
 $string['application_updated'] = 'OpenID Connect -sovelluksen asetukset on päivitetty.';
 $string['application_updated_microsoft'] = 'OpenID Connect -sovelluksen asetus päivitettiin.<br/>
 <span class="warning" style="color: red;">Microsoft Entra ID -järjestelmänvalvojan on tehtävä <b>Anna järjestelmänvalvojan suostumus</b> ja <b>Tarkista määritykset</b> uudelleen Microsoft 365 -integraation määrityssivulla, jos asetuksia "Identiteetintarjoajan (IdP) tyyppi" tai "Asiakkaan tunnistautumistapa" päivitetään.</span>';

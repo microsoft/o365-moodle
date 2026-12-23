@@ -27,6 +27,8 @@ namespace local_o365\adminsetting;
 
 use admin_setting_configtextarea;
 use local_o365\feature\usersync\main;
+use local_o365\permissions\feature_map;
+use local_o365\task\detecthiddengroups;
 use moodle_exception;
 
 /**
@@ -59,7 +61,12 @@ class usersyncgroupfilter extends admin_setting_configtextarea {
 
         // Empty value is allowed (optional setting).
         if (empty($ids)) {
-            return parent::write_setting('');
+            $result = parent::write_setting('');
+            if ($result === '') {
+                feature_map::set_hidden_groups('usersyncgroupfilterhidden', false);
+            }
+
+            return $result;
         }
 
         // Check every ID, so that all problems are reported at once instead of one per save.
@@ -82,6 +89,7 @@ class usersyncgroupfilter extends admin_setting_configtextarea {
         // Check that the groups exist. This only covers the moment of saving: a group can still be deleted later, which the
         // user sync reports when it runs.
         $verified = true;
+        $hidden = false;
         if (!empty($wellformed)) {
             try {
                 $foundgroups = $this->get_group_api_client()->get_groups_batch($wellformed);
@@ -94,6 +102,9 @@ class usersyncgroupfilter extends admin_setting_configtextarea {
                 if (!empty($notfound)) {
                     $errors[] = get_string('settings_usersyncgroupfilter_notfound', 'local_o365', implode(', ', $notfound));
                 }
+
+                // The members of a group with hidden membership can only be read with an extra permission.
+                $hidden = feature_map::has_hidden_membership($foundgroups);
             } catch (moodle_exception $e) {
                 // Microsoft Graph is not configured or not reachable, which says nothing about the groups.
                 $verified = false;
@@ -108,7 +119,15 @@ class usersyncgroupfilter extends admin_setting_configtextarea {
             \core\notification::warning(get_string('settings_usersyncgroupfilter_notverified', 'local_o365'));
         }
 
-        return parent::write_setting(implode(',', $ids));
+        $result = parent::write_setting(implode(',', $ids));
+        if ($result === '' && $verified) {
+            feature_map::set_hidden_groups('usersyncgroupfilterhidden', $hidden);
+        } else if ($result === '') {
+            // Whether the new groups have hidden membership is found once Microsoft Graph can be reached.
+            detecthiddengroups::queue();
+        }
+
+        return $result;
     }
 
     /**
