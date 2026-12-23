@@ -177,10 +177,13 @@ final class groupchannels_test extends advanced_testcase {
     }
 
     /**
-     * Test the Graph permissions needed for channels are only required when channels are enabled.
+     * Test the Graph permissions needed for channels are only required when channels are enabled with course sync.
      */
     public function test_required_permissions(): void {
         $graph = $this->getMockBuilder(unified::class)->disableOriginalConstructor()->onlyMethods([])->getMock();
+        // Only the permissions of sign-in are needed until the site is connected to Microsoft 365.
+        set_config('entratenant', 'contoso.onmicrosoft.com', 'local_o365');
+        set_config('coursesync', 'onall', 'local_o365');
 
         $permissions = $graph->get_required_permissions('graph')['requiredAppPermissions'];
         $this->assertArrayNotHasKey('Channel.Create', $permissions);

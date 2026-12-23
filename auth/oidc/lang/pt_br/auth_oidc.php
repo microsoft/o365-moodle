@@ -249,6 +249,7 @@ $string['settings_section_authentication'] = 'Autenticação';
 $string['settings_section_endpoints'] = 'Endpoints';
 $string['settings_section_other_params'] = 'Outros parâmetros';
 $string['settings_section_secret_expiry_notification'] = 'Notificação de expiração do segredo';
+$string['application_registerapp'] = 'Para registrar o Moodle no Microsoft Entra ID, use a <a href="{$a->permissionsurl}">página Permissões do aplicativo</a> do plugin Integração ao Microsoft 365: escolha os recursos que pretende usar e, em seguida, baixe e execute o script do PowerShell. O script cria um aplicativo apenas com as permissões do Microsoft Graph de que esses recursos precisam e mostra a ID do aplicativo e o segredo, que você então informa nesta página. Para registrar o aplicativo manualmente, siga as <a href="{$a->docsurl}">etapas de registro manual</a>.';
 $string['application_updated'] = 'As configurações do aplicativo OpenID Connect foram atualizadas.';
 $string['application_updated_microsoft'] = 'A configuração do aplicativo OpenID Connect foi atualizada.<br/>
 <span class="warning" style="color: red;">Um administrador do Microsoft Entra ID precisará <b>Fornecer consentimento do administrador</b> e <b>Verificar configuração</b> novamente na página de configuração da integração com o Microsoft 365 se as configurações "Tipo de provedor de identidade (IdP)" ou "Método de autenticação do cliente" forem atualizadas.</span>';

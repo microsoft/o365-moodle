@@ -25,6 +25,7 @@
 
 namespace local_o365\rest;
 
+use local_o365\permissions\feature_map;
 use moodle_exception;
 
 defined('MOODLE_INTERNAL') || die();
@@ -45,6 +46,9 @@ abstract class o365api {
 
     /** @var \local_o365\httpclientinterface An HTTP client to use for communication. */
     protected $httpclient;
+
+    /** @var array|null The features whose permissions are required, or null for the features the site uses now. */
+    protected $features = null;
 
     /**
      * Constructor.
@@ -380,56 +384,36 @@ abstract class o365api {
     }
 
     /**
+     * Set the features whose permissions are required, so that the permissions checked match the features recorded with the
+     * result, even if a feature is turned on or off during the check.
+     *
+     * @param array|null $features The feature keys, or null for the features the site uses when the permissions are needed.
+     * @return void
+     */
+    public function set_features(?array $features): void {
+        $this->features = $features;
+    }
+
+    /**
      * Get an array of the current required permissions.
+     *
+     * The permissions are those that the features set with {@see set_features()} need, or else those that the features the site
+     * uses need, see {@see feature_map::get_features_to_check()}.
      *
      * @param string $api An API to get information on, or empty for all.
      * @return array Array of required application permissions.
      * @throws moodle_exception If the API is not found.
      */
     public function get_required_permissions($api = null) {
+        $permissions = feature_map::get_required_permissions($this->features ?? feature_map::get_features_to_check());
         $apis = [
             'graph' => [
-                'appId' => '00000003-0000-0000-c000-000000000000',
+                'appId' => feature_map::GRAPH_APP_ID,
                 'displayName' => '',
-                'requiredAppPermissions' => [
-                    'AppCatalog.Read.All' => ['AppCatalog.ReadWrite.All'],
-                    'AppRoleAssignment.ReadWrite.All' => [],
-                    'Calendars.ReadWrite' => [],
-                    'Channel.ReadBasic.All' => ['ChannelSettings.Read.All', 'ChannelSettings.ReadWrite.All'],
-                    'Directory.ReadWrite.All' => [],
-                    'Directory.Read.All' => [],
-                    'EduRoster.ReadWrite.All' => [],
-                    'Group.ReadWrite.All' => [],
-                    'MailboxSettings.Read' => ['MailboxSettings.ReadWrite'],
-                    'Member.Read.Hidden' => [],
-                    'Team.Create' => [],
-                    'TeamMember.ReadWrite.All' => [],
-                    'TeamsAppInstallation.ReadWriteForTeam.All' => [],
-                    'TeamSettings.ReadWrite.All' => [],
-                    'TeamsTab.Create' => [],
-                    'TeamTemplates.Read.All' => [],
-                    'User.Read.All' => ['User.ReadWrite.All'],
-                ],
-                'requiredDelegatedPermissionsUsingAppPermissions' => [
-                    'Files.ReadWrite.All' => [],
-                    'Notes.ReadWrite.All' => [],
-                    'Sites.Read.All' => ['Sites.ReadWrite.All'],
-                    'Group.ReadWrite.All' => [],
-                    'Calendars.ReadWrite' => [],
-                    'Domain.Read.All' => ['Domain.ReadWrite.All', 'Directory.Read.All'],
-                    'User.Read' => [],
-                    'openid' => [],
-                    'offline_access' => [],
-                    'email' => [],
-                    'profile' => [],
-                ],
+                'requiredAppPermissions' => $permissions['application'],
+                'requiredDelegatedPermissionsUsingAppPermissions' => $permissions['delegated'],
             ],
         ];
-        if (get_config('local_o365', 'coursesyncgroupchannels')) {
-            // Only needed when a channel is created for each Moodle group.
-            $apis['graph']['requiredAppPermissions']['Channel.Create'] = [];
-            $apis['graph']['requiredAppPermissions']['ChannelMember.ReadWrite.All'] = [];
-        }
 
         if (!empty($api)) {
             if (!isset($apis[$api])) {
